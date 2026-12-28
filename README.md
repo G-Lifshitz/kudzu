@@ -68,6 +68,12 @@ Now and then something rare turns up on the ground and twinkles for a minute or 
 to add it to your **Journal**, in the 🌿 menu, with the date you found it. Every scenery has
 three of its own, 24 in all. The Journal shows only the outlines of the ones you're missing.
 
+## Show it off
+
+**Share a Picture…** in the 🌿 menu makes a picture of your desktop to copy, share or save, with a
+line underneath saying how bad it's got. File names and previews are never in it: every file is
+drawn as a plain icon of its kind. Your wallpaper stays out too, unless you switch it on.
+
 ## Your Mac changes the world
 
 | When | The scenery |
@@ -182,6 +188,8 @@ All of them are under **Preview** in the 🌿 menu.
   twice a second, and never sees what's in them or what they're called.
 - **Rare finds** come every half hour or so, only where no window covers the ground, and more
   often ones you haven't got. The journal is kept in the app's own preferences.
+- **Shared pictures** are drawn from scratch, so the app never records your screen and doesn't
+  need permission to. The code that draws them is never given a file's name.
 - **The state of the Mac** needs no permission. macOS announces most changes, and one check
   every 30 seconds covers the rest. Dawn and dusk go by the date and clock, so they're
   approximate, and the app never asks where you are.
