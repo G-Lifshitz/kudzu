@@ -391,6 +391,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         shareWindow?.close()
         let window = ShareWindow(ShareModel(windows.compactMap(postcard), caption: caption))
         shareWindow = window
+        window.onClose = { [weak self, weak window] in if self?.shareWindow === window { self?.shareWindow = nil } }
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }

@@ -53,6 +53,14 @@ final class ShareWindow: NSWindow {
         center()
     }
 
+    /// The picture is big, so it's not kept for longer than it's looked at.
+    var onClose: () -> Void = {}
+    override func close() {
+        super.close()
+        contentViewController = nil
+        onClose()
+    }
+
     private func save(_ model: ShareModel) {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.png]

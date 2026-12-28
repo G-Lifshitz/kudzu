@@ -17,6 +17,17 @@ final class ShareWindowTests: XCTestCase {
         XCTAssertNotNil(try XCTUnwrap(NSBitmapImageRep(data: XCTUnwrap(board.data(forType: .png)))))
     }
 
+    @MainActor func testLetsGoOfThePictureWhenClosed() {
+        weak var model: ShareModel?
+        autoreleasepool {
+            let m = ShareModel([.init(name: "A", card: PostcardTests.card(), wallpaper: { nil })], caption: "Hello"), window = ShareWindow(m)
+            model = m
+            window.close()
+        }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        XCTAssertNil(model)
+    }
+
     /// The window, to look at: KUDZU_POSTCARDS=/tmp/cards swift test --filter ShareWindowTests
     @MainActor func testWindowSample() throws {
         guard let path = ProcessInfo.processInfo.environment["KUDZU_POSTCARDS"] else { throw XCTSkip("no KUDZU_POSTCARDS") }
