@@ -323,12 +323,17 @@ enum BackdropPainter {
 
     // MARK: Previews
 
+    /// A plain sky, or water, for where there's no wallpaper.
+    static func sky(_ b: Brush, _ scene: Scene, width: Double, height: Double) {
+        let c: (UInt32, UInt32) = [.jungle: (0x2B6B5A, 0xA8D8A0), .forest: (0x5E93A8, 0xDCE8D2), .desert: (0x5DA9D6, 0xFBE3B5), .snow: (0x5B7FA8, 0xC4D9EC), .ocean: (0x1A6FA8, 0x6CC9D8),
+                                    .summer: (0x3FA9E0, 0xCDEFF5), .spring: (0x7CC4F0, 0xDDF3E6), .autumn: (0x8AA8C0, 0xF7D9A8)][scene]!
+        b.fill(CGPath(rect: CGRect(x: 0, y: 0, width: width, height: height), transform: nil), [(0, .hex(c.0)), (1, .hex(c.1))], from: .zero, to: pt(0, height))
+    }
+
     /// A little view of the scenery, for the settings window.
     static func preview(_ scene: Scene, style: ArtStyle, width: Double, height: Double, scale: Double) -> CGImage? {
         guard let b = Brush(width: width, height: height, scale: scale) else { return nil }
-        let sky: (UInt32, UInt32) = [.jungle: (0x2B6B5A, 0xA8D8A0), .forest: (0x5E93A8, 0xDCE8D2), .desert: (0x5DA9D6, 0xFBE3B5), .snow: (0x5B7FA8, 0xC4D9EC), .ocean: (0x1A6FA8, 0x6CC9D8),
-                                     .summer: (0x3FA9E0, 0xCDEFF5), .spring: (0x7CC4F0, 0xDDF3E6), .autumn: (0x8AA8C0, 0xF7D9A8)][scene]!
-        b.fill(CGPath(rect: CGRect(x: 0, y: 0, width: width, height: height), transform: nil), [(0, .hex(sky.0)), (1, .hex(sky.1))], from: .zero, to: pt(0, height))
+        sky(b, scene, width: width, height: height)
         let depth = 20.0, tall = 30 + headroom
         func at(_ x: Double) -> Double { height - tall + horizon(x, depth: depth) }
         if let prop = props(scene).first {
