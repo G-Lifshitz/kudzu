@@ -64,7 +64,7 @@ final class OverlayView: NSView {
     var isMoving: Bool { backdrop?.isMoving ?? false }
     /// How high the Dock reaches.
     private let floor: Double
-    private lazy var garden = Garden(store: .standard, display: display, before: "\(Int(bounds.width))x\(Int(bounds.height))")
+    private(set) lazy var garden = Garden(store: .standard, display: display, before: "\(Int(bounds.width))x\(Int(bounds.height))")
     /// Tells two displays of the same size apart.
     private let display: String
 
@@ -306,6 +306,12 @@ final class OverlayView: NSView {
     /// Global top-left coordinates to this view's bottom-left ones.
     private func local(_ frame: CGRect) -> CGRect {
         CGRect(x: frame.minX - screenFrame.minX, y: mainHeight - frame.maxY - screenFrame.minY, width: frame.width, height: frame.height)
+    }
+
+    /// Global top-left coordinates to this display's own top-left ones.
+    func fromTop(_ frame: CGRect) -> CGRect {
+        let f = local(frame)
+        return CGRect(x: f.minX, y: bounds.height - f.maxY, width: f.width, height: f.height)
     }
 
     private func place(_ layer: CALayer, _ item: PlantItem) { layer.frame = artFrame(item) }

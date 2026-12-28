@@ -26,7 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var settingsWindow: SettingsWindow?
     private var squirrelTimer: Timer?, findTimer: Timer?
     private let journal = Journal(store: .standard)
-    private var journalWindow: JournalWindow?
+    private var journalWindow: JournalWindow?, shareWindow: ShareWindow?
     private let perches = PerchKeeper()
     private let watcher = WorldWatcher()
     private let groundPlay = GroundPlay()
@@ -381,6 +381,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         window.makeKeyAndOrderFront(nil)
     }
 
+    // MARK: Sharing
+
+    private var canShare: Bool { enabled && started && located }
+
+    /// Always a new picture, of how things are now.
+    @objc private func sharePicture() {
+        guard canShare else { return }
+        shareWindow?.close()
+        let window = ShareWindow(ShareModel(windows.compactMap(postcard), caption: caption))
+        shareWindow = window
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    /// Made-up ages are nothing to brag about.
+    private var caption: String {
+        scanner.demoAges || !effects.contains(.growth) ? "My desktop, left to nature" : Postcard.caption(ages: files.values.map(\.daysIgnored))
+    }
+
+    private func postcard(_ w: OverlayWindow) -> ShareModel.Display? {
+        guard let screen = w.screen ?? NSScreen.main else { return nil }
+        let icons = placements.compactMap { p -> Postcard.Icon? in
+            let frame = w.overlayView.fromTop(p.frame)
+            guard frame.intersects(CGRect(origin: .zero, size: w.frame.size)) else { return nil }
+            let old = members(of: p).max { $0.daysIgnored < $1.daysIgnored }
+            let what: StandIn = p.kind == .stack ? .stack : p.kind == .other ? .disk : .file(old?.type ?? .data)
+            let grows = old.map { $0.stage > .fresh || scene.dressesFreshFiles } ?? false
+            return Postcard.Icon(what: what, frame: frame, days: grows ? old?.daysIgnored : nil, seed: stableHash(p.name))
+        }
+        let card = Postcard(size: w.frame.size, icons: icons, scene: scene, style: settings.style, world: watcher.world, effects: effects, garden: w.overlayView.garden)
+        return ShareModel.Display(name: screen.localizedName, card: card) { Wallpaper.image(for: screen) }
+    }
+
     private var status: String {
         if let lastError {
             return "⚠️ \(lastError.localizedDescription)"
@@ -414,6 +447,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(submenu("Preview", previews()))
         menu.addItem(.separator())
         menu.addItem(item("Journal…", #selector(showJournal)))
+        let share = item("Share a Picture…", #selector(sharePicture))
+        if !canShare { share.action = nil }
+        menu.addItem(share)
         menu.addItem(item("Settings…", #selector(showSettings), key: ","))
         menu.addItem(submenu("Help", [item("Welcome Guide", #selector(showWelcome)), .separator(), item("Refresh Desktop", #selector(refreshNow), key: "r"), item("Copy Debug Info", #selector(copyDebug))]))
         menu.addItem(.separator())
