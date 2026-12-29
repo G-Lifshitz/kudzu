@@ -92,8 +92,8 @@ the file, the bigger the thing:
 | three months | whatever suits the place: a longhorn's skull, a rusty anchor, an axe in a stump, a sword in a rock |
 | a year | a ruined gate |
 
-Click one to hear how old the file was. That's all it remembers: no names. The Journal counts
-every file you've dealt with. Right-click the ground to clear them away, or to put them back.
+Click one to see how old the file was. That's all it remembers: no names. While this is switched on,
+the Journal also counts the overgrown files you deal with. Right-click the ground to clear them away, or to put them back.
 
 ## Show it off
 
