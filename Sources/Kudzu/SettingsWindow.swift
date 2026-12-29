@@ -145,6 +145,7 @@ struct SettingsPage: View {
     private func hint(_ e: Effect) -> String {
         let scene = settings.scenery.scene()
         switch e {
+        case .shake: return "Turn on “Click things to move them” first."
         case .run: return "Turn on “Animals run along the top” first."
         case .growth: return "Turn on “Grow plants on old files” first."
         case .light: return page == .reactions ? "Turn on “Day and night” first." : "Turn on “Day and night” in Reactions first."

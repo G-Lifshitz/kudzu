@@ -11,9 +11,8 @@ extension Backdrop {
     func target(at p: CGPoint) -> Target? {
         guard let t = under(p) else { return nil }
         switch t {
-        case .find, .relic: return t
         case .sprout, .ground: return effects.contains(.plant) ? t : nil
-        case .prop, .resident, .sleeper, .roller, .game: return effects.contains(.shake) ? t : nil
+        case .find, .relic, .prop, .resident, .sleeper, .roller, .game: return effects.contains(.shake) ? t : nil
         }
     }
 

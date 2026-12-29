@@ -15,7 +15,8 @@ enum Effect: String, CaseIterable {
     var needs: [Effect] {
         switch self {
         case .bloom, .peeks: return [.growth]
-        case .relics, .props, .volcano, .roller, .residents, .plant, .shake, .brush, .finds, .disk, .party: return [.hills]
+        case .relics, .props, .volcano, .roller, .residents, .plant, .shake, .brush, .disk, .party: return [.hills]
+        case .finds: return [.shake]   // it's there to be clicked
         case .fireflies, .moon: return [.light]
         case .shootout, .zombies: return [.hills]
         case .bomb: return [.shootout]
@@ -84,7 +85,7 @@ extension Effects {
     static let all = Effects(Effect.allCases)
     static let ground: Effects = [.plant, .shake, .brush]
     /// What the overlay has to know the pointer for.
-    static let pointer = ground.union([.residents, .finds, .relics])
+    static let pointer = ground.union([.residents])
     static let windows: Effects = [.settle, .land, .run, .hop]
     /// The ones that depend on the time or how the Mac is doing.
     static let world: Effects = [.light, .battery, .heat, .disk, .party, .webs]
