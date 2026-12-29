@@ -21,6 +21,7 @@ var at = CGPoint(x: screen.midX, y: screen.midY)
 func post(_ t: CGEventType, _ p: CGPoint, _ b: CGMouseButton = .left, clicks: Int64 = 1) {
     let e = CGEvent(mouseEventSource: source, mouseType: t, mouseCursorPosition: p, mouseButton: b)!
     if t != .mouseMoved { e.setIntegerValueField(.mouseEventClickState, value: clicks) }
+    e.flags = []   // or a shortcut's Command would still be held down
     e.post(tap: .cghidEventTap); at = p
 }
 func glide(to p: CGPoint, _ t: CGEventType = .mouseMoved, steps: Int = 30) {
@@ -112,9 +113,12 @@ func choose(_ path: [String]) -> Bool {
     let f = frame(top); click(CGPoint(x: f.midX, y: f.midY)); wait(1)
     var here = top
     for (i, name) in path.enumerated() {
-        guard let e = find(here, depth: 3, { get($0, "AXTitle") as? String == name && get($0, "AXRole") as? String == "AXMenuItem" }) else { key(53); return false }
-        let f = frame(e); glide(to: CGPoint(x: f.minX + 30, y: f.midY)); wait(0.7)
-        if i == path.count - 1 { look("menu"); click(CGPoint(x: f.minX + 30, y: f.midY)) }
+        guard let e = find(here, depth: 3, { get($0, "AXTitle") as? String == name && get($0, "AXRole") as? String == "AXMenuItem" }), until(4, { frame(e).width > 20 }) else { look("menu without \(name)"); key(53); key(53); return false }
+        // Sideways into a submenu first, or it closes on the way.
+        let f = frame(e), x = f.minX + 30
+        if i > 0 { glide(to: CGPoint(x: x, y: at.y)) }
+        glide(to: CGPoint(x: x, y: f.midY)); wait(1)
+        if i == path.count - 1 { look("menu"); click(CGPoint(x: x, y: f.midY)) }
         here = e
     }
     wait(0.8)
@@ -160,7 +164,7 @@ if let p = icon("low.txt") {
 run("/usr/bin/killall", ["TextEdit"]); wait(1)
 let left = standing("relic"); look("what it left")
 if let p = left.first {
-    let had = presses("relic"); click(CGPoint(x: p.x, y: p.y + 20)); wait(0.6); look("relic clicked")
+    let had = presses("relic"); click(CGPoint(x: p.x, y: p.y + 20)); _ = until(5) { presses("relic") > had }; look("relic clicked")
     note("The old file leaves something, and clicking it works", left.count == 1 && presses("relic") > had, "\(left)")
 } else { note("The old file leaves something, and clicking it works", false, "nothing there") }
 
@@ -260,6 +264,22 @@ note("Click an animal", animal.0, animal.1)
 let offered = choose(["Preview", "Rare Find"]); wait(1); look("rare find")
 let found = tap("find", "find"); look("rare find clicked")
 note("Preview > Rare Find, then click it", offered && found.0, "menu \(offered), \(found.1)")
+
+// The sceneries that play by themselves. Everything they do is watched, and what it costs.
+func used() -> Double {   // seconds of processor time so far
+    let t = run("/bin/ps", ["-axo", "time,comm"]).components(separatedBy: "\n").first { $0.hasSuffix("MacOS/Kudzu") } ?? ""
+    return t.split(separator: " ").first.map { $0.split(separator: ":").reduce(0) { $0 * 60 + (Double($1) ?? 0) } } ?? 0
+}
+for name in ["Bomb Site", "Blocks", "Zombie Lawn"] {
+    guard choose(["Scenery", name]) else { note("\(name) in the real app", false, "not in the menu"); continue }
+    wait(4); script("tell application \"Finder\" to close windows"); look(name)
+    let from = used()
+    for i in 1...4 { wait(6); look("\(name) \(i)") }
+    let percent = (used() - from) / 24 * 100, players = standing("game"), had = presses("game")
+    if let p = players.first { click(p); _ = until(4) { presses("game") > had }; look("\(name) clicked") }
+    note("\(name) in the real app", !players.isEmpty && presses("game") > had, String(format: "%.1f%% of a processor, ", percent) + "\(players)")
+}
+_ = choose(["Scenery", "Jungle"]); wait(2)
 
 // 10. A window as large as it gets.
 try? Data("x".utf8).write(to: bag.appendingPathComponent("large.txt"))
