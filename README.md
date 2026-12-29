@@ -46,16 +46,16 @@ overgrown in its own way.
 | 🏖️ **Summer** | a beach with palms, a parasol and a ball | shells, a sandcastle, a palm and a crab |
 | 🍂 **Autumn** | pumpkins and falling leaves | leaf piles, red creeper and a squirrel |
 
-Three more are for people who play, under **Games**:
+Three more are under **Games**:
 
 | | On your desktop | In files you ignore |
 |---|---|---|
-| 💣 **Bomb Site** | two little teams shooting at each other from behind crates, and now and then a bomb | dust, bullet holes, sandbags, barbed wire and a cat in a crate |
-| 🧊 **Blocks** | a world of cubes: monsters step out of a portal, a dispenser shoots at them and a dog sees them off | moss, vines, ore and a mined-out block with someone in it |
-| 🧟 **Zombie Lawn** | the neighbours climb out of the lawn, plants shoot seeds at them and a robot mower clears up | grass, boards, a gravestone and hands reaching out |
+| 💣 **Bomb Site** | two little teams shooting from behind crates, and now and then a bomb | bullet holes, sandbags, barbed wire and a cat |
+| 🧊 **Blocks** | a world of cubes, with monsters stepping out of a portal | moss, vines, ore and a dog |
+| 🧟 **Zombie Lawn** | neighbours climbing out of the lawn, and plants that shoot seeds at them | boards, a gravestone and hands reaching out |
 
-Nobody gets hurt: whoever is hit goes up in a puff and comes back. Click the bomb to defuse it,
-the portal to see what comes out, or a grave to wake somebody. Fallen zombies turn into flowers.
+Nobody gets hurt: whoever is hit goes up in a puff and comes back. Click the bomb, the portal or a
+grave to join in.
 
 **Automatic** follows the seasons for you. It never picks a game.
 
