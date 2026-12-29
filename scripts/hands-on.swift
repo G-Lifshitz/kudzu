@@ -349,19 +349,30 @@ let covering = (CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID)
 print("Kudzu's windows:", covering)
 note("A maximised window leaves the menu bar clear", !covering.contains { $0.1 > 0 && $0.1 != 25 && $0.0.minY < bar - 1 && $0.0.width > 200 }, "menu bar \(bar)")
 
-// 11. Lock the screen, wait, and unlock it.
-script("tell application \"Finder\" to close windows"); run("/usr/bin/killall", ["TextEdit"]); wait(1)
-run("/usr/bin/open", [bag.path]); wait(7); look("before locking")
+// 11. The screen goes dark and comes back, and then it's locked.
+/// The app's window for snow and animals on other windows. It has none while nobody can be looking.
+func perches() -> Int {
+    (CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? [])
+        .filter { $0[kCGWindowOwnerName as String] as? String == "Kudzu" && $0[kCGWindowLayer as String] as? Int == Int(CGWindowLevelForKey(.mainMenuWindow)) - 1 }.count
+}
 func locked() -> Bool { (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false }
-if let word = ProcessInfo.processInfo.environment["WORD"] {
-    key(12, [.maskCommand, .maskControl])
-    if until(8, locked) {
-        wait(4); look("locked"); key(53); wait(1); type(word); key(36)
-        let open = until(12) { !locked() }
-        wait(8); look("unlocked")
-        note("Lock the screen and unlock it", open ? standing("relic").count + standing("animal").count > 0 : nil, open ? "" : "couldn't type the password there")
-    } else { note("Lock the screen and unlock it", nil, "it wouldn't lock") }
-} else { note("Lock the screen and unlock it", nil, "no password to unlock it with") }
+script("tell application \"Finder\" to close windows"); run("/usr/bin/killall", ["TextEdit"]); wait(1)
+run("/usr/bin/open", [bag.path]); wait(7); look("before the dark")
+let lit = perches()
+run("/usr/bin/pmset", ["displaysleepnow"])
+if until(10, { CGDisplayIsAsleep(CGMainDisplayID()) != 0 }) {
+    let gone = until(6) { perches() == 0 }
+    run("/usr/bin/caffeinate", ["-u", "-t", "3"])
+    let awake = until(10) { CGDisplayIsAsleep(CGMainDisplayID()) == 0 }, back = until(8) { perches() == lit }; wait(6); look("after the dark")
+    note("Screen off and on: what's on windows leaves and comes back", awake && !locked() ? lit > 0 && gone && back : nil, "windows for it: \(lit), left \(gone), came back \(back), locked \(locked())")
+} else { note("Screen off and on: what's on windows leaves and comes back", nil, "this Mac's screen won't go off") }
+if !locked() { key(12, [.maskCommand, .maskControl]) }
+if until(8, locked) {
+    let gone = until(6) { perches() == 0 }; look("locked")
+    note("Lock the screen: what's on windows leaves", lit > 0 && gone, "windows for it: \(lit), then \(perches())")
+} else { note("Lock the screen: what's on windows leaves", nil, "it wouldn't lock") }
+// GitHub doesn't tell what the password is, and macOS doesn't let it be changed without the old one.
+note("Unlock it: what's on windows comes back", nil, "nobody here knows the password")
 print("Kudzu so far:", run("/bin/ps", ["-axo", "etime,time,rss,comm"]).components(separatedBy: "\n").filter { $0.contains("Kudzu") })
 
 let failed = results.filter { $0.0 == "FAIL" }.count

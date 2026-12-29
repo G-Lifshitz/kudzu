@@ -52,9 +52,4 @@ defaults write $ID setupDone -bool true
 defaults write $ID effectsOff -array heat
 open --stdout "$OUT/kudzu.log" --stderr "$OUT/kudzu-errors.log" /Applications/Kudzu.app --args --debug
 sleep 8
-# For the last step, a password of its own to unlock the screen with. The Mac is thrown away afterwards.
-WORD=$(uuidgen); export WORD
-sudo dscl . -passwd "/Users/$USER" "$WORD" || unset WORD
-defaults write com.apple.screensaver askForPassword -int 1
-defaults write com.apple.screensaver askForPasswordDelay -int 0
 ./build/hands-on-driver "$OUT"
