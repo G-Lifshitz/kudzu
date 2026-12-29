@@ -92,8 +92,11 @@ static void sameAsTheMac() {
 }
 
 int main() {
+    setvbuf(stdout, nullptr, _IONBF, 0);   // so that a crash doesn't take the last lines with it
     ages();
+    puts("ages done");
     art();
+    puts("art done");
     sameAsTheMac();
     printf(failures ? "%d failed\n" : "all passed\n", failures);
     return failures != 0;

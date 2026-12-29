@@ -9,8 +9,10 @@ New-Item -ItemType Directory -Force $obj | Out-Null
 $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "x64" }
 
 function Run($exe) {
+    $start = Get-Date
     & $exe @args
-    if ($LASTEXITCODE) { throw "$exe failed" }
+    if ($LASTEXITCODE) { throw ("{0} failed with {1} (0x{1:X8})" -f $exe, $LASTEXITCODE) }
+    Write-Host ("{0} took {1:N1} s" -f (Split-Path -Leaf $exe), ((Get-Date) - $start).TotalSeconds)
 }
 
 # Visual Studio's compiler, linker and Windows SDK.
