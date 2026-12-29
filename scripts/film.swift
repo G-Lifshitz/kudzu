@@ -232,7 +232,7 @@ func fade(_ c: CGContext, _ list: [UInt32], from: CGPoint, to: CGPoint) {
 }
 /// A plain picture behind it all, of nothing in particular.
 func hangPicture() {
-    let u = home.appendingPathComponent("Pictures/wallpaper.png")
+    let u = out.appendingPathComponent("wallpaper.png")
     try? picture(3840, 2160) { c, w, h in
         fade(c, [0x35566E, 0x5F8597, 0xC9B79C], from: CGPoint(x: 0, y: h), to: CGPoint(x: w * 0.35, y: 0))
         for (k, a) in [(0.62, 0x2F5468), (0.44, 0x3F6A78), (0.27, 0x2B4C5C)] as [(Double, UInt32)] {
@@ -266,6 +266,8 @@ func begin(_ scene: String, _ scenery: String, _ list: [File]) {
     say("\n\(scene)")
     run("/usr/bin/killall", ["TextEdit"]); run("/usr/bin/killall", ["Kudzu"]); wait(1)
     for f in (try? files.contentsOfDirectory(at: desktop, includingPropertiesForKeys: nil)) ?? [] { try? files.removeItem(at: f) }
+    // Or it takes a new file for an old one of the same name.
+    run("/usr/bin/killall", ["Finder"]); wait(5)
     put(list)
     run("/usr/bin/defaults", ["delete", kudzu])
     run("/usr/bin/defaults", ["write", kudzu, "setupDone", "-bool", "true"])
@@ -280,29 +282,29 @@ func begin(_ scene: String, _ scenery: String, _ list: [File]) {
 // MARK: Scenes
 
 let mess = [
-    File(name: "gym plan.txt", days: 340, x: 1290, y: 800, text: "GYM PLAN\n\nmonday: legs\ntuesday: rest\nwednesday: rest\nthursday: rest\nfriday: think about gym"),
-    File(name: "sunset.png", days: 130, x: 1150, y: 300, text: ""),
-    File(name: "learn guitar", days: 210, x: 1290, y: 330, text: ""),
-    File(name: "slides_final_2.txt", days: 44, x: 1420, y: 290, text: "slides"),
-    File(name: "old receipts", days: 75, x: 1550, y: 350, text: ""),
-    File(name: "my novel.txt", days: 110, x: 1160, y: 455, text: "MY NOVEL\n\nchapter 1\n\n(finish later)"),
-    File(name: "ideas.txt", days: 58, x: 1310, y: 500, text: "app but for frogs"),
-    File(name: "untitled folder", days: 160, x: 1450, y: 460, text: ""),
-    File(name: "shopping.txt", days: 16, x: 1560, y: 530, text: "a bigger desk"),
-    File(name: "misc", days: 400, x: 1170, y: 640, text: ""),
-    File(name: "misc 2", days: 25, x: 1440, y: 650, text: ""),
-    File(name: "todo.txt", days: 0, x: 1560, y: 710, text: "1. tidy desktop"),
+    File(name: "gym plan.txt", days: 340, x: 590, y: 790, text: "GYM PLAN\n\nmonday: legs\ntuesday: rest\nwednesday: rest\nthursday: rest\nfriday: think about gym"),
+    File(name: "sunset.png", days: 130, x: 330, y: 300, text: ""),
+    File(name: "learn guitar", days: 210, x: 460, y: 330, text: ""),
+    File(name: "slides_final_2.txt", days: 44, x: 590, y: 290, text: "slides"),
+    File(name: "old receipts", days: 75, x: 725, y: 340, text: ""),
+    File(name: "my novel.txt", days: 110, x: 320, y: 460, text: "MY NOVEL\n\nchapter 1\n\n(finish later)"),
+    File(name: "ideas.txt", days: 58, x: 470, y: 500, text: "app but for frogs"),
+    File(name: "untitled folder", days: 160, x: 605, y: 455, text: ""),
+    File(name: "shopping.txt", days: 16, x: 735, y: 520, text: "a bigger desk"),
+    File(name: "misc", days: 400, x: 330, y: 640, text: ""),
+    File(name: "misc 2", days: 25, x: 470, y: 670, text: ""),
+    File(name: "todo.txt", days: 0, x: 735, y: 690, text: "1. tidy desktop"),
 ]
 
 func opening() {
     begin("opening", "jungle", mess)
     run("/usr/bin/open", ["-gja", "TextEdit"]); wait(3)
-    post(.mouseMoved, CGPoint(x: 1640, y: 900)); still("opening before")
-    guard camera.start("opening", CGRect(x: 1000, y: 0, width: 720, height: 1080)) else { return say("no film") }
+    post(.mouseMoved, CGPoint(x: 790, y: 880)); still("opening before")
+    guard camera.start("opening", CGRect(x: 180, y: 0, width: 760, height: 1080)) else { return say("no film") }
     rest(1.5)
     // A look around first.
-    reach(CGPoint(x: 1420, y: 420)); rest(0.8); reach(CGPoint(x: 1200, y: 590)); rest(0.9)
-    reach(CGPoint(x: 1293, y: 803)); wait(0.6); camera.note("open"); press(times: 2)
+    reach(CGPoint(x: 600, y: 420)); rest(0.8); reach(CGPoint(x: 370, y: 590)); rest(0.9)
+    reach(CGPoint(x: 593, y: 793)); wait(0.6); camera.note("open"); press(times: 2)
     until(15) { front(textEdit) != nil }; camera.note("opened \(front(textEdit).map(frame) ?? .zero)")
     rest(5)
     if let w = front(textEdit), let b = get(w, "AXCloseButton") { click(middle(frame(b as! AXUIElement))); camera.note("closed") }
@@ -317,6 +319,8 @@ func scenery() {
         File(name: "learn guitar", days: 210, x: 1400, y: 640, text: ""), File(name: "my novel.txt", days: 110, x: 1540, y: 640, text: "chapter 1"), File(name: "misc", days: 400, x: 1680, y: 640, text: ""),
         File(name: "ideas.txt", days: 58, x: 1400, y: 800, text: "app but for frogs"), File(name: "untitled folder", days: 160, x: 1540, y: 800, text: ""), File(name: "gym plan.txt", days: 340, x: 1680, y: 800, text: "friday: think about gym"),
     ])
+    // The first time a menu opens it's slow.
+    if let k = app(kudzu), let bar = get(k, "AXExtrasMenuBar"), let top = (get(bar as! AXUIElement, "AXChildren") as? [AXUIElement])?.first { click(middle(frame(top))); wait(6); key(53); wait(1) }
     post(.mouseMoved, CGPoint(x: 1300, y: 420))
     guard camera.start("scenery", CGRect(x: 0, y: 0, width: 1920, height: 1080)) else { return say("no film") }
     rest(1)
@@ -336,8 +340,8 @@ func scenery() {
 
 func window() {
     begin("window", "snow", [])
-    run("/usr/bin/open", ["-a", "TextEdit"]); wait(3)
-    if front(textEdit) == nil { key(45, .maskCommand); wait(1.5) }
+    let report = home.appendingPathComponent("report.txt"); try? Data().write(to: report)
+    run("/usr/bin/open", ["-a", "TextEdit", report.path]); until(10) { front(textEdit) != nil }; wait(1)
     guard let w = front(textEdit) else { return say("no window") }
     move(w, to: CGRect(x: 730, y: 470, width: 470, height: 330)); wait(0.5)
     let f = frame(w); say("window \(f)")
@@ -357,20 +361,23 @@ func window() {
 }
 
 func ground() {
-    begin("ground", "forest", [File(name: "todo.txt", days: 0, x: 420, y: 560, text: "1. tidy desktop")])
+    begin("ground", "forest", [File(name: "todo.txt", days: 0, x: 420, y: 560, text: "1. tidy desktop"), File(name: "birdhouse plans", days: 45, x: 560, y: 600, text: ""), File(name: "camping list.txt", days: 120, x: 300, y: 620, text: "tent")])
     let level = 1080.0 - 30
     // Which side the big tree is on depends on where the icons are.
     guard let tree = [150.0, 1770].first(where: { x in let had = presses("prop"); click(CGPoint(x: x, y: 930)); return until(2) { presses("prop") > had } }) else { still("no tree"); return say("no tree") }
     say("tree at \(tree)"); wait(25)   // until whoever came for what fell has eaten
     let way = tree < 960 ? 1.0 : -1.0
+    click(CGPoint(x: tree + way * 500, y: level), .right); wait(6); key(53); wait(1)   // the first menu is slow to open
     post(.mouseMoved, CGPoint(x: tree + way * 420, y: 700))
     guard camera.start("ground", CGRect(x: tree < 960 ? 0 : 1020, y: 300, width: 900, height: 780)) else { return say("no film") }
     rest(1.2)
     for d in [330.0, 250, 415] { reach(CGPoint(x: tree + way * d, y: level + .random(in: -8...8))); wait(0.25); camera.note("plant"); press(); rest(1.2) }
     reach(CGPoint(x: tree + 6, y: 935)); wait(0.3); camera.note("shake"); press(); rest(1.3)
     camera.note("shake"); press(); rest(7)
-    reach(CGPoint(x: tree + way * 500, y: level)); wait(0.3); camera.note("right-click"); press(.right); wait(0.9)
-    if let item = app(kudzu).flatMap({ find($0, named("Feed the Squirrels", "AXMenuItem")) }), frame(item).width > 20 {
+    reach(CGPoint(x: tree + way * 500, y: level)); wait(0.3); camera.note("right-click"); press(.right)
+    var item: AXUIElement?
+    until(3) { item = app(kudzu).flatMap { find($0, named("Feed the Squirrels", "AXMenuItem")) }; return item.map { frame($0).width > 20 } ?? false }; wait(0.4)
+    if let item, frame(item).width > 20 {
         let g = frame(item); reach(CGPoint(x: g.minX + 60, y: g.midY)); wait(0.35); press(); camera.note("fed \(g)")
     } else { type("Feed"); wait(0.4); key(36); camera.note("fed by keys") }
     rest(11)

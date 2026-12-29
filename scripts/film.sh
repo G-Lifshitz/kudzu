@@ -1,5 +1,6 @@
 #!/bin/bash
-# Films Kudzu being used, on a GitHub Mac; see film.swift. Names of scenes choose which.
+# Films the newest release of Kudzu being used, on a GitHub Mac; see film.swift.
+# Names of scenes choose which.
 # It changes the Mac's settings and privacy permissions, so it only runs there.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -11,9 +12,12 @@ ID=app.desktopjungle.DesktopJungle
 sw_vers; uname -m
 
 swiftc -O scripts/film.swift -o build/film-driver &
-KEEP_PERMISSIONS=1 ./scripts/build-app.sh | tail -2
+curl -fsSL --retry 3 -o build/Kudzu.dmg https://github.com/G-Lifshitz/kudzu/releases/latest/download/Kudzu.dmg
+hdiutil attach -quiet -nobrowse -mountpoint build/dmg build/Kudzu.dmg
+ditto build/dmg/Kudzu.app /Applications/Kudzu.app
+hdiutil detach -quiet build/dmg
+echo "Kudzu $(defaults read /Applications/Kudzu.app/Contents/Info CFBundleShortVersionString)"
 wait $!
-ditto build/Kudzu.app /Applications/Kudzu.app
 
 # What someone would allow in System Settings, as in hands-on.sh.
 allow() { # database, permission, bundle id or path, 0 for a bundle id and 1 for a path, controlled app
@@ -42,6 +46,8 @@ defaults write com.apple.dock persistent-apps -array
 defaults write com.apple.dock persistent-others -array
 defaults write com.apple.dock show-recents -bool false
 defaults write com.apple.dock tilesize -int 32
+# Its settings only stick once it has been opened.
+open -gja TextEdit; sleep 4; killall TextEdit || true; sleep 1
 defaults write com.apple.TextEdit RichText -int 0
 defaults write com.apple.TextEdit NSFixedPitchFont HelveticaNeue
 defaults write com.apple.TextEdit NSFixedPitchFontSize -int 19
