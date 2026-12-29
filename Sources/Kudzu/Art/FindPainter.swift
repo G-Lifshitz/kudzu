@@ -333,6 +333,37 @@ enum FindPainter {
             b.fill(BlocksPainter.rect(-12, -41, 24, 32), .hex(0x2F6B63)); t(b, -8, -35, 16, 20, (white, .hex(0x8CC9AE), .hex(0x4B9384)), style, 5, 4, 1, nil, false); b.fill(BlocksPainter.rect(-4, -30, 8, 9), BlocksPainter.lime.light)
             for x in [-15.0, 10.6] { t(b, x, -41, 4.4, 33, brass, style, 3, nil, 0.5, nil, true) }
             t(b, -1.4, -41, 2.8, 32, brass, style, 4, nil, 0.3, nil, false); t(b, -17, -9, 34, 9, brass, style, 6, nil, 0.5, nil, true); b.fill(BlocksPainter.rect(-9, -6, 18, 2.4), .hex(0x967149))
+        // MARK: Zombie Lawn
+        case .zombieHen:
+            let c = ZombiePainter.skin
+            for x in [-3.0, 6] { line(.hex(0xD9A04A), 2) { p in p.move(to: pt(x, -9)); p.addLine(to: pt(x, 0)); p.move(to: pt(x - 4, 0.4)); p.addLine(to: pt(x + 2, 0.4)) } }
+            for (i, a) in [0.5, 0.1, -0.3].enumerated() { b.isolated { b.ctx.translateBy(x: 15, y: -22); b.ctx.rotate(by: -a); b.solid(CGPath(ellipseIn: CGRect(x: 0, y: -3.6, width: 17 - Double(i) * 2, height: 7), transform: nil), (c.main, c.dark, .hex(0x2F6B63)), style) } }
+            blob(c) { p in p.move(to: pt(-13, -34)); p.addCurve(to: pt(19, -20), control1: pt(-4, -22), control2: pt(12, -32)); p.addCurve(to: pt(-14, -16), control1: pt(20, -2), control2: pt(-9, -1)); p.addCurve(to: pt(-13, -34), control1: pt(-18, -23), control2: pt(-18, -30)) }
+            blob((c.main, c.dark, .hex(0x2F6B63))) { p in p.addLines(between: [pt(-2, -21), pt(13, -21), pt(11, -13), pt(7, -15), pt(5, -10), pt(1, -13), pt(-1, -11)]) }
+            for (x, y) in [(-16.0, -48.0), (-11.6, -50), (-7.4, -47.6)] { b.circle(x, y, 3.2, .hex(0xDC3F36)) }
+            oval(-12, -40, 8, 8.4, c); blob(gold) { p in p.move(to: pt(-18.6, -42)); p.addLine(to: pt(-27, -38)); p.addLine(to: pt(-18.6, -36)) }; oval(-18.6, -32.6, 2.2, 3.6, (.hex(0xE2513B), .hex(0xDC3F36), .hex(0xA81F1C)))
+            for (x, r) in [(-15.6, 2.3), (-9.4, 3.3)] { b.circle(x, -41, r, white); b.circle(x - 0.4, -40.6, 1.1, ink) }
+            fine { line(.hex(0x4A3E35), 0.8) { p in p.move(to: pt(0, -27)); p.addLine(to: pt(9, -25)); for x in [2.0, 5, 8] { p.move(to: pt(x, -28)); p.addLine(to: pt(x - 0.6, -23.6)) } } }
+        case .gnome:
+            let coat: Shades = (.hex(0x7FB8FF), .hex(0x3478D8), .hex(0x24365E))
+            for x in [-6.0, 6] { oval(x, -2.6, 6.4, 3.8, (.hex(0x967149), .hex(0x583819), .hex(0x24160F))) }
+            blob(coat) { p in p.move(to: pt(-13, -4)); p.addCurve(to: pt(-7, -29), control1: pt(-15, -16), control2: pt(-11, -26)); p.addLine(to: pt(7, -29)); p.addCurve(to: pt(13, -4), control1: pt(11, -26), control2: pt(15, -16)) }
+            b.fill(BombsitePainter.box(-13.4, -13, 26.8, 4), .hex(0x583819)); b.fill(BombsitePainter.box(-3, -13.6, 6, 5, round: 1), .hex(0xFFC933))
+            oval(0, -35, 9, 8.4, (.hex(0xFFD9B8), .hex(0xF0C79C), .hex(0xD9A272)))
+            blob((white, .hex(0xF4EAD2), .hex(0xC9B997))) { p in p.move(to: pt(-10, -36)); p.addCurve(to: pt(0, -12), control1: pt(-13, -22), control2: pt(-5, -15)); p.addCurve(to: pt(10, -36), control1: pt(5, -15), control2: pt(13, -22)); p.addQuadCurve(to: pt(-10, -36), control: pt(0, -27)) }
+            oval(0, -33.6, 3, 2.6, (.hex(0xF8A8C4), .hex(0xE39A55), .hex(0xB5653A))); for x in [-4.4, 4.4] { eye(x, -37, 1.3) }
+            blob((.hex(0xE2513B), .hex(0xDC3F36), .hex(0xA81F1C))) { p in p.move(to: pt(-11.4, -39)); p.addQuadCurve(to: pt(3, -68), control: pt(-6, -54)); p.addQuadCurve(to: pt(11.4, -39), control: pt(7, -54)); p.addQuadCurve(to: pt(-11.4, -39), control: pt(0, -44)) }
+            // He's holding the garden's last line of defence: a fork.
+            line(.hex(0x967149), 2.4) { p in p.move(to: pt(18, 0)); p.addLine(to: pt(18, -36)) }; line(.hex(0x76828C), 1.8) { p in p.move(to: pt(13, -45)); p.addLine(to: pt(13, -37)); p.addLine(to: pt(23, -37)); p.addLine(to: pt(23, -45)); p.move(to: pt(18, -37)); p.addLine(to: pt(18, -46)) }
+            blob(coat) { p in p.addLines(between: [pt(8, -27), pt(18, -21), pt(17, -16), pt(8, -19)]) }; b.circle(18, -19, 3, .hex(0xF0C79C))
+        case .goldenCan:
+            line(gold.dark, 4) { p in p.move(to: pt(9, -35)); p.addCurve(to: pt(14, -8), control1: pt(32, -42), control2: pt(32, -8)) }; line(gold.light, 1.8) { p in p.move(to: pt(9, -35)); p.addCurve(to: pt(14, -8), control1: pt(32, -42), control2: pt(32, -8)) }
+            blob(gold) { p in p.addLines(between: [pt(-10, -6), pt(-28, -33), pt(-24, -36), pt(-8, -18)]) }
+            blob(gold) { p in p.addLines(between: [pt(-33, -31), pt(-22, -40), pt(-20, -37), pt(-31, -28)]) }
+            blob(gold) { p in p.addLines(between: [pt(-12, -31), pt(13, -31), pt(16, 0), pt(-15, 0)]) }; oval(0.5, -31, 12.6, 3.6, (gold.light, gold.light, gold.main)); b.oval(2, -31, 8.6, 2, gold.dark)
+            for y in [-24.0, -6] { line(gold.dark, 1.4) { p in p.move(to: pt(-13, y)); p.addQuadCurve(to: pt(14, y), control: pt(0, y + 3)) } }
+            BackdropPainter.blossom(b, 0.6, -14, 6, 1, style)
+            for (x, y) in [(-33.0, -23.0), (-29, -17), (-36, -15)] { b.oval(x, y, 1.4, 2.2, .hex(0x7FB8FF)) }
         }
     }
 }
