@@ -85,11 +85,10 @@ enum WorldPainter {
     static func glow(_ scene: Scene, style: ArtStyle, scale: Double) -> CGImage? {
         guard scene.isGame else { return glowingMushrooms(style: style, scale: scale) }
         guard let out = Brush(width: 64, height: 48, scale: scale) else { return nil }
-        let blocks = scene == .blocks
-        for i in 0..<12 { let q = 1 - Double(i) / 12; out.oval(32, 24, 31 * q, 23 * q, blocks ? .rgb(200, 255, 130, 0.035) : .rgb(255, 150, 60, 0.035)) }
+        for i in 0..<12 { let q = 1 - Double(i) / 12; out.oval(32, 24, 31 * q, 23 * q, .rgb(255, 150, 60, 0.035)) }
         guard let art = PixelArt.draw(width: 64, height: 48, origin: 0, style: style, scale: scale, colors: PixelArt.games, { b in
             b.ctx.translateBy(x: 32, y: 47); b.ctx.scaleBy(x: 0.9, y: 0.9)
-            if blocks { BlocksPainter.crystals(b, 0, 0, 34, style) } else { FighterPainter.fireDrum(b, style) }
+            FighterPainter.fireDrum(b, style)
         }) else { return out.image }
         out.draw(art, x: 0, y: 0, width: 64, height: 48)
         return out.image
@@ -200,7 +199,7 @@ enum WorldPainter {
             Squirrel.animal(b, style, scene, asleep ? .blink : .stop)
             guard hat else { return }
             let (x, y) = { () -> (Double, Double) in
-                switch scene { case .ocean, .summer: return (0, -12); case .snow: return (-1, -29); case .spring: return (-6, -25); case .desert: return (0, -27); case .jungle: return (-1, -29); case .bombsite: return (-2, -28); case .blocks: return (-2, -31); default: return (-2, -27) }
+                switch scene { case .ocean, .summer: return (0, -12); case .snow: return (-1, -29); case .spring: return (-6, -25); case .desert: return (0, -27); case .jungle: return (-1, -29); case .bombsite: return (-2, -28); default: return (-2, -27) }
             }()
             b.solid(shape { p in p.move(to: pt(x - 5.5, y)); p.addLine(to: pt(x + 0.5, y - 14)); p.addLine(to: pt(x + 5.5, y)); p.closeSubpath() }, (.hex(0xFF9DB8), .hex(0xF0759C), .hex(0xB53E6E)), style)
             b.stroke(shape { p in p.move(to: pt(x - 3.4, y - 4)); p.addLine(to: pt(x + 3.6, y - 6)) }, .hex(0xFFC933), 1.6)

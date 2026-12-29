@@ -34,7 +34,6 @@ enum Squirrel {
             case .spring: SeasonPainter.rabbit(b, style, blink: blink, nibble: eating ? sin(t * 150) : 0)
             case .jungle: TropicPainter.monkey(b, style, blink: blink, chew: eating ? sin(t * 110) : 0, flick: sin(t * 40) * 0.08)
             case .bombsite: BombsitePainter.cat(b, style, blink: blink, chew: eating ? sin(t * 90) : 0, flick: sin(t * 40) * 0.09)
-            case .blocks: BlocksPainter.dog(b, style, blink: blink, chew: eating ? sin(t * 90) : 0, wag: sin(t * 60) * 0.1)
             case .forest, .autumn: sitting(b, style, nibble: eating ? sin(t * 150) : 0, flick: sin(t * 40) * 0.06, blink: blink)
             }
         }
@@ -70,8 +69,6 @@ enum Squirrel {
             if fast { TropicPainter.runningMonkey(b, style, gathered: gathered) } else { TropicPainter.monkey(b, style, blink: shut, chew: bite * 2, look: look) }
         case .bombsite:
             if fast { BombsitePainter.runningCat(b, style, gathered: gathered) } else { BombsitePainter.cat(b, style, blink: shut, chew: bite, look: look) }
-        case .blocks:
-            if fast { BlocksPainter.runningDog(b, style, gathered: gathered) } else { BlocksPainter.dog(b, style, blink: shut, chew: bite, look: look, wag: look * 0.3) }
         case .forest, .autumn:
             if fast { b.isolated { b.ctx.translateBy(x: 0, y: -6); running(b, style, gathered: gathered) } } else { sitting(b, style, nibble: bite * 2, flick: bite * 0.03, blink: shut, look: look) }
         }

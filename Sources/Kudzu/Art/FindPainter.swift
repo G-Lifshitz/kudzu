@@ -306,33 +306,6 @@ enum FindPainter {
             b.fill(BombsitePainter.box(5, -34, 14, 8, round: 1), .hex(0xD9F27A)); line(.hex(0xB5432A), 1.2) { p in p.move(to: pt(10, -33)); p.addLine(to: pt(14, -27)) }
             for (x, y) in [(8.0, -19.0), (16, -19)] { oval(x, y, 3.2, 3.2, (.hex(0xB9C2C8), .hex(0x76828C), .hex(0x3D474F))) }
             b.fill(BombsitePainter.box(-19, -9, 38, 4, round: 1), .hex(0xE2B72E)); line(ink, 2.4) { p in p.move(to: pt(-24, -10)); p.addCurve(to: pt(-33, -1), control1: pt(-34, -16), control2: pt(-26, -4)) }
-        // MARK: Blocks
-        case .cubeElephant:
-            b.ctx.translateBy(x: 1, y: 0); b.ctx.scaleBy(x: 0.92, y: 0.92)
-            let c: Shades = (.hex(0x9FAAB3), .hex(0x76828C), .hex(0x4A5560)), t = BlocksPainter.tile
-            for (x, near) in [(-6.0, false), (18, false), (-13, true), (11, true)] { t(b, x, -13, 8, 13, near ? c : (c.main, c.dark, c.dark), style, Int(x) + 40, nil, 0.4, nil, true) }
-            t(b, 25, -29, 3, 14, (c.main, c.dark, c.dark), style, 1, nil, 0, nil, true)
-            t(b, -14, -36, 40, 25, c, style, 11, 4, 0.7, nil, true)
-            t(b, -4, -38, 20, 15, BlocksPainter.copper, style, 12, 2.5, 0.8, nil, true); b.fill(BlocksPainter.rect(-4, -26, 20, 2.4), .hex(0xE2B72E))
-            t(b, -31, -41, 21, 21, c, style, 13, 3.5, 0.6, nil, true)
-            t(b, -36, -27, 8, 9, c, style, 14, nil, 0.4, nil, true); t(b, -37, -19, 7, 13, c, style, 15, nil, 0.4, nil, true); t(b, -40, -8, 8, 5, c, style, 16, nil, 0.3, nil, true)
-            t(b, -28, -21, 3.4, 8, (white, .hex(0xEFE6D2), .hex(0xC0AE97)), style, 1, nil, 0, nil, true)
-            t(b, -16, -39, 9, 18, (c.main, .hex(0x657079), c.dark), style, 17, 3, 0.6, nil, true)
-            b.fill(BlocksPainter.rect(-27, -33, 3, 4), ink); fine { b.fill(BlocksPainter.rect(-27, -33, 1.4, 1.4), white) }
-        case .geode:
-            let t = BlocksPainter.tile
-            t(b, -24, -31, 48, 31, BlocksPainter.slate, style, 21, 4, 1, nil, true); t(b, -17, -39, 34, 9, BlocksPainter.slate, style, 22, 4, 1, nil, true); t(b, -29, -16, 58, 16, BlocksPainter.slate, style, 23, 4, 1, nil, true)
-            for (x, y, w, h) in [(-17.0, -30.0, 34.0, 22.0), (-11, -34, 22, 30)] { b.fill(BlocksPainter.rect(x, y, w, h), .hex(0x24365E)) }
-            let columns: [(Double, Double, Double, Shades)] = [(-15, -20, 12, BlocksPainter.turf), (-9, -28, 24, BlocksPainter.lime), (-2, -32, 27, (BlocksPainter.lime.main, BlocksPainter.turf.light, BlocksPainter.turf.main)), (5, -25, 20, BlocksPainter.lime), (11, -18, 10, BlocksPainter.turf)]
-            for (i, k) in columns.enumerated() { t(b, k.0, k.1, 5.4, k.2, k.3, style, i, 2.7, 0.8, nil, false); fine { b.fill(BlocksPainter.rect(k.0 + 1, k.1 + 2, 1.2, k.2 * 0.5), .hex(0xFFFFFF, 0.7)) } }
-        case .lantern:
-            let t = BlocksPainter.tile, brass = BlocksPainter.brass
-            line(.hex(0x967149), 3) { p in p.addRect(CGRect(x: -7, y: -60, width: 14, height: 12)) }
-            t(b, -10, -50, 20, 5, brass, style, 1, nil, 0.4, nil, true); t(b, -15, -46, 30, 5, brass, style, 2, nil, 0.4, nil, true)
-            fine { for i in 0..<8 { let g = 20 - Double(i) * 1.6; b.fill(BlocksPainter.rect(-g, -24 - g, g * 2, g * 2), .rgb(140, 255, 210, 0.05)) } }
-            b.fill(BlocksPainter.rect(-12, -41, 24, 32), .hex(0x2F6B63)); t(b, -8, -35, 16, 20, (white, .hex(0x8CC9AE), .hex(0x4B9384)), style, 5, 4, 1, nil, false); b.fill(BlocksPainter.rect(-4, -30, 8, 9), BlocksPainter.lime.light)
-            for x in [-15.0, 10.6] { t(b, x, -41, 4.4, 33, brass, style, 3, nil, 0.5, nil, true) }
-            t(b, -1.4, -41, 2.8, 32, brass, style, 4, nil, 0.3, nil, false); t(b, -17, -9, 34, 9, brass, style, 6, nil, 0.5, nil, true); b.fill(BlocksPainter.rect(-9, -6, 18, 2.4), .hex(0x967149))
         }
     }
 }
