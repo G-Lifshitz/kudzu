@@ -261,7 +261,7 @@ Make the clip and pictures in this README again after changing the art:
 KUDZU_README=assets swift test --filter ReadmePictures
 ```
 
-The [website](https://g-lifshitz.github.io/kudzu/) is in `site` and goes live when `main` changes. Its pictures come from the app's own art:
+The [website](https://g-lifshitz.github.io/kudzu/) is in `site` and goes live with each release, or by hand with `gh workflow run site.yml`. Its pictures come from the app's own art:
 
 ```sh
 ./scripts/site-art.sh
