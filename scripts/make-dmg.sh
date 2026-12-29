@@ -9,4 +9,6 @@ TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 ditto "build/Kudzu.app" "$TMP/Kudzu.app"
 ln -s /Applications "$TMP/Applications"
 hdiutil create -quiet -ov -volname "Kudzu" -srcfolder "$TMP" -format UDZO "$DMG"
-echo "Built: $DMG"
+# The website links to this name, so every release needs both.
+cp "$DMG" build/Kudzu.dmg
+echo "Built: $DMG and build/Kudzu.dmg"
