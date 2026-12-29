@@ -5,7 +5,7 @@ extension Backdrop {
     /// A file that was at `x` has been dealt with. Its relic comes up as near to there as there's room.
     func leave(days: Int, near x: Double, seed: UInt32 = .random(in: 1 ... .max)) {
         let taken: [Double] = garden.relics.map { $0.x * Double(size.width) }
-        let trees: [Double] = props.filter { !$0.1.isHidden }.map { Double($0.1.frame.midX) }
+        let trees: [Double] = props.filter { !$0.1.isHidden }.map { Double($0.1.frame.midX) } + standingPieces
         guard effects.contains(.relics), let spot = Self.spot(near: x, in: spans(), taken: taken, behind: trees) else { return }
         garden.add(Relic(x: spot / size.width, down: Double(seed % 9), days: days, seed: seed))
         showRelics()
@@ -21,6 +21,9 @@ extension Backdrop {
             DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self, weak l] in if let self, let l { self.toss(from: pt(l.frame.midX + .random(in: -20...20), l.frame.minY + 10), count: 5, power: 0.7) } }
         }
     }
+
+    /// Where a game's crates and such are.
+    var standingPieces: [Double] { (game?.pieces ?? []).filter { !$0.isHidden }.map { Double($0.position.x) } }
 
     /// Clear of the others while that's possible, and of trees and such if it can be. Then wherever they're furthest apart.
     static func spot(near x: Double, in spans: [ClosedRange<Double>], taken: [Double], behind: [Double] = []) -> Double? {

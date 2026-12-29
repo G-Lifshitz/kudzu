@@ -39,6 +39,8 @@ final class Backdrop {
     var extras: [(x: Double, down: Double, layer: CALayer)] = [], webs: [CALayer] = [], snores: [CALayer] = []
     var sleeper: CALayer?
     private(set) var residents: Residents?
+    /// What goes on in a Games scenery.
+    private(set) var game: GameStage?
     /// See BackdropFinds.swift. `onFind` says whether it's a new one.
     var visit: Visit?, onFind: (Find) -> Bool = { _ in false }
     lazy var crumbs = BackdropPainter.crumbs(scene, style)
@@ -58,6 +60,7 @@ final class Backdrop {
         back.addSublayer(ground); back.addSublayer(planted); front.addSublayer(toppings)
         dressForWorld()
         if effects.contains(.residents) { residents = Residents(self) }
+        if scene == .bombsite, effects.contains(.shootout) { game = Shootout(self) }
     }
 
     /// `place` turns a global frame into one on this display.
@@ -92,6 +95,7 @@ final class Backdrop {
         showSprouts(); showRelics()
         placeWorld()
         residents?.place()
+        game?.place()
         placeVisit()
         // Smoke, snores and whatever rolls by belong to things that aren't there any more.
         if isMoving, was != standing { setMoving(false); setMoving(true) }
@@ -138,6 +142,7 @@ final class Backdrop {
 
     func setMoving(_ on: Bool) {
         residents?.setMoving(on && !world.hot)
+        game?.setMoving(on && !world.hot)
         liven(on)
         guard on != (moving != nil) else { return }
         guard on else { moving?.removeFromSuperlayer(); moving = nil; rollerLayer = nil; snores = []; owl.sublayers?.forEach { $0.removeFromSuperlayer() }; return }

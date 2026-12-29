@@ -301,6 +301,17 @@ final class Residents {
         }
     }
 
+    /// Something went off. Whoever sits about jumps.
+    func startle() {
+        guard isMoving else { return }
+        for one in list where one.act != .walk && !one.layer.isHidden {
+            show(one, .up)
+            let jump = CAKeyframeAnimation(keyPath: "position.y")
+            jump.isAdditive = true; jump.duration = 0.45; jump.values = (0...10).map { let q = Double($0) / 10; return 34 * one.zoom * 4 * q * (1 - q) }
+            one.layer.add(jump, forKey: "jump")
+        }
+    }
+
     /// Someone woke the one asleep. It's up for a minute or so.
     func woke(at x: Double) {
         guard let home else { return }
