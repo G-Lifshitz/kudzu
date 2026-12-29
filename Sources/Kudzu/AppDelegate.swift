@@ -461,12 +461,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if isPreviewing { menu.addItem(item("Stop Preview", #selector(stopPreview))); menu.addItem(.separator()) }
         menu.addItem(item("Show Kudzu", #selector(toggleEnabled), state: enabled))
         menu.addItem(.separator())
-        let scenery = choices("Scenery", (Scenery.places + Scenery.seasons + Scenery.games).map { ($0.title, $0.rawValue, $0 == settings.scenery) }, #selector(pickScenery(_:)))
-        // From the bottom up, so the places counted stay right.
-        let games = NSMenuItem(title: "Games", action: nil, keyEquivalent: "")
-        games.isEnabled = false
-        scenery.submenu?.insertItem(games, at: Scenery.places.count + Scenery.seasons.count)
-        scenery.submenu?.insertItem(.separator(), at: Scenery.places.count + Scenery.seasons.count)
+        let scenery = choices("Scenery", (Scenery.places + Scenery.seasons).map { ($0.title, $0.rawValue, $0 == settings.scenery) }, #selector(pickScenery(_:)))
         scenery.submenu?.insertItem(.separator(), at: Scenery.places.count)
         menu.addItem(scenery)
         menu.addItem(choices("Style", ArtStyle.allCases.map { ($0.title, $0.rawValue, $0 == settings.style) }, #selector(pickStyle(_:))))

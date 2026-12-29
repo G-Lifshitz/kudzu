@@ -100,7 +100,6 @@ struct Postcard {
                 }
             }
         }
-        for (image, r) in stage.game?.caught() ?? [] { put(image, r.midX, h - r.midY, r.width, r.height) }
         if effects.contains(.fish), scene == .ocean {
             for (i, kind) in OceanPainter.Fish.allCases.enumerated() {
                 let zoom = [1.15, 1.5, 0.9][i], x = w * [0.62, 0.4, 0.78][i], y = h * [0.7, 0.45, 0.22][i]

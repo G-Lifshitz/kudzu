@@ -20,7 +20,6 @@ enum RelicPainter {
         case .spring: return (.hex(0xA8AC9C), .hex(0x757B6C), .hex(0x40463C))
         case .summer: return (.hex(0xC9B796), .hex(0x978464), .hex(0x5B4B38))
         case .autumn: return (.hex(0xA39384), .hex(0x72645A), .hex(0x3D3431))
-        case .bombsite: return (.hex(0xC9A878), .hex(0x967149), .hex(0x563C26))
         }
     }
     /// What has grown, or fallen, on top.
@@ -32,12 +31,11 @@ enum RelicPainter {
         case .snow: return (.hex(0xFFFFFF), .hex(0xC4DBEE))
         case .summer: return (.hex(0x8E9C4A), .hex(0x5F6E33))
         case .autumn: return (.hex(0xB5642A), .hex(0x7A3A1C))
-        case .bombsite: return (.hex(0x8C8F55), .hex(0x5F6338))
         }
     }
     private static func light(_ scene: Scene) -> CGColor {
         switch scene {
-        case .desert, .summer, .autumn, .bombsite: return .hex(0xFFB03B)
+        case .desert, .summer, .autumn: return .hex(0xFFB03B)
         case .ocean, .snow: return .hex(0x6FE3FF)
         default: return .hex(0x7CF2B0)
         }
@@ -45,7 +43,7 @@ enum RelicPainter {
 
     /// Stands in the middle of the bottom edge.
     static func picture(_ rank: Relic.Rank, _ scene: Scene, seed: UInt32, style: ArtStyle, scale: Double) -> CGImage? {
-        PixelArt.draw(width: size.width, height: size.height, origin: 0, style: style, scale: scale, colors: PixelArt.colors(scene)) { b in
+        PixelArt.draw(width: size.width, height: size.height, origin: 0, style: style, scale: scale) { b in
             var r = SeededRandom(seed)
             b.ctx.translateBy(x: size.width / 2, y: size.height - 4)
             if r.chance(0.5) { b.ctx.scaleBy(x: -1, y: 1) }
@@ -250,20 +248,6 @@ enum RelicPainter {
             }
             solid(c) { p in p.move(to: pt(-26, 3)); p.addLine(to: pt(-20, -14)); p.addLine(to: pt(-7, -24)); p.addLine(to: pt(11, -23)); p.addLine(to: pt(21, -11)); p.addLine(to: pt(26, 3)) }
             crack(b, c, [(1, -23), (5, -15), (1, -9)]); grown(b, scene, &r, -13, -18, 16, 4); tufts(b, scene, &r, 22)
-        case .bombsite:   // a cannon older than any of them
-            solid(wood) { p in p.addLines(between: [pt(38, 2), pt(35, -6), pt(4, -30), pt(-9, -24), pt(-4, -14)]) }
-            b.isolated {
-                b.ctx.translateBy(x: 2, y: -30); b.ctx.rotate(by: 0.2)
-                let bronze: Shades = (.hex(0x9DB08C), .hex(0x5E7F6C), .hex(0x2F4A42))
-                solid(bronze) { p in p.addLines(between: [pt(-43, -5.4), pt(-39, -7.6), pt(-37, -5.6), pt(18, -10), pt(23, -7), pt(23, 7), pt(18, 10), pt(-37, 5.6), pt(-39, 7.6), pt(-43, 5.4)]) }
-                for x in [-20.0, 2, 14] { b.stroke(shape { p in p.move(to: pt(x, -8 - x * 0.06)); p.addLine(to: pt(x, 8 + x * 0.06)) }, bronze.dark, 2) }
-                b.oval(-42, 0, 2, 4, ink); b.circle(26, 0, 3.6, bronze.main); grown(b, scene, &r, -8, -7, 18, 5)
-            }
-            b.stroke(CGPath(ellipseIn: CGRect(x: -17, y: -33, width: 35, height: 35), transform: nil), wood.dark, 6.4); b.stroke(CGPath(ellipseIn: CGRect(x: -17, y: -33.4, width: 35, height: 35), transform: nil), wood.light, 3.6)
-            for i in 0..<5 { let a = Double(i) * .pi / 5 + 0.2; b.stroke(shape { p in p.move(to: pt(0.5 - cos(a) * 16, -15.5 - sin(a) * 16)); p.addLine(to: pt(0.5 + cos(a) * 16, -15.5 + sin(a) * 16)) }, wood.main, 2.8) }
-            b.circle(0.5, -15.5, 4.4, rust.main); b.circle(0.5, -15.5, 1.8, rust.dark)
-            for (x, y) in [(-30.0, -3.0), (-22, -3), (-26, -9)] { b.solid(CGPath(ellipseIn: CGRect(x: x - 4.4, y: y - 4.4, width: 8.8, height: 8.8), transform: nil), steel, style) }
-            tufts(b, scene, &r, 32)
         case .summer:   // what's left of a boat
             for (x, tall) in [(24.0, 26.0), (12, 38), (-1, 47), (-14, 54)] {
                 b.stroke(shape { p in p.move(to: pt(x, 2)); p.addQuadCurve(to: pt(x - 7, -tall), control: pt(x + 10, -tall * 0.55)) }, wood.dark, 6)

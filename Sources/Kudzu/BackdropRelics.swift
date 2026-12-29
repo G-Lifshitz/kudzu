@@ -22,7 +22,7 @@ extension Backdrop {
         var taken: [Double] = old.map { $0.x * width }, placed: [Relic] = []
         for r in new where kept.contains(r) {
             let from: Double = r.x * width
-            guard let spot = Self.spot(near: from, in: free, taken: taken, behind: trees + standingPieces + removed) else { continue }
+            guard let spot = Self.spot(near: from, in: free, taken: taken, behind: trees + removed) else { continue }
             taken.append(spot)
             placed.append(Relic(x: spot / width, down: r.down, days: r.days, seed: r.seed))
         }
@@ -44,9 +44,6 @@ extension Backdrop {
             DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self, weak l] in if let self, let l { self.toss(from: pt(l.frame.midX + .random(in: -20...20), l.frame.minY + 10), count: 5, power: 0.7) } }
         }
     }
-
-    /// Where a game's crates and such are.
-    var standingPieces: [Double] { (game?.pieces ?? []).filter { !$0.isHidden }.map { Double($0.position.x) } }
 
     /// Clear of the others while that's possible, and of trees and such if it can be. Then wherever they're furthest apart.
     static func spot(near x: Double, in spans: [ClosedRange<Double>], taken: [Double], behind: [Double] = []) -> Double? {
