@@ -1,0 +1,26 @@
+import AppKit
+import XCTest
+@testable import Kudzu
+
+final class PaceTests: XCTestCase {
+    /// macOS puts the desktop together again for every step of these, so none may run at full speed.
+    func testWhatNeverStopsIsRedrawnSlowly() {
+        func endless(_ l: CALayer) -> [(String, CAAnimation)] {
+            (l.animationKeys() ?? []).compactMap { k in l.animation(forKey: k).map { (k, $0) } }.filter { $0.1.repeatCount == .infinity } + (l.sublayers ?? []).flatMap(endless)
+        }
+        for scene in [Scene.jungle, .forest, .desert, .snow, .ocean, .spring, .summer, .autumn] {
+            var count = 0
+            for light in World.Light.allCases {
+                let b = Backdrop(scene, .botanical, size: CGSize(width: 1512, height: 900), floor: 60, pixelsPerPoint: 1, world: World(light: light))
+                b.show([]) { $0 }
+                b.setMoving(true)
+                for (key, a) in endless(b.back) + endless(b.front) {
+                    count += 1
+                    XCTAssertEqual(a.preferredFrameRateRange.maximum, Float(Pace.calm), "\(key) in \(scene) at \(light)")
+                }
+                b.setMoving(false)
+            }
+            XCTAssertGreaterThan(count, 0, "\(scene)")
+        }
+    }
+}
