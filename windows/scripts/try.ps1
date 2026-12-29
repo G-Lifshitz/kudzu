@@ -106,7 +106,7 @@ switch ($What) {
     Rename-Item $path "Notes 2.txt"; Rename-Item (Join-Path $desktop "Notes 2.txt") "Notes.txt"; Tell "renamed and back"
     $else = Join-Path $env:USERPROFILE "Notes.txt"; Move-Item $path $else; Move-Item $else $path; Tell "moved away and back"
     Copy-Item $path $else; Remove-Item $path; Copy-Item $else $path; Remove-Item $else; Tell "a copy put in its place"
-    $at = Find-Icon "Notes.txt"
+    Start-Sleep 3; $at = Find-Icon "Notes.txt"
     [Desk]::Click($at[0], $at[1], 1, $false); Start-Sleep 2; Tell "selected"
     [Desk]::Click($at[0], $at[1], 2, $false); Start-Sleep 5; Shoot "opened"; Tell "opened with a double-click"
     Get-Process | Where-Object Name -match "^notepad" | Stop-Process -Force; Start-Sleep 1
