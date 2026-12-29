@@ -24,7 +24,7 @@ struct Case: Hashable {
     var redraws: String? { kind.contains("@") ? String(kind.drop { $0 != "@" }.dropFirst()) : nil }
     var name: String { "\(scenery), \(kind)" }
 }
-let sceneries = (env["SCENERIES"] ?? "jungle,forest,desert,ocean,snow,spring,summer,autumn,bombsite,blocks,lawn").split(separator: ",").map(String.init)
+let sceneries = (env["SCENERIES"] ?? "jungle,forest,desert,ocean,snow,spring,summer,autumn").split(separator: ",").map(String.init)
 let wanted = (env["KINDS"] ?? "day,windows,night").split(separator: ",").map(String.init)
 var cases = wanted.flatMap { k in sceneries.map { Case(scenery: $0, kind: k) } }
 // The same scenery keeping still, and with a window over the desktop.
@@ -136,16 +136,21 @@ func lookInside(_ s: Sample) {
     run("/usr/bin/sudo", ["/usr/bin/sample", "WindowServer", "3", "-file", out.appendingPathComponent("WindowServer \(how).txt").path])
 }
 
+func launch(_ c: Case) {
+    try? FileManager.default.removeItem(at: log)
+    run("/usr/bin/open", ["-n", "-g", "--stdout", log.path, "/Applications/Kudzu.app", "--args"] + arguments(c))
+}
+func photograph(_ c: Case) {
+    launch(c); wait(warmUp)
+    run("/usr/sbin/screencapture", ["-x", out.appendingPathComponent("\(c.name).png").path])
+    quit()
+}
+
 func measure(_ c: Case?, round: Int) {
     if c?.way == "maximised" { maximised.orderFrontRegardless() }
     if c?.way == "covered" { covering.orderFrontRegardless() }
-    if let c {
-        try? FileManager.default.removeItem(at: log)
-        run("/usr/bin/open", ["-n", "-g", "--stdout", log.path, "/Applications/Kudzu.app", "--args"] + arguments(c))
-    }
-    wait(warmUp - 4)
-    if round == 1, env["PICTURES"] != "no" { run("/usr/sbin/screencapture", ["-x", out.appendingPathComponent("\(c?.name ?? "without Kudzu").png").path]) }
-    wait(4)
+    if let c { launch(c) }
+    wait(warmUp)
     let from = Date(), a = used(), g = drawn(), m = machine()
     wait(seconds)
     let b = used(), h = drawn(), n = machine(), long = Date().timeIntervalSince(from)
@@ -169,6 +174,8 @@ for round in 1...rounds {
     }
 }
 measure(nil, round: rounds)
+// Pictures come last, so that taking them changes nothing.
+for c in [Case(scenery: "snow", kind: "day"), Case(scenery: "snow", kind: "windows"), Case(scenery: "forest", kind: "night")] { photograph(c) }
 
 // MARK: What came of it
 
