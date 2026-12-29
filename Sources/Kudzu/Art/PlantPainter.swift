@@ -83,6 +83,7 @@ enum PlantPainter {
             case .autumn: SeasonPainter.autumn(b, plant, growth, style)
             case .forest: ForestPainter.growth(b, plant, growth, style)
             case .jungle: greenery(b, plant, growth, style)
+            case .bombsite: BombsitePainter.growth(b, plant, growth, style)
             }
             b.ctx.setAlpha(1)
         }
@@ -90,6 +91,7 @@ enum PlantPainter {
             switch scene {
             case .ocean: OceanPainter.burst(b, plant, bloom, style)
             case .snow: SeasonPainter.flurry(b, plant, bloom, style)
+            case .bombsite: BombsitePainter.burst(b, plant, bloom, style)
             default: flowers(b, plant, bloom, lush: growth.wild > 0.2, style)
             }
         }
@@ -344,7 +346,7 @@ enum PixelArt {
     /// With steel, dust, slate and copper as well.
     static let games: [(Int, Int, Int)] = wide + [
         0x3D474F, 0x76828C, 0xB9C2C8, 0x24365E, 0x3F6394, 0xDDBB87, 0xAD9263, 0x6C5837, 0x636B40, 0x929A66, 0x583819, 0xE2B72E,
-        0x3A3F4C, 0x565E6E, 0x7F8999, 0x2F6B63, 0x4B9384, 0x8CC9AE, 0xB5653A, 0x7A3C28, 0xE39A55, 0x4A4152, 0x6D6178, 0xD9F27A,
+        0x3A3F4C, 0x565E6E, 0x7F8999, 0x2F6B63, 0x4B9384, 0x8CC9AE, 0xB5653A, 0x7A3C28, 0xE39A55, 0x4A4152, 0x6D6178, 0xD9F27A, 0x857361, 0xC0AE97, 0x4A3E35, 0x967149,
     ].map { ($0 >> 16 & 255, $0 >> 8 & 255, $0 & 255) }
     static func colors(_ scene: Scene) -> [(Int, Int, Int)] { scene.isGame ? games : wide }
 

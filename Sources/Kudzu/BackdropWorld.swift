@@ -33,8 +33,8 @@ extension Backdrop {
         }
         if hasVolcano { back.insertSublayer(volcano, below: ground); volcano.contents = volcanoPicture() }
         if isNight {
-            if effects.contains(.glow), [.jungle, .forest, .spring, .autumn].contains(scene) {
-                let glow = WorldPainter.glowingMushrooms(style: style, scale: pixelsPerPoint)
+            if effects.contains(.glow), scene != .ocean, Effect.glow.name(in: scene) != nil {
+                let glow = WorldPainter.glow(scene, style: style, scale: pixelsPerPoint)
                 for x in [0.17, 0.31, 0.47, 0.63, 0.83] { addExtra(glow, x: x, down: 7 + 14 * (x * 7).truncatingRemainder(dividingBy: 1), CGSize(width: 64, height: 48)) }
             }
             if effects.contains(.sleeper) { addSleeper(0.52) }

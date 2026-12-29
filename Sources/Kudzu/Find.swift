@@ -10,6 +10,7 @@ enum Find: String, CaseIterable {
     case duckling, snail, egg
     case turtle, seagull, bottle
     case hedgehog, raccoon, goldenAcorn
+    case pigeon, medal, radio
 
     var scene: Scene {
         switch self {
@@ -21,6 +22,7 @@ enum Find: String, CaseIterable {
         case .duckling, .snail, .egg: return .spring
         case .turtle, .seagull, .bottle: return .summer
         case .hedgehog, .raccoon, .goldenAcorn: return .autumn
+        case .pigeon, .medal, .radio: return .bombsite
         }
     }
 
@@ -35,12 +37,15 @@ enum Find: String, CaseIterable {
         case .egg: return "Painted Egg"
         case .bottle: return "Message in a Bottle"
         case .goldenAcorn: return "Golden Acorn"
+        case .pigeon: return "Carrier Pigeon"
+        case .medal: return "Tin Medal"
+        case .radio: return "Field Radio"
         default: return rawValue.capitalized
         }
     }
 
     /// Things keep still; animals don't.
-    var isAlive: Bool { ![.idol, .blueMushroom, .lamp, .chest, .present, .egg, .bottle, .goldenAcorn].contains(self) }
+    var isAlive: Bool { ![.idol, .blueMushroom, .lamp, .chest, .present, .egg, .bottle, .goldenAcorn, .medal, .radio].contains(self) }
 
     static func all(in scene: Scene) -> [Find] { allCases.filter { $0.scene == scene } }
 }

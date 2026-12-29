@@ -50,7 +50,7 @@ final class Backdrop {
         back.zPosition = -1; front.zPosition = 0.5
         for p in effects.contains(.props) ? BackdropPainter.props(scene) : [] {
             let l = CALayer()
-            l.contents = lit(PixelArt.draw(width: p.width, height: p.height, origin: 0, style: style, scale: pixelsPerPoint) { p.draw($0, style) })
+            l.contents = lit(PixelArt.draw(width: p.width, height: p.height, origin: 0, style: style, scale: pixelsPerPoint, colors: PixelArt.colors(scene)) { p.draw($0, style) })
             l.transform = posture(props.count)
             l.anchorPoint = CGPoint(x: 0.5, y: 0)   // sways from the root
             back.addSublayer(l); props.append((p, l))
@@ -155,7 +155,7 @@ final class Backdrop {
             for (i, kind) in OceanPainter.Fish.allCases.enumerated() { all.addSublayer(fish(kind, i)) }
         default: break
         } }
-        if !world.hot, effects.contains(.roller), scene == .desert || scene == .summer { all.addSublayer(roller()) }
+        if !world.hot, effects.contains(.roller), Effect.roller.name(in: scene) != nil { all.addSublayer(roller()) }
         front.insertSublayer(all, at: 0)
         moving = all
     }

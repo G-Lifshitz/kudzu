@@ -81,6 +81,18 @@ enum WorldPainter {
         }
     }
 
+    /// Whatever lights up the dark in this scenery. 64 by 48, standing on the bottom.
+    static func glow(_ scene: Scene, style: ArtStyle, scale: Double) -> CGImage? {
+        guard scene.isGame else { return glowingMushrooms(style: style, scale: scale) }
+        guard let out = Brush(width: 64, height: 48, scale: scale) else { return nil }
+        for i in 0..<12 { let q = 1 - Double(i) / 12; out.oval(32, 24, 31 * q, 23 * q, .rgb(255, 150, 60, 0.035)) }
+        guard let art = PixelArt.draw(width: 64, height: 48, origin: 0, style: style, scale: scale, colors: PixelArt.games, { b in
+            b.ctx.translateBy(x: 32, y: 47); b.ctx.scaleBy(x: 0.9, y: 0.9); FighterPainter.fireDrum(b, style)
+        }) else { return out.image }
+        out.draw(art, x: 0, y: 0, width: 64, height: 48)
+        return out.image
+    }
+
     /// Mushrooms that light up the dark. 64 by 48, standing on the bottom.
     static func glowingMushrooms(style: ArtStyle, scale: Double) -> CGImage? {
         guard let out = Brush(width: 64, height: 48, scale: scale) else { return nil }
@@ -181,12 +193,12 @@ enum WorldPainter {
     /// The scenery's animal, asleep or dressed for a party. Same size as a runner.
     static func animal(_ scene: Scene, asleep: Bool = false, hat: Bool = false, style: ArtStyle, scale: Double) -> CGImage? {
         let w = PerchPainter.runnerSize.width, h = PerchPainter.runnerSize.height + (hat ? 22 : 0)
-        return PixelArt.draw(width: w, height: h, origin: 0, style: style, scale: scale) { b in
+        return PixelArt.draw(width: w, height: h, origin: 0, style: style, scale: scale, colors: PixelArt.colors(scene)) { b in
             b.ctx.translateBy(x: w / 2, y: h - 5)
             Squirrel.animal(b, style, scene, asleep ? .blink : .stop)
             guard hat else { return }
             let (x, y) = { () -> (Double, Double) in
-                switch scene { case .ocean, .summer: return (0, -12); case .snow: return (-1, -29); case .spring: return (-6, -25); case .desert: return (0, -27); case .jungle: return (-1, -29); default: return (-2, -27) }
+                switch scene { case .ocean, .summer: return (0, -12); case .snow: return (-1, -29); case .spring: return (-6, -25); case .desert: return (0, -27); case .jungle: return (-1, -29); case .bombsite: return (-2, -28); default: return (-2, -27) }
             }()
             b.solid(shape { p in p.move(to: pt(x - 5.5, y)); p.addLine(to: pt(x + 0.5, y - 14)); p.addLine(to: pt(x + 5.5, y)); p.closeSubpath() }, (.hex(0xFF9DB8), .hex(0xF0759C), .hex(0xB53E6E)), style)
             b.stroke(shape { p in p.move(to: pt(x - 3.4, y - 4)); p.addLine(to: pt(x + 3.6, y - 6)) }, .hex(0xFFC933), 1.6)

@@ -41,16 +41,17 @@ enum Effect: String, CaseIterable {
             case .spring: return "Flowers"
             case .summer: return "Palm trees"
             case .autumn: return "Pumpkins"
+            case .bombsite: return "Walls and crates"
             }
         case .volcano: return scene == .jungle ? "Volcano" : nil
-        case .drift: return [.snow: "Falling snow", .autumn: "Falling leaves", .spring: "Falling petals", .forest: "Falling pine needles", .ocean: "Bubbles"][scene]
+        case .drift: return [.snow: "Falling snow", .autumn: "Falling leaves", .spring: "Falling petals", .forest: "Falling pine needles", .ocean: "Bubbles", .bombsite: "Dust in the air"][scene]
         case .toppings: return [.snow: "Snow on icons", .autumn: "Leaves on icons", .spring: "Petals on icons", .forest: "Pine needles on icons"][scene]
         case .butterflies: return [.jungle, .forest, .spring, .summer].contains(scene) ? "Butterflies" : nil
         case .fish: return scene == .ocean ? "Fish" : nil
-        case .roller: return [.desert: "Tumbleweed", .summer: "Beach ball"][scene]
+        case .roller: return [.desert: "Tumbleweed", .summer: "Beach ball", .bombsite: "Rolling tire"][scene]
         case .residents: return scene.visitor + "s"
         case .fireflies: return [.jungle, .forest, .spring, .summer, .autumn].contains(scene) ? "Fireflies" : nil
-        case .glow: return scene == .ocean ? "Jellyfish" : [.jungle, .forest, .spring, .autumn].contains(scene) ? "Glowing mushrooms" : nil
+        case .glow: return scene == .ocean ? "Jellyfish" : scene == .bombsite ? "Fires in drums" : [.jungle, .forest, .spring, .autumn].contains(scene) ? "Glowing mushrooms" : nil
         case .sunset: return "Glow at sunrise and sunset"
         case .darkness: return "Darker desktop"
         case .moon: return scene == .ocean ? nil : "Moon and stars"
