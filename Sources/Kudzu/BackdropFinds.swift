@@ -9,7 +9,7 @@ extension Backdrop {
     func offer(_ find: Find, counts: Bool = true, stay: Double = 90, seen: (CGPoint) -> Bool = { _ in true }) -> Bool {
         guard effects.contains(.finds), !world.hot, visit == nil else { return false }
         let spots = spans().flatMap { s in Array(Swift.stride(from: s.lowerBound + 12, through: max(s.lowerBound + 12, s.upperBound - 12), by: 24)) }.shuffled()
-        let crowd = (residents?.list.filter { !$0.layer.isHidden }.map(\.x) ?? []) + standingPieces
+        let crowd = residents?.list.filter { !$0.layer.isHidden }.map(\.x) ?? []
         guard let x = spots.first(where: { x in !crowd.contains { abs($0 - x) < 70 } && seen(pt(x, surface(x) + 20)) }) else { return false }
         let l = CALayer()
         l.contents = lit(FindPainter.picture(find, style: style, scale: pixelsPerPoint))

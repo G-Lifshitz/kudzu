@@ -100,7 +100,6 @@ struct Postcard {
                 }
             }
         }
-        for (image, r) in stage.game?.caught() ?? [] { put(image, r.midX, h - r.midY, r.width, r.height) }
         if effects.contains(.fish), scene == .ocean {
             for (i, kind) in OceanPainter.Fish.allCases.enumerated() {
                 let zoom = [1.15, 1.5, 0.9][i], x = w * [0.62, 0.4, 0.78][i], y = h * [0.7, 0.45, 0.22][i]
@@ -109,7 +108,7 @@ struct Postcard {
         }
         let light = world.only(effects).light, dark = light == .night || light == .dusk
         if effects.contains(.fireflies), dark, Effect.fireflies.name(in: scene) != nil {
-            let glow = BackdropPainter.firefly(scene == .blocks ? .pixel : style)
+            let glow = BackdropPainter.firefly(style)
             for _ in 0..<max(4, Int(w / 90)) { put(glow, r.next(0, w), h * r.next(0.55, 0.93), 11, 11, alpha: r.next(0.5, 1)) }
         }
         if effects.contains(.butterflies), !dark, Effect.butterflies.name(in: scene) != nil {

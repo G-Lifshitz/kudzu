@@ -9,7 +9,7 @@ enum PerchPainter {
 
     /// `level` is how much has gathered, 0 to 1. More of it only adds; nothing moves about.
     static func strip(_ scene: Scene, width: Double, level: Double, seed: UInt32, style: ArtStyle, scale: Double) -> CGImage? {
-        PixelArt.draw(width: width, height: above + below, origin: 0, style: style, scale: scale, colors: PixelArt.colors(scene)) { b in
+        PixelArt.draw(width: width, height: above + below, origin: 0, style: style, scale: scale) { b in
             b.ctx.translateBy(x: 0, y: above)
             var r = SeededRandom(seed)
             let p1 = r.next(0, 6), p2 = r.next(0, 6)
@@ -44,30 +44,6 @@ enum PerchPainter {
                     else if r.chance(0.65) { DesertPainter.cactus(b, x, -1, r.next(15, 24) * q, style, arms: 1, flower: r.chance(0.4)) }
                     else { DesertPainter.barrel(b, x, -2, 5 * q, style) }
                 }
-            case .bombsite:
-                b.solid(layer(7, 2.5), BombsitePainter.sand, style)
-                places(34, from: 0.15) { x, q, r in BombsitePainter.casing(b, x, -r.next(1, 4), 7 * q, r.next(-0.5, 0.5) + (r.chance(0.5) ? .pi : 0), style) }
-                places(210, from: 0.3) { x, q, _ in BombsitePainter.sandbags(b, x, 1, 15 * q, 3, rows: q > 0.6 ? 2 : 1, style) }
-                places(260, from: 0.45) { x, q, _ in BombsitePainter.wire(b, pt(x - 26 * q, -6), pt(x + 26 * q, -6), 6.5 * q, style) }
-                places(330, from: 0.6) { x, q, _ in BombsitePainter.crate(b, x, 1, 18 * q, style) }
-            case .blocks:
-                let s = 6.0
-                for i in 0..<Int(width / s) {   // a crust of moss, a cube at a time
-                    let x = Double(i) * s, edge = clamp(min(x + s / 2, width - x) / 14).squareRoot() * level, high = (edge * (5 + 3 * sin(x * 0.045 + p1) + 2 * sin(x * 0.11 + p2)) / 2).rounded() * 2
-                    guard high > 0 else { continue }
-                    BlocksPainter.tile(b, x, 1 - high, s, high + 1, BlocksPainter.turf, style, seed: i &* 7 &+ Int(seed % 89), texel: 2, shadow: false)
-                    if i % 4 == Int(seed % 4) { b.fill(BlocksPainter.rect(x + 2, 2, 2, 2 + 6 * edge * abs(sin(x))), BlocksPainter.turf.dark) }
-                }
-                places(150, from: 0.3) { x, q, r in BlocksPainter.sod(b, x, 1, r.next(10, 14) * q, style, seed: Int(x)) }
-                places(120, from: 0.4) { x, q, _ in BlocksPainter.mushroom(b, x, 0, 11 * q, style) }
-                places(230, from: 0.55) { x, q, r in BlocksPainter.tree(b, x, 1, r.next(22, 28) * q, style, seed: Int(x)) }
-                places(290, from: 0.65) { x, q, _ in BlocksPainter.crystals(b, x, 1, 17 * q, style) }
-            case .lawn:
-                b.solid(layer(6, 2.5), LawnPainter.soil, style)
-                places(9) { x, q, r in LawnPainter.tuft(b, x, 0, r.next(5, 10) * q, style, tone: Int(x) % 3) }
-                places(170, from: 0.3) { x, q, r in LawnPainter.grave(b, x, 1, r.next(17, 23) * q, Int(x) % 3, style) }
-                places(150, from: 0.45) { x, q, r in ZombiePainter.hand(b, x, 1, r.next(16, 21) * q, lean: r.next(-0.3, 0.3), style, seed: Int(x)); LawnPainter.molehill(b, x, 1, 15 * q, style) }
-                places(260, from: 0.6) { x, q, _ in LawnPainter.fence(b, x, 1, 5, 17 * q, style) }
             case .ocean:
                 b.solid(layer(6, 2.5), OceanPainter.sand, style)
                 places(105, from: 0.1) { x, q, r in
@@ -123,9 +99,6 @@ enum PerchPainter {
     /// How it gets about: points a second, the height and length of a hop, and how far it leans.
     static func gait(_ scene: Scene) -> (speed: Double, hop: Double, stride: Double, sway: Double) {
         switch scene {
-        case .bombsite: return (200, 8, 54, 0.07)
-        case .blocks: return (190, 8, 50, 0.06)
-        case .lawn: return (120, 4, 30, 0.07)
         case .forest, .autumn: return (210, 9, 52, 0.09)
         case .jungle: return (190, 13, 62, 0.09)
         case .spring: return (170, 15, 58, 0.09)
@@ -146,7 +119,7 @@ enum PerchPainter {
 
     /// Faces left, feet in the middle of the bottom edge.
     static func runner(_ scene: Scene, _ pose: Pose, style: ArtStyle, scale: Double) -> CGImage? {
-        PixelArt.draw(width: runnerSize.width, height: runnerSize.height, origin: 0, style: style, scale: scale, colors: PixelArt.colors(scene)) { b in
+        PixelArt.draw(width: runnerSize.width, height: runnerSize.height, origin: 0, style: style, scale: scale) { b in
             b.ctx.translateBy(x: runnerSize.width / 2, y: runnerSize.height - 5)
             Squirrel.animal(b, style, scene, pose)
         }

@@ -1,6 +1,6 @@
 // Rows of the pictures in art/, made by Tests/KudzuTests/WebsitePictures.swift.
 const ages = [0, 8, 20, 30, 45, 90, 130], blooms = 8
-const scenes = { jungle: 'Jungle', forest: 'Forest', desert: 'Desert', ocean: 'Ocean', snow: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn', bombsite: 'Bomb Site', blocks: 'Blocks', lawn: 'Zombie Lawn' }
+const scenes = { jungle: 'Jungle', forest: 'Forest', desert: 'Desert', ocean: 'Ocean', snow: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn' }
 const age = document.getElementById('age'), days = document.getElementById('days'), ground = document.getElementById('ground')
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 let playing
@@ -61,18 +61,12 @@ function choose(scene) {
 }
 let wanted
 
-// Grouped as in the app's own settings.
-const games = document.createElement('div')
-games.className = 'games'; games.setAttribute('role', 'group'); games.setAttribute('aria-labelledby', 'games')
-games.innerHTML = '<span id="games">Games</span>'
 for (const [value, name] of Object.entries(scenes)) {
   const b = document.createElement('button')
   b.type = 'button'; b.value = value; b.textContent = name
   b.addEventListener('click', () => choose(value))
-  if (['bombsite', 'blocks', 'lawn'].includes(value)) games.append(b)
-  else document.getElementById('scenes').append(b)
+  document.getElementById('scenes').append(b)
 }
-document.getElementById('scenes').append(games)
 
 function stop() { cancelAnimationFrame(playing) }
 age.addEventListener('input', () => { stop(); draw() })
