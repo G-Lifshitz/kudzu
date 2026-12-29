@@ -26,6 +26,7 @@ final class GameTests: XCTestCase {
         for scene in Scene.allCases { XCTAssertEqual(desktop(scene).game != nil, scene.isGame, "\(scene)") }
         XCTAssertNil(desktop(.bombsite, effects: Effects.all.subtracting([.shootout])).game)
         XCTAssertNil(desktop(.blocks, effects: Effects.all.subtracting([.monsters])).game)
+        XCTAssertNil(desktop(.lawn, effects: Effects.all.subtracting([.zombies])).game)
     }
 
     // MARK: Shootout
@@ -218,6 +219,91 @@ final class GameTests: XCTestCase {
                 XCTAssertFalse((0..<w).contains { solid($0, 0) } || (0..<h).contains { solid(0, $0) || solid(w - 1, $0) }, "\(m) \(s) \(style)")
             } }
             XCTAssertEqual(all.count, 9, "\(style)")
+        }
+    }
+
+    // MARK: Zombie Lawn
+
+    private func lawn(_ width: Double = 1512, effects: Effects = Effects.all.subtracting([.roller, .drift]), light: World.Light = .day) throws -> (Backdrop, LawnWatch) {
+        let b = Backdrop(.lawn, .botanical, size: CGSize(width: width, height: 900), floor: 60, pixelsPerPoint: 1, world: World(light: light), effects: effects)
+        b.show([]) { $0 }
+        return (b, try XCTUnwrap(b.game as? LawnWatch))
+    }
+
+    func testLawnLeavesNothingBehind() throws {
+        let (b, game) = try lawn()
+        b.setMoving(true)
+        let count = b.planted.sublayers?.count
+        for act in ["siege", "horde", "mow", "smell", "trip"] {
+            let long = try XCTUnwrap(game.perform(act), act)
+            XCTAssertGreaterThan(long, 5, act); XCTAssertLessThan(long, 25, act)
+            XCTAssertNotNil(game.walkers[0].layer.animation(forKey: "ways"), act)
+            game.halt()
+            XCTAssertTrue(game.air.sublayers?.isEmpty ?? true, act)
+            for w in game.walkers { XCTAssertNil(w.layer.animationKeys(), act); XCTAssertNil(w.body.animationKeys(), act); XCTAssertEqual(w.layer.opacity, 0, act) }
+            for p in game.pieces { XCTAssertNil(p.animationKeys(), act) }
+            XCTAssertEqual(b.planted.sublayers?.count, count, act)
+        }
+        b.setMoving(false)
+    }
+
+    /// Whatever the width, nobody walks past the plants, and everything of theirs has a place.
+    func testLawnHoldsTheLine() throws {
+        for width in [900.0, 1512, 2560] { for light in [World.Light.day, .night] {
+            let (_, game) = try lawn(width, light: light)
+            let line = try XCTUnwrap(game.shooters.last).position.x, dock = try XCTUnwrap(game.mower).position.x
+            XCTAssertTrue(game.pieces.allSatisfy { !$0.isHidden }, "\(width) \(light)")
+            for act in ["horde", "mow"] {
+                _ = game.perform(act)
+                for w in game.walkers { for p in w.part.ways.map(\.p) { XCTAssertGreaterThan((p.x - line) * (line - dock > 0 ? 1 : -1), 0, "\(act) \(width) \(light)") } }
+            }
+        } }
+    }
+
+    func testLawnSwitches() throws {
+        let (one, bare) = try lawn(effects: Effects.all.subtracting([.sharpshooters, .mower]))
+        XCTAssertTrue(bare.shooters.isEmpty); XCTAssertNil(bare.mower)
+        for _ in 0..<12 { bare.halt(); XCTAssertNotNil(bare.act(), "they still come out") }
+        XCTAssertNotNil(one.game)
+    }
+
+    func testLawnStaysQuietWithoutRoom() throws {
+        let (b, game) = try lawn(260)
+        XCTAssertNil(game.act()); XCTAssertTrue(game.pieces.allSatisfy(\.isHidden)); XCTAssertNotNil(b.game)
+    }
+
+    func testClickingAGraveCallsSomebody() throws {
+        let (b, game) = try lawn(effects: Effects.all.subtracting([.residents, .roller, .drift, .relics]))
+        b.setMoving(true)
+        let g = try XCTUnwrap(game.graves.first), p = pt(g.position.x, g.position.y + 26)
+        XCTAssertEqual(b.target(at: p), .game)
+        b.press(at: p)
+        XCTAssertNotNil(game.walkers[0].layer.animation(forKey: "ways"))
+        b.setMoving(false)
+        XCTAssertNil(game.walkers[0].layer.animation(forKey: "ways"))
+    }
+
+    func testClickingTheMowerSendsItOff() throws {
+        let (b, game) = try lawn(effects: Effects.all.subtracting([.residents, .roller, .drift, .relics]))
+        b.setMoving(true)
+        let m = try XCTUnwrap(game.mower)
+        b.press(at: pt(m.position.x, m.position.y + 16))
+        XCTAssertNotNil(m.animation(forKey: "drive"))
+        b.setMoving(false)
+    }
+
+    /// Every neighbour looks different in every pose, and none is cut off.
+    func testNeighboursAreWhole() throws {
+        for style in ArtStyle.allCases {
+            var all = Set<Data>()
+            for who in ZombiePainter.Neighbour.allCases { for p in ZombiePainter.Pose.allCases {
+                let image = try XCTUnwrap(ZombiePainter.picture(who, p, style: style, scale: 1)), w = image.width, h = image.height, row = image.bytesPerRow
+                let data = try XCTUnwrap(image.dataProvider?.data as Data?)
+                all.insert(data)
+                func solid(_ x: Int, _ y: Int) -> Bool { data[y * row + x * 4 + 3] > 40 }
+                XCTAssertFalse((0..<w).contains { solid($0, 0) } || (0..<h).contains { solid(0, $0) || solid(w - 1, $0) }, "\(who) \(p) \(style)")
+            } }
+            XCTAssertEqual(all.count, 12, "\(style)")
         }
     }
 }
