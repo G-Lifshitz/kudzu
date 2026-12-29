@@ -257,9 +257,13 @@ final class OverlayView: NSView {
     var standing: [String] {
         guard let b = backdrop else { return [] }
         func spot(_ name: String, _ f: CGRect) -> String { "\(name) \(Int(f.midX + screenFrame.minX)) \(Int(mainHeight - f.midY - screenFrame.minY))" }
-        return (b.residents?.list.filter { !$0.layer.isHidden }.map { spot("animal", $0.layer.frame) } ?? [])
-            + b.sprouts.filter { !$0.1.isHidden }.map { spot("plant", $0.1.frame) }
-            + (b.visit.map { [spot("find", $0.layer.frame)] } ?? [])
+        var all: [String] = (b.residents?.list ?? []).filter { !$0.layer.isHidden }.map { spot("animal", $0.layer.frame) }
+        all += b.sprouts.filter { !$0.1.isHidden }.map { spot("plant", $0.1.frame) }
+        all += b.relics.filter { !$0.1.isHidden }.map { spot("relic", $0.1.frame) }
+        all += (b.residents?.food ?? []).map { spot("food", $0.layer.frame) }
+        if let l = b.sleeper, !l.isHidden { all.append(spot("sleeper", l.frame)) }
+        if let v = b.visit { all.append(spot("find", v.layer.frame)) }
+        return all
     }
 
     // MARK: Animation
