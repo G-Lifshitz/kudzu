@@ -26,7 +26,13 @@ public static class Desk {
     [DllImport("user32.dll")] static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowW(string c, string t);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowExW(IntPtr p, IntPtr a, string c, string t);
-    [DllImport("user32.dll")] static extern IntPtr SendMessageW(IntPtr w, uint m, IntPtr a, IntPtr b);
+    [DllImport("user32.dll")] static extern IntPtr SendMessageTimeoutW(IntPtr w, uint m, IntPtr a, IntPtr b, uint f, uint ms, out IntPtr r);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)] static extern void SHSetKnownFolderPath(ref Guid id, uint f, IntPtr t, string p);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)] static extern void SHCreateItemFromParsingName(string p, IntPtr c, ref Guid id, out IntPtr o);
+    [DllImport("shell32.dll", PreserveSig = false)] static extern void SHCreateShellItemArrayFromShellItem(IntPtr i, ref Guid id, out IntPtr o);
+    [ComImport, Guid("B92B56A9-8B55-4E14-9A89-0199BBB6F93B"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface Wallpapers {
+        void A(); void B(); void C(); void D(); void E(); void F(); void G(); void H(); void I(); void SetSlideshow(IntPtr items); void J();
+        void SetSlideshowOptions(int options, uint ms); void K(); void AdvanceSlideshow([MarshalAs(UnmanagedType.LPWStr)] string monitor, int direction); }
     [DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr w, uint m, IntPtr a, IntPtr b);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool SystemParametersInfoW(uint a, uint b, string p, uint f);
@@ -101,11 +107,15 @@ public static class Desk {
         for (var w = IntPtr.Zero; v == IntPtr.Zero && (w = FindWindowExW(IntPtr.Zero, w, "WorkerW", null)) != IntPtr.Zero;) v = FindWindowExW(w, IntPtr.Zero, "SHELLDLL_DefView", null);
         return v;
     }
+    static IntPtr List() { return FindWindowExW(View(), IntPtr.Zero, "SysListView32", null); }
+    /// -1 if Explorer doesn't answer.
+    static int Ask(IntPtr w, uint m, int a) { IntPtr r; return SendMessageTimeoutW(w, m, (IntPtr)a, IntPtr.Zero, 2, 3000, out r) == IntPtr.Zero ? -1 : (int)r; }
     /// What "Show desktop icons" in the desktop's own menu does.
-    public static void ToggleIcons() { SendMessageW(View(), 0x111, (IntPtr)0x7402, IntPtr.Zero); }
+    public static void ToggleIcons() { Ask(View(), 0x111, 0x7402); }
     public static uint Dpi() { return GetDpiForWindow(View()); }
     /// How many icons are selected.
-    public static int Selected() { return (int)SendMessageW(FindWindowExW(View(), IntPtr.Zero, "SysListView32", null), 0x1032, IntPtr.Zero, IntPtr.Zero); }
+    public static int Selected() { return Ask(List(), 0x1032, 0); }
+    public static int Icons() { return Ask(List(), 0x1004, 0); }
     /// Left to right, top to bottom, of each window of ours.
     public static string Plants() {
         var o = new StringBuilder();
@@ -115,6 +125,24 @@ public static class Desk {
         return o.Length == 0 ? "none" : o.ToString();
     }
     public static bool Wallpaper(string path) { return SystemParametersInfoW(20, 0, path, 3); }
+    /// Starts a slideshow of a folder's pictures, and then goes on to the next one.
+    public static void Slideshow(string folder) {
+        var w = (Wallpapers)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("C2CF3110-460E-4FC1-B9D0-8A1C0C9CC4BD")));
+        if (folder == null) { w.AdvanceSlideshow(null, 0); return; }
+        Guid item = new Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"), array = new Guid("B63EA76D-1F75-456F-A19C-48159EFA858B"); IntPtr i, a;
+        SHCreateItemFromParsingName(folder, IntPtr.Zero, ref item, out i); SHCreateShellItemArrayFromShellItem(i, ref array, out a);
+        w.SetSlideshow(a); w.SetSlideshowOptions(0, 60000);
+    }
+    /// Puts the desktop folder somewhere else, as OneDrive does.
+    public static void MoveDesktop(string path) { var id = new Guid("B4BFCC3A-DB2C-424C-B029-7FE99A87C641"); SHSetKnownFolderPath(ref id, 0, IntPtr.Zero, path); }
+    /// Whether Calculator's dark square fills exactly this much of a picture, to the pixel.
+    public static bool IsTile(string path, int x, int y, int side) {
+        using (var b = new Bitmap(path)) {
+            Func<int, int, bool> dark = (i, j) => { if (i < 0 || j < 0) return false; var c = b.GetPixel(i, j); return Math.Abs(c.R - 70) < 14 && Math.Abs(c.G - 70) < 14 && Math.Abs(c.B - 70) < 14; };
+            int m = side / 2, e = side - 1;
+            return dark(x + m, y) && dark(x, y + m) && dark(x + e, y + m) && dark(x + m, y + e) && !dark(x + m, y - 1) && !dark(x - 1, y + m) && !dark(x + side, y + m) && !dark(x + m, y + side);
+        }
+    }
     public static int Resolution(int w, int h) {
         var m = new Mode(); m.Size = (short)Marshal.SizeOf(typeof(Mode));
         for (int i = 0; EnumDisplaySettingsW(null, i, ref m); i++) if (m.Width == w && m.Height == h) return ChangeDisplaySettingsW(ref m, 0);
@@ -159,7 +187,13 @@ function Say($text) { "[$((Get-Date).ToString('HH:mm:ss'))] $text" | Tee-Object 
 function Shoot($name) { [Desk]::Picture((Join-Path $script:Out "$name.png")); Say "picture $name; plants: $([Desk]::Plants())" }
 
 function Set-Key($path, $name, $value) { New-Item -Force $path | Out-Null; Set-ItemProperty $path $name $value -Type DWord }
+$script:Failed = 0
+function Check($what, $ok) { if (!$ok) { $script:Failed++ }; Say "$(if ($ok) { 'ok    ' } else { 'FAILED' }) $what" }
+
 function Clear-Desk {
+    # Something on the machine keeps asking to install Linux, in front of everything.
+    $wsl = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe"; New-Item -Force $wsl | Out-Null; Set-ItemProperty $wsl Debugger "$env:windir\System32\systray.exe"
+    Set-Key "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" "NoDriveTypeAutoRun" 255
     # Windows 11 asks about privacy before it shows the desktop, and again whenever Explorer starts.
     Set-Key "HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE" "DisablePrivacyExperience" 1
     Set-Key "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\UserProfileEngagement" "ScoobeSystemSettingEnabled" 0
@@ -191,6 +225,15 @@ function New-Files {
     [Desk]::Age((Join-Path $desktop "Calculator.lnk"), 70)
 }
 
+# Starts Explorer again and waits until every file is there.
+function Restart-Explorer {
+    Stop-Process -Name explorer -Force; Start-Sleep 2
+    if (!(Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }
+    $all = @(Get-ChildItem $desktop, $public).Count
+    foreach ($i in 1..30) { Start-Sleep 1; if ([Desk]::Icons() -ge $all) { break } }
+    Clear-Desk; Say "Explorer shows $([Desk]::Icons()) icons for $all files"
+}
+
 # An ordinary window to put in front of the desktop.
 function Start-Window($x, $y, $w, $h) {
     $code = "Add-Type -A System.Windows.Forms; `$f = New-Object Windows.Forms.Form -Property @{ Text = 'An ordinary window'; StartPosition = 'Manual'; Left = $x; Top = $y; Width = $w; Height = $h }; [void]`$f.ShowDialog()"
@@ -202,8 +245,13 @@ function Start-Kudzu { $script:app = Start-Process $script:Exe -PassThru -Argume
 function Tell-Kudzu($what) { $null = [Desk]::PostMessageW([Desk]::FindWindowW("KudzuMain", [NullString]::Value), 0x111, [IntPtr]$what, [IntPtr]0) }
 function Stop-Kudzu { Tell-Kudzu 3; if (!$script:app.WaitForExit(5000)) { Say "It didn't quit"; $script:app.Kill() } else { Say "Quit with $($script:app.ExitCode)" } }
 
-# Where Kudzu saw an icon, from its own notes.
-function Find-Icon($name) {
-    $line = Get-Content (Join-Path $script:Out "log.txt") -Encoding UTF8 | Where-Object { $_ -match " icon (-?\d+),(-?\d+) (\d+)px .*\) $([regex]::Escape($name))$" } | Select-Object -Last 1
-    if ($line -match " icon (-?\d+),(-?\d+) (\d+)px") { [int]$Matches[1] + [int]$Matches[3] / 2; [int]$Matches[2] + [int]$Matches[3] / 2 }
+# Where Kudzu saw an icon last, from its own notes: left, top and side.
+function Read-Log { Get-Content (Join-Path $script:Out "log.txt") -Encoding UTF8 }
+function Find-Frame($name) {
+    $line = Read-Log | Where-Object { $_ -match " icon -?\d+,-?\d+ \d+px .*\) $([regex]::Escape($name))$" } | Select-Object -Last 1
+    if ($line -notmatch " icon (-?\d+),(-?\d+) (\d+)px") { throw "Kudzu never saw $name" }
+    [int]$Matches[1]; [int]$Matches[2]; [int]$Matches[3]
 }
+function Find-Icon($name) { $f = Find-Frame $name; [int]($f[0] + $f[2] / 2); [int]($f[1] + $f[2] / 2) }
+# Everything about the files that Kudzu must leave alone.
+function Get-State { Get-ChildItem $desktop, $public -Force | ForEach-Object { "$($_.FullName) $($_.Length) $($_.Attributes) $($_.CreationTimeUtc.Ticks) $($_.LastWriteTimeUtc.Ticks)" } | Out-String }

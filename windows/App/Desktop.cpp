@@ -51,8 +51,8 @@ std::optional<DesktopView> readDesktop() {
         folder->GetSpacing(&spacing);
         note(L"icon size %d, display %u dpi, view %u dpi, spacing %d,%d", points, dpi, GetDpiForWindow(out.view), spacing.x, spacing.y);
     }
-    // What Explorer gives as an icon's position is a little above where it draws it.
-    int down = MulDiv(5, GetDpiForWindow(out.view), 96);
+    // What Explorer gives as an icon's position is this far above where it draws it, at any scale.
+    constexpr int down = 5;
     if (FAILED(folder->ItemCount(SVGIO_ALLVIEW, &count))) return std::nullopt;
     if (out.hidden) return out;
 
@@ -86,8 +86,9 @@ Picture iconPicture(IShellItem2* item, int size) {
     if (!item || FAILED(item->QueryInterface(IID_PPV_ARGS(&maker)))) return out;
     HBITMAP bitmap = nullptr;
     // A preview if Explorer has made one already, or else the plain icon.
-    if (FAILED(maker->GetImage({size, size}, SIIGBF_RESIZETOFIT | SIIGBF_THUMBNAILONLY | SIIGBF_INCACHEONLY, &bitmap))
-        && FAILED(maker->GetImage({size, size}, SIIGBF_RESIZETOFIT | SIIGBF_ICONONLY, &bitmap))) return out;
+    int small = size * 78 / 84;
+    bool preview = SUCCEEDED(maker->GetImage({small, small}, SIIGBF_RESIZETOFIT | SIIGBF_THUMBNAILONLY | SIIGBF_INCACHEONLY, &bitmap));
+    if (!preview && FAILED(maker->GetImage({size, size}, SIIGBF_RESIZETOFIT | SIIGBF_ICONONLY, &bitmap))) return out;
     BITMAP b{};
     GetObjectW(bitmap, sizeof b, &b);
     BITMAPINFO info{};
@@ -104,5 +105,10 @@ Picture iconPicture(IShellItem2* item, int size) {
     bool clear = true;
     for (size_t i = 3; i < out.bgra.size() && clear; i += 4) clear = out.bgra[i] == 0;
     if (clear) for (size_t i = 3; i < out.bgra.size(); i += 4) out.bgra[i] = 255;
-    return out;
+    if (!preview || out.width > size || out.height > size) return out;
+    // Explorer draws previews a little smaller than icons, and standing on the bottom.
+    Picture square{size, size, std::vector<uint8_t>(static_cast<size_t>(size) * size * 4)};
+    int left = (size - out.width) / 2, top = std::max(0, size - out.height - size * 4 / 84);
+    for (int y = 0; y < out.height; y++) std::copy_n(out.bgra.data() + static_cast<size_t>(y) * out.width * 4, out.width * 4, square.bgra.data() + (static_cast<size_t>(y + top) * size + left) * 4);
+    return square;
 }

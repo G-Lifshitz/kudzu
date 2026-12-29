@@ -129,7 +129,9 @@ bool Garden::scan(bool show, bool old) {
             if (was.days < freshBefore || was.pretended) continue;
             auto it = seen.find(path);
             if (it != seen.end() && it->second.days >= freshBefore) continue;
-            if (isCovered(was.frame, GetAncestor(host, GA_ROOT))) continue;
+            bool covered = isCovered(was.frame, GetAncestor(host, GA_ROOT));
+            note(L"%s %s", covered ? L"covered, so no bloom for" : L"bloom for", path.c_str());
+            if (covered) continue;
             blooms.push_back({was.art, L"bloom " + path, was.days, was.icon, was.frame, Clock::now()});
         }
     }

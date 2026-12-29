@@ -5,63 +5,87 @@ $script:Out = (Resolve-Path $Out).Path; $script:Exe = (Resolve-Path $Exe).Path
 . "$PSScriptRoot\desk.ps1"
 Clear-Desk
 New-Files
-Start-Sleep 3
+if ($What -ne "cost") { Restart-Explorer }
 
 switch ($What) {
 "stages" {
     [void][Desk]::Resolution(1280, 1024); Start-Sleep 2
-    Shoot "before"
-    Start-Kudzu; Start-Sleep 4
-    Shoot "stages"
+    Shoot "before"; $state = Get-State
+    Start-Kudzu; Start-Sleep 5; Shoot "stages"
+    Check "every file's icon was found" (!($files.Keys + "For everyone.txt" + "Calculator.lnk" | Where-Object { !(Find-Frame $_) }))
     # Clicks go through the plants.
     $at = Find-Icon "Notes.txt"
-    [Desk]::Click(700, 500, 1, $false); Start-Sleep 1
-    Say "selected before: $([Desk]::Selected())"
-    [Desk]::Click($at[0], $at[1], 1, $false); Start-Sleep 1
-    Say "selected after clicking a plant: $([Desk]::Selected())"
-    Shoot "clicked"
+    [Desk]::Click(700, 500, 1, $false); Start-Sleep 1; $none = [Desk]::Selected()
+    [Desk]::Click($at[0], $at[1], 1, $false); Start-Sleep 1; Shoot "clicked"
+    Check "a click goes through a plant to its icon (selected $none, then $([Desk]::Selected()))" ($none -eq 0 -and [Desk]::Selected() -eq 1)
     [Desk]::Click($at[0], $at[1], 1, $true); Start-Sleep 2; Shoot "right-clicked"; [Desk]::Keys(0x1B); Start-Sleep 1
+    Check "nothing about the files has changed" ($state -eq (Get-State))
     # Moving an icon takes its plant along.
     $at = Find-Icon "Someday"
-    [Desk]::Drag($at[0], $at[1], 760, 420); Start-Sleep 2; Shoot "dragged"
+    [Desk]::Drag($at[0], $at[1], 760, 420); Start-Sleep 2; Shoot "dragged"; $to = Find-Icon "Someday"
+    Check "a plant follows its icon ($at to $to)" ([Math]::Abs($to[0] - 760) -lt 80 -and [Math]::Abs($to[1] - 420) -lt 80)
     # Files that come, change and go.
     New-Item -ItemType Directory (Join-Path $desktop "Another") | Out-Null; [Desk]::Age((Join-Path $desktop "Another"), 140); Start-Sleep 2
     "More." | Add-Content (Join-Path $desktop "Archive.zip"); Start-Sleep -Milliseconds 1700; Shoot "blooming"; Start-Sleep 3
+    Check "a file that comes is found" (Find-Frame "Another")
+    Check "a file that's dealt with blooms" (Read-Log | Where-Object { $_ -match " bloom for .*Archive" })
     Remove-Item (Join-Path $desktop "Shopping list.txt"); Start-Sleep 4; Shoot "changed"
+    $window = Start-Window 0 0 700 900; Start-Sleep 5; "More." | Add-Content (Join-Path $desktop "Notes.txt"); Start-Sleep 3; Shoot "covered"
+    Check "nothing blooms behind a window" (Read-Log | Where-Object { $_ -match "covered, so no bloom for .*Notes" })
+    Stop-Process $window -Force; Start-Sleep 1
     Tell-Kudzu 2; Start-Sleep 3; Shoot "all-old"
-    Tell-Kudzu 1; Start-Sleep 2; Shoot "hidden"
-    Tell-Kudzu 1; Start-Sleep 2; Tell-Kudzu 2; Start-Sleep 2; Shoot "shown-again"
+    Tell-Kudzu 1; Start-Sleep 2; Shoot "hidden"; Check "Hide Plants hides them" ([Desk]::Plants() -eq "none")
+    Tell-Kudzu 1; Start-Sleep 2; Tell-Kudzu 2; Start-Sleep 2; Shoot "shown-again"; Check "Show Plants shows them" ([Desk]::Plants() -match "^-?\d")
     $tray = [Desk]::FindWindowW("KudzuMain", [NullString]::Value)
     $null = [Desk]::PostMessageW($tray, 0x8001, [IntPtr]((600 -shl 16) -bor 900), [IntPtr]0x7B); Start-Sleep 1; Shoot "menu"; [Desk]::Keys(0x1B); Start-Sleep 1
-    Stop-Kudzu; Start-Sleep 1; Shoot "after"
+    Stop-Kudzu; Start-Sleep 1; Shoot "after"; Check "nothing is left behind" ([Desk]::Plants() -eq "none" -and $script:app.ExitCode -eq 0)
 }
 "layers" {
-    Start-Kudzu; Start-Sleep 4; Shoot "1-start"; Say ([Desk]::Windows())
-    $window = Start-Window 120 120 560 420; Start-Sleep 4; Shoot "2-window"
-    [Desk]::Keys(0x5B, 0x44); Start-Sleep 2; Shoot "3-win-d"; Say ([Desk]::Windows())
-    [Desk]::Click(800, 500, 1, $false); Start-Sleep 1; Shoot "4-desktop-clicked"
-    [Desk]::Keys(0x5B, 0x44); Start-Sleep 2; Shoot "5-win-d-again"
+    function Check-Plants($name) { Shoot $name; Check "plants are there: $name" ([Desk]::Plants() -match "^-?\d") }
+    Start-Kudzu; Start-Sleep 5; Check-Plants "1-start"; Say ([Desk]::Windows())
+    $window = Start-Window 120 120 560 420; Start-Sleep 5; Check-Plants "2-window"
+    [Desk]::Keys(0x5B, 0x44); Start-Sleep 2; Check-Plants "3-win-d"; Say ([Desk]::Windows())
+    [Desk]::Click(800, 500, 1, $false); Start-Sleep 1; Check-Plants "4-desktop-clicked"
+    [Desk]::Keys(0x5B, 0x44); Start-Sleep 2; Check-Plants "5-win-d-again"
     Stop-Process $window -Force
-    $p = Get-ChildItem "$env:windir\Web" -Recurse -Filter *.jpg | Select-Object -Last 1; Say "wallpaper: $([Desk]::Wallpaper($p.FullName))"; Start-Sleep 3; Shoot "6-wallpaper"
+    $pictures = Get-ChildItem "$env:windir\Web" -Recurse -Filter *.jpg | Sort-Object Length -Descending | Select-Object -First 4
+    [void][Desk]::Wallpaper($pictures[0].FullName); Start-Sleep 3; Check-Plants "6-wallpaper"
+    $show = Join-Path $env:USERPROFILE "Slides"; New-Item -ItemType Directory $show | Out-Null; $i = 0; $pictures | ForEach-Object { Copy-Item $_.FullName (Join-Path $show "$($i++).jpg") }
+    try { [Desk]::Slideshow($show); Start-Sleep 3; [Desk]::Slideshow([NullString]::Value); Start-Sleep -Milliseconds 400; Check-Plants "7-slideshow-changing"; Start-Sleep 3; Check-Plants "8-slideshow" } catch { Check "slideshow: $_" $false }
     # What if Kudzu ever hangs? Its window is tied to Explorer's, so the desktop has to go on working.
-    [Desk]::Click(800, 500, 1, $false); Start-Sleep 1; $at = Find-Icon "Someday"
+    $at = Find-Icon "Someday"; $other = Find-Icon "Notes.txt"
+    [Desk]::Click($at[0], $at[1], 1, $false); Start-Sleep 1; Check "a click selects before the freeze" ([Desk]::Selected() -eq 1)
+    [Desk]::Click(800, 500, 1, $false); Start-Sleep 1
     [Desk]::Freeze($script:app.Handle, $true); Start-Sleep 1
-    [Desk]::Click($at[0], $at[1], 1, $false); Start-Sleep 2; Say "with Kudzu frozen, clicking an icon selects $([Desk]::Selected())"; Shoot "7-frozen"
+    [Desk]::Click($at[0], $at[1], 1, $false); Start-Sleep 2; Shoot "9-frozen"; $s = [Desk]::Selected(); Check "with Kudzu frozen, a click selects ($s)" ($s -eq 1)
+    [Desk]::Click(800, 500, 1, $false); Start-Sleep 1; $s = [Desk]::Selected(); Check "and another one lets go ($s)" ($s -eq 0)
+    $window = Start-Window 420 120 460 420; Start-Sleep 5; [Desk]::Click(650, 300, 1, $false); Start-Sleep 1; $front = [Desk]::Front()
+    [Desk]::Click($other[0], $other[1], 1, $false); Start-Sleep 2; $s = [Desk]::Selected(); Shoot "10-frozen-window"; Check "from a window ($front) back to the desktop ($([Desk]::Front())), a click selects ($s)" ($s -eq 1)
+    [Desk]::Keys(0x5B, 0x44); Start-Sleep 2; Shoot "11-frozen-win-d"; Stop-Process $window -Force
     [Desk]::Freeze($script:app.Handle, $false); Start-Sleep 1
-    Stop-Process -Name explorer -Force; Start-Sleep 2; Say "Explorer: $(@(Get-Process explorer -ErrorAction SilentlyContinue).Count) running; Kudzu gone: $($script:app.HasExited)"
-    if (!(Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }
-    Start-Sleep 6; Clear-Desk; Start-Sleep 4; Shoot "8-explorer-again"; Say ([Desk]::Windows())
+    Restart-Explorer; Start-Sleep 4; Check-Plants "12-explorer-again"; Say ([Desk]::Windows())
+    # A desktop folder that isn't where it usually is, as with OneDrive.
+    $moved = Join-Path $env:USERPROFILE "OneDrive\Desktop"; New-Item -ItemType Directory -Force $moved | Out-Null
+    Get-ChildItem $desktop | Move-Item -Destination $moved; [Desk]::MoveDesktop($moved); $desktop = $moved
+    Restart-Explorer; Start-Sleep 4; Check-Plants "13-moved-desktop"
+    "More." | Add-Content (Join-Path $desktop "Archive.zip"); Start-Sleep 3
+    Check "a file in a moved desktop folder is found, and blooms" (Read-Log | Where-Object { $_ -match " bloom for .*OneDrive.*Archive" })
     Stop-Kudzu
 }
 "scales" {
-    Start-Kudzu; Start-Sleep 3
-    foreach ($s in 100, 125, 150, 175) {
-        Say "$s%: resolution $([Desk]::Resolution(1920, 1080)), scale $([Desk]::Scale($s))"; Start-Sleep 5; Shoot "scale-$s"
-        Tell-Kudzu 1; Start-Sleep 1; Shoot "scale-$s-bare"; Tell-Kudzu 1
+    [void][Desk]::Wallpaper(""); Start-Kudzu; Start-Sleep 4
+    function Check-Scale($s, $name) {
+        Shoot $name; Tell-Kudzu 1; Start-Sleep 1; Shoot "$name-bare"; $f = Find-Frame "Calculator.lnk"; Tell-Kudzu 1; Start-Sleep 1
+        Check "${name}: Calculator is exactly at $f" ($f[2] -eq [int](48 * $s / 100) -and [Desk]::IsTile((Join-Path $script:Out "$name-bare.png"), $f[0], $f[1], $f[2]))
     }
-    Stop-Process -Name explorer -Force; Start-Sleep 2; if (!(Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }
-    Start-Sleep 5; Clear-Desk; Start-Sleep 4; Shoot "scale-175-new-explorer"; Tell-Kudzu 1; Start-Sleep 1; Shoot "scale-175-new-explorer-bare"; Tell-Kudzu 1
-    [Desk]::ToggleIcons(); Start-Sleep 2; Shoot "icons-hidden"; [Desk]::ToggleIcons(); Start-Sleep 2; Shoot "icons-back"
+    foreach ($s in 100, 125, 150, 175) {
+        Say "$s%: resolution $([Desk]::Resolution(1920, 1080)), scale $([Desk]::Scale($s))"; Start-Sleep 5; Check-Scale $s "scale-$s"
+    }
+    foreach ($s in 175, 150) {
+        [void][Desk]::Scale($s); Start-Sleep 2; Restart-Explorer; Start-Sleep 4; Check-Scale $s "scale-$s-new-explorer"
+    }
+    [Desk]::ToggleIcons(); Start-Sleep 2; Shoot "icons-hidden"; Check "no plants without icons" ([Desk]::Plants() -eq "none")
+    [Desk]::ToggleIcons(); Start-Sleep 2; Shoot "icons-back"; Check "and back with them" ([Desk]::Plants() -match "^-?\d")
     Stop-Kudzu
 }
 "ages" {
@@ -101,7 +125,7 @@ switch ($What) {
 }
 "cost" {
     1..40 | ForEach-Object { $f = Join-Path $desktop "File $_.txt"; "x" | Set-Content $f; [Desk]::Age($f, 20 + $_ * 5) }
-    [void][Desk]::Resolution(1920, 1080); Start-Sleep 5
+    Restart-Explorer; [void][Desk]::Resolution(1920, 1080); Start-Sleep 5
     function Measure-Cost($name, $seconds) {
         $watched = @(Get-Process dwm, explorer) + @($script:app | Where-Object { $_ -and !$_.HasExited })
         $before = $watched | ForEach-Object { $_.Refresh(); $_.TotalProcessorTime.TotalMilliseconds }
@@ -124,3 +148,4 @@ switch ($What) {
 }
 }
 Get-Content (Join-Path $script:Out "log.txt") -Encoding UTF8 | Where-Object { $_ -match "looked|tray|refused|no window|taskbar" } | Select-Object -Last 25
+if ($script:Failed) { throw "$script:Failed checks failed" }
