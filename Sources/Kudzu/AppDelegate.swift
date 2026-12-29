@@ -466,7 +466,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !canShare { share.action = nil }
         menu.addItem(share)
         menu.addItem(item("Settings…", #selector(showSettings), key: ","))
-        menu.addItem(submenu("Help", [item("Welcome Guide", #selector(showWelcome)), .separator(), item("Refresh Desktop", #selector(refreshNow), key: "r"), item("Copy Debug Info", #selector(copyDebug))]))
+        menu.addItem(submenu("Help", [item("Welcome Guide", #selector(showWelcome)), item("Look for Updates", #selector(openReleases)), .separator(), item("Refresh Desktop", #selector(refreshNow), key: "r"), item("Copy Debug Info", #selector(copyDebug))]))
         menu.addItem(.separator())
         menu.addItem(item("Quit Kudzu", #selector(quit), key: "q"))
     }
@@ -614,6 +614,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func previewBloom() { items.filter { Growth(days: $0.days).dust > 0 }.forEach(bloom) }
+    /// In the browser, so the app itself never goes online.
+    @objc private func openReleases() { URL(string: "https://github.com/G-Lifshitz/kudzu/releases").map { _ = NSWorkspace.shared.open($0) } }
+
 
     @objc private func refreshNow() { refresh() }
 
