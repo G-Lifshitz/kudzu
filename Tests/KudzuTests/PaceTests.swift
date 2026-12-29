@@ -16,7 +16,7 @@ final class PaceTests: XCTestCase {
                 b.setMoving(true)
                 for (key, a) in endless(b.back) + endless(b.front) {
                     count += 1
-                    XCTAssertEqual(a.preferredFrameRateRange.maximum, Float(Pace.calm), "\(key) in \(scene) at \(light)")
+                    XCTAssertTrue((1...Float(Pace.calm)).contains(a.preferredFrameRateRange.maximum), "\(key) in \(scene) at \(light)")
                 }
                 b.setMoving(false)
             }
@@ -30,7 +30,11 @@ final class PaceTests: XCTestCase {
         b.show([]) { $0 }
         b.setMoving(true)
         let animals = try XCTUnwrap(b.residents)
-        XCTAssertNotNil(animals.chase(animals.list[0].x + 200))
+        // Core Animation drops what's not on screen at the end of a transaction, so this one stays open.
+        CATransaction.begin()
+        defer { CATransaction.commit() }
+        animals.drop(from: pt(animals.list[0].x + 200, 200))
+        RunLoop.main.run(until: Date().addingTimeInterval(1))
         let walk = animals.list.compactMap { $0.layer.animation(forKey: "walk") }.first
         XCTAssertEqual(try XCTUnwrap(walk).preferredFrameRateRange.maximum, Float(Pace.calm))
     }

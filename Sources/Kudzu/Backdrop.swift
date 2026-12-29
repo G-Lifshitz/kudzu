@@ -28,6 +28,9 @@ final class Backdrop {
     private(set) var moving: CALayer?
     var isMoving: Bool { moving != nil }
 
+    /// What never stops by itself, what windows hide of it, and whether it's all asked to rest.
+    private(set) var movers: [Mover] = [], cover = Cover(), napping = false
+
     // For playing with the ground, see BackdropTouch.swift.
     var sprouts: [(Garden.Sprout, CALayer)] = [], relics: [(Relic, CALayer)] = []
     private(set) var iconFrames: [CGRect] = []
@@ -164,9 +167,9 @@ final class Backdrop {
 
     func setMoving(_ on: Bool) {
         residents?.setMoving(on && !world.hot)
-        liven(on)
+        liven(on && !napping)
         guard on != (moving != nil) else { return }
-        guard on else { moving?.removeFromSuperlayer(); moving = nil; rollerLayer = nil; snores = []; owl.sublayers?.forEach { $0.removeFromSuperlayer() }; return }
+        guard on else { moving?.removeFromSuperlayer(); moving = nil; movers = []; rollerLayer = nil; snores = []; owl.sublayers?.forEach { $0.removeFromSuperlayer() }; return }
         let all = CALayer()
         all.frame = front.bounds
         // A Mac that's hot or working hard gets a mostly still picture.
@@ -184,6 +187,34 @@ final class Backdrop {
         if !world.hot, effects.contains(.roller), scene == .desert || scene == .summer { all.addSublayer(roller()) }
         front.insertSublayer(all, at: 0)
         moving = all
+        settleDown()
+    }
+
+    /// Whatever is hidden rests, and so does everything when `napping`.
+    func rest(behind cover: Cover, napping: Bool) {
+        guard cover != self.cover || napping != self.napping else { return }
+        let slept = self.napping
+        self.cover = cover; self.napping = napping
+        if napping != slept { liven(isMoving && !napping) }
+        settleDown()
+    }
+
+    private func settleDown() {
+        for m in movers { m.layer.rest((m.apart && napping) || !m.trail.contains { shows($0) >= m.least }, fading: m.fades) }
+        moving?.rest(napping, fading: true)
+        residents?.wake()
+    }
+
+    /// How much of a place on this display isn't behind a window.
+    func shows(_ r: CGRect) -> Double { cover.shows(r, of: back.bounds) }
+
+    func addMover(_ m: Mover) { movers.append(m) }
+
+    /// Something in the air. Nobody misses it in front of the ground, which is all there is to see
+    /// beside the Dock under a large window.
+    func addFloater(_ l: CALayer, _ way: [CGPoint]) {
+        let sky = Mover.trail(way, l.bounds.size).filter { Double($0.minY) > surface(clamp($0.midX, 0, size.width)) }
+        movers.append(Mover(layer: l, trail: sky, least: 0.2, fades: true))
     }
 
     /// Every bit loops from one edge to the other, each at its own point on the way,
@@ -200,12 +231,12 @@ final class Backdrop {
                 l.opacity = Float(d.alpha)
                 l.position = CGPoint(x: -100, y: -100)
                 let low = up ? floor : -20, high = size.height + 20
-                forever(l, shape { p in
-                    for k in 0...16 {
-                        let q = Double(k) / 16
-                        p.begin(k == 0, pt(x + lean * q + sin(q * 12 + wave) * sway / 2, up ? low + (high - low) * q : high - (high - low) * q))
-                    }
-                }, seconds: (high - low) / (d.speed * r.next(0.8, 1.25)), startingAt: r.next())
+                let way = (0...16).map { k -> CGPoint in
+                    let q = Double(k) / 16
+                    return pt(x + lean * q + sin(q * 12 + wave) * sway / 2, up ? low + (high - low) * q : high - (high - low) * q)
+                }
+                addFloater(l, way)
+                forever(l, way, seconds: (high - low) / (d.speed * r.next(0.8, 1.25)), startingAt: r.next())
                 if style != .pixel, !up {
                     let spin = CABasicAnimation(keyPath: "transform.rotation.z")
                     spin.byValue = r.pick([-2, 2]) * Double.pi; spin.duration = r.next(5, 12); spin.repeatCount = .infinity; spin.slowly()
@@ -229,12 +260,13 @@ final class Backdrop {
         c.color = .rgb(255, 255, 255, 0.9); c.alphaSpeed = -0.16
         c.lifetime = 6; c.birthRate = Float(1.6 * size.width / 1500)
         e.emitterCells = [c]
+        movers.append(Mover(layer: e, trail: [CGRect(x: 0, y: e.emitterPosition.y - e.emitterSize.height / 2, width: size.width, height: e.emitterSize.height)], fades: true))
         return e
     }
 
-    private func forever(_ layer: CALayer, _ path: CGPath, seconds: Double, startingAt q: Double) {
+    private func forever(_ layer: CALayer, _ way: [CGPoint], seconds: Double, startingAt q: Double) {
         let a = CAKeyframeAnimation(keyPath: "position")
-        a.path = path; a.calculationMode = .paced; a.duration = seconds; a.repeatCount = .infinity
+        a.path = shape { p in for (k, q) in way.enumerated() { p.begin(k == 0, q) } }; a.calculationMode = .paced; a.duration = seconds; a.repeatCount = .infinity
         a.timeOffset = seconds * q; a.slowly()
         layer.add(a, forKey: "path")
     }
@@ -246,13 +278,12 @@ final class Backdrop {
         if right { l.transform = CATransform3DMakeScale(-1, 1, 1) }
         l.position = CGPoint(x: -200, y: 0)
         // Starts and ends well off the screen, so it's sometimes away.
-        let path = shape { p in
-            for k in 0...60 {
-                let q = Double(k) / 60, x = -300 + (size.width + 600) * (right ? q : 1 - q)
-                p.begin(k == 0, pt(x, y + sin(q * 11 + Double(i)) * 26))
-            }
+        let way = (0...60).map { k -> CGPoint in
+            let q = Double(k) / 60, x = -300 + (size.width + 600) * (right ? q : 1 - q)
+            return pt(x, y + sin(q * 11 + Double(i)) * 26)
         }
-        forever(l, path, seconds: [62, 48, 80][i], startingAt: [0.35, 0.6, 0.2][i])
+        movers.append(Mover(layer: l, trail: Mover.trail(way, l.bounds.size)))
+        forever(l, way, seconds: [62, 48, 80][i], startingAt: [0.35, 0.6, 0.2][i])
         return l
     }
 
@@ -262,13 +293,12 @@ final class Backdrop {
         l.bounds = CGRect(x: 0, y: 0, width: wide, height: wide)
         l.position = CGPoint(x: -200, y: 0)
         let from = -300.0, length: Double = size.width + 1200, seconds = 34.0
-        let path = shape { p in
-            for k in 0...240 {
-                let x: Double = from + length * (Double(k) / 240)
-                p.begin(k == 0, pt(x, surface(clamp(x, 0, size.width)) + r - 5 + abs(sin(x * 0.012)) * 26))
-            }
+        let way = (0...240).map { k -> CGPoint in
+            let x: Double = from + length * (Double(k) / 240)
+            return pt(x, surface(clamp(x, 0, size.width)) + r - 5 + abs(sin(x * 0.012)) * 26)
         }
-        forever(l, path, seconds: seconds, startingAt: 0.25)
+        movers.append(Mover(layer: l, trail: Mover.trail(way, l.bounds.size), least: 0.5, fades: true))
+        forever(l, way, seconds: seconds, startingAt: 0.25)
         let spin = CABasicAnimation(keyPath: "transform.rotation.z")
         spin.byValue = -2 * Double.pi; spin.duration = 2 * .pi * r / (length / seconds) * 1.3; spin.repeatCount = .infinity; spin.slowly()
         l.add(spin, forKey: "spin")

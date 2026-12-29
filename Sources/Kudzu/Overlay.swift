@@ -86,6 +86,8 @@ final class OverlayView: NSView {
         let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
         display = id.flatMap { CGDisplayCreateUUIDFromDisplayID($0)?.takeRetainedValue() }.map { CFUUIDCreateString(nil, $0) as String } ?? ""
         floor = max(0, screen.visibleFrame.minY - screen.frame.minY)
+        let bar = max(0, screen.frame.maxY - screen.visibleFrame.maxY)
+        menuBar = CGRect(x: 0, y: screen.frame.height - bar, width: screen.frame.width, height: bar)
         super.init(frame: CGRect(origin: .zero, size: screen.frame.size))
         wantsLayer = true
     }
@@ -132,6 +134,7 @@ final class OverlayView: NSView {
             shown.show(icons, place: local)
             shown.onFind = onFind
             if backdrop == nil, let was, was.scene == scene { shown.residents?.take(over: was.residents) }
+            shown.rest(behind: cover, napping: rests)
             if backdrop == nil { layer?.addSublayer(shown.back); layer?.addSublayer(shown.front); backdrop = shown }
         }
         updateMotion()
@@ -154,13 +157,30 @@ final class OverlayView: NSView {
     /// Waits a while for the desktop to be seen.
     func party() { partyUntil = Date().addingTimeInterval(600); updateMotion() }
 
+    private let menuBar: CGRect
+    private var cover = Cover(), rests = false
+    /// Never moves at all.
+    var isStill = false { didSet { if isStill != oldValue { updateMotion() } } }
+
+    /// Windows, in global top-left coordinates, and whether everything should rest for now.
+    func rest(behind windows: [CGRect], napping: Bool) {
+        // What passes behind the menu bar is no reason to keep going.
+        cover = Cover(windows: windows.map(local).filter { $0.intersects(bounds) } + [menuBar]); rests = napping
+        withoutAnimation { backdrop?.rest(behind: cover, napping: napping) }
+    }
+
+    func isOnGround(_ screenPoint: CGPoint) -> Bool {
+        guard screenFrame.contains(screenPoint), let backdrop else { return false }
+        return Double(screenPoint.y - screenFrame.minY) <= backdrop.surface(Double(screenPoint.x - screenFrame.minX)) + 2
+    }
+
     /// Things only move while the desktop can be seen, and not when macOS is asked
     /// to save power or keep still.
     func updateMotion(visible: Bool? = nil) {
         // For recording: open … --args -moveUnseen YES
         let seen = visible ?? window?.occlusionState.contains(.visible) ?? false || UserDefaults.standard.bool(forKey: "moveUnseen")
         withoutAnimation {
-            backdrop?.setMoving(seen && !ProcessInfo.processInfo.isLowPowerModeEnabled
+            backdrop?.setMoving(seen && !isStill && !ProcessInfo.processInfo.isLowPowerModeEnabled
                 && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && !(backdrop?.world.thirsty ?? false))
         }
         if isMoving, let until = partyUntil {

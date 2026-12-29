@@ -9,7 +9,7 @@ final class Residents {
         /// `layer` is where it is and which way it faces, `body` what it looks like.
         let layer = CALayer(), body = CALayer(), zoom, down: Double
         fileprivate(set) var x: Double, right = false, act = Act.rest
-        fileprivate var next: DispatchWorkItem?, noticed = Date.distantPast, watching = Date.distantPast
+        fileprivate var next: DispatchWorkItem?, idle = false, noticed = Date.distantPast, watching = Date.distantPast
         fileprivate var meal: Food?
         /// When it goes back to sleep, if it was woken.
         fileprivate var bedtime: Date?
@@ -100,9 +100,24 @@ final class Residents {
         for one in list { halt(one); if on { rest(one) } }
     }
 
+    /// Nobody sees most of it, or nothing is supposed to move.
+    private func mayMove(_ one: One) -> Bool {
+        guard let home else { return false }
+        return !home.napping && home.shows(CGRect(origin: pt(one.layer.position.x - one.layer.bounds.width / 2, one.layer.position.y), size: one.layer.bounds.size)) >= 0.5
+    }
+
+    /// It can be seen again. Whoever has to rest does so after what it's doing now.
+    func wake() {
+        guard isMoving else { return }
+        for one in list where one.idle && mayMove(one) { rest(one) }
+    }
+
+    /// Whether this one sits still until something changes, with nothing running at all.
+    func isIdle(_ i: Int) -> Bool { list[i].idle }
+
     /// Everything it was doing stops where it is.
     private func halt(_ one: One) {
-        one.next?.cancel(); one.next = nil
+        one.next?.cancel(); one.next = nil; one.idle = false
         one.meal?.claimed = false; one.meal = nil
         if one.act == .walk, let p = one.layer.presentation() { one.x = p.position.x }
         one.act = .rest
@@ -130,9 +145,11 @@ final class Residents {
     private func rest(_ one: One, blinks: Int = .random(in: 1...3)) {
         one.act = .rest
         show(one, .stop)
+        one.idle = !mayMove(one)
+        guard !one.idle else { one.next?.cancel(); return }
         after(Self.restless ? 0.5 : .random(in: 1.4...4.5), one) { me, one in
             if let t = one.bedtime, Date() > t { return me.sleep(one) }
-            guard blinks > 0 else { return me.act(one) }
+            guard blinks > 0, me.mayMove(one) else { return me.mayMove(one) ? me.act(one) : me.rest(one) }
             me.show(one, .blink)
             me.after(0.14, one) { $0.rest($1, blinks: blinks - 1) }
         }

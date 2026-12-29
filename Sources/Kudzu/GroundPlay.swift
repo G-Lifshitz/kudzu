@@ -4,6 +4,10 @@ import AppKit
 /// something standing there. Everywhere else, and on every icon, Finder gets it.
 final class GroundPlay {
     private var windows: [OverlayWindow] = []
+    /// The pointer is on the ground, or on something standing there.
+    var onReach: () -> Void = {}
+    /// Whether everything rests, so the ground itself counts too.
+    var isResting: () -> Bool = { false }
     private var monitor: Any?, pressMonitor: Any?
 
     /// An empty list turns it off.
@@ -32,6 +36,7 @@ final class GroundPlay {
             w.overlayView.noticed(at: p)
             // Not through a window or the Dock on top of it either.
             let through = !(w.overlayView.isPlayable(at: p) && IconHitTest.isDesktop(p))
+            if !through || (isResting() && w.overlayView.isOnGround(p) && IconHitTest.isDesktop(p)) { onReach() }
             if w.ignoresMouseEvents != through { w.ignoresMouseEvents = through }
             if through, w.overlayView.canBrush(at: p), IconHitTest.reachesDesktop(p) { w.overlayView.passed(at: p) }
         }

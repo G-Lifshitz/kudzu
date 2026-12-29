@@ -57,7 +57,13 @@ final class PerchView: NSView {
             s.layer.removeFromSuperlayer(); strips[p] = nil
             if shaken.contains(p.window), s.level > 0, moving { shake(p, s.level, scene, style) }
         }
-        for (p, l) in falling where now[p] == nil || !moving || !falls { l.removeFromSuperlayer(); falling[p] = nil }
+        for (p, l) in falling where now[p] == nil || !moving || !falls {
+            falling[p] = nil
+            // Nothing vanishes in mid-air when it only has to rest.
+            guard now[p] != nil, moving else { l.removeFromSuperlayer(); continue }
+            l.rest(true, fading: true)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { l.removeFromSuperlayer() }
+        }
         if let r = runner, now[r.perch] == nil || !moving { r.layer.removeFromSuperlayer(); runner = nil }
         for (p, level) in now {
             let old = strips[p]
@@ -221,7 +227,7 @@ final class PerchKeeper {
     private struct Rest { var frame: CGRect; var since: Date }
     private var windows: [PerchWindow] = []
     private var rests: [CGWindowID: Rest] = [:]
-    private var timer: Timer?, dragMonitor: Any?, lastLook = Date.distantPast
+    private var lastLook = Date.distantPast
     private var look: (scene: Scene, style: ArtStyle, effects: Effects)?, world = World()
 
     /// How much has gathered after lying still for so many seconds.
@@ -238,7 +244,7 @@ final class PerchKeeper {
         guard on != resting else { return }
         resting = on
         guard look != nil else { return }
-        if on { stop() } else { start(); check() }
+        if on { stop() } else { start() }
     }
 
     /// nil turns it off.
@@ -246,40 +252,33 @@ final class PerchKeeper {
         look = new; self.world = world.only(new?.effects ?? .all)
         guard new != nil else { return stop() }
         guard !resting else { return }
-        if timer == nil { start() }
-        check()
+        if windows.isEmpty { start() }
     }
 
-    func screensChanged() { if look != nil, !resting { stop(); start(); check() } }
+    /// Whether it needs to know where windows are.
+    var isOn: Bool { look != nil && !resting }
+    var isSeen: Bool { windows.contains { $0.occlusionState.contains(.visible) } }
+    /// What falls fades away and nobody sets out any more. What lies on a window stays.
+    var napping = false
+
+    func screensChanged() { if look != nil, !resting { stop(); start() } }
 
     private func start() {
         windows = NSScreen.screens.map { PerchWindow(screen: $0) }
         windows.forEach { $0.orderFrontRegardless() }
-        let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.check() }
-        timer.tolerance = 0.1
-        RunLoop.main.add(timer, forMode: .common)
-        self.timer = timer
-        // Look again at once while something is being dragged.
-        dragMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDragged, .leftMouseUp]) { [weak self] _ in
-            guard let self, Date().timeIntervalSince(self.lastLook) > 0.05 else { return }
-            self.check()
-        }
     }
 
     private func stop() {
-        timer?.invalidate(); timer = nil
-        dragMonitor.map(NSEvent.removeMonitor); dragMonitor = nil
         windows.forEach { $0.orderOut(nil) }; windows = []; rests = [:]
     }
 
     /// Like the ground, it all rests when the Mac needs to.
     var canMove: Bool { !world.thirsty && !world.hot && !ProcessInfo.processInfo.isLowPowerModeEnabled && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
-    private func check() {
-        guard let look else { return }
+    /// Goes by where windows are now.
+    func check(_ open: [OpenWindow]) {
+        guard isOn, let look else { return }
         lastLook = Date()
-        let screens = NSScreen.screens.map(\.frame.size)
-        let open = WindowTops.openWindows(largest: CGSize(width: screens.map(\.width).min() ?? 1000, height: screens.map(\.height).min() ?? 700))
         let shaken = settle(open, now: lastLook)
         let perches = WindowTops.perches(open).compactMap { p -> (Perch, Double)? in
             guard let rest = rests[p.window] else { return nil }
@@ -287,7 +286,7 @@ final class PerchKeeper {
             // Nothing is drawn on a window that's on the move.
             return still < 0.4 ? nil : (p, look.effects.contains(.settle) ? Self.level(after: still) : 0)
         }
-        for w in windows { w.perchView.show(perches, scene: look.scene, style: look.style, shaken: shaken, moving: canMove, falls: look.effects.contains(.land)) }
+        for w in windows { w.perchView.show(perches, scene: look.scene, style: look.style, shaken: shaken, moving: canMove, falls: look.effects.contains(.land) && !napping) }
     }
 
     /// Notes which windows moved, and returns them.

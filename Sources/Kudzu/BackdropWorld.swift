@@ -159,13 +159,14 @@ extension Backdrop {
                 let l = CALayer(); l.contents = picture; l.bounds = CGRect(x: 0, y: 0, width: 60, height: 84)
                 loop(l, seconds: [58, 74][i], at: [0.4, 0.7][i], path: (0...60).map { k in
                     let q = Double(k) / 60; return pt(size.width * x + sin(q * 9) * 50, -90 + (size.height + 180) * q + sin(q * 70) * 7)
-                })
+                }, floats: true)
                 all.addSublayer(l)
             }
         } else if owl.superlayer != nil {
             let shut = CALayer()
             shut.contents = WorldPainter.owl(asleep: true, style: style, scale: pixelsPerPoint); shut.frame = owl.bounds; shut.opacity = 0
             blink(shut); owl.sublayers?.forEach { $0.removeFromSuperlayer() }; owl.addSublayer(shut)
+            if let tree = owl.superlayer { addMover(Mover(layer: shut, trail: [tree.frame], apart: true)) }
         }
         snore(in: all)
     }
@@ -183,12 +184,13 @@ extension Backdrop {
 
     private func blink(_ l: CALayer) {
         let a = CAKeyframeAnimation(keyPath: "opacity")
-        a.values = [0, 1, 0, 1, 0]; a.keyTimes = [0, 0.6, 0.63, 0.9, 0.925, 1]; a.calculationMode = .discrete; a.duration = 7; a.repeatCount = .infinity; a.slowly()
+        a.values = [0, 1, 0, 1, 0]; a.keyTimes = [0, 0.6, 0.63, 0.9, 0.925, 1]; a.calculationMode = .discrete; a.duration = 7; a.repeatCount = .infinity; a.slowly(10)
         l.add(a, forKey: "blink")
     }
 
-    private func loop(_ l: CALayer, seconds: Double, at start: Double, path: [CGPoint], opacity: [Double]? = nil, grow: Double? = nil) {
+    private func loop(_ l: CALayer, seconds: Double, at start: Double, path: [CGPoint], opacity: [Double]? = nil, grow: Double? = nil, floats: Bool = false) {
         l.position = pt(-200, -200)
+        if floats { addFloater(l, path) } else { addMover(Mover(layer: l, trail: Mover.trail(path, l.bounds.size))) }
         let move = CAKeyframeAnimation(keyPath: "position"); move.values = path
         var list: [CAAnimation] = [move]
         if let opacity { let f = CAKeyframeAnimation(keyPath: "opacity"); f.values = opacity; list.append(f) }
