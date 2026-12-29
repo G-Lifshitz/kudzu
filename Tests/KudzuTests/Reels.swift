@@ -100,4 +100,19 @@ extension SocialClips {
             Self.card(b, (t - 11.1) / 1, icon, "Free for Mac")
         }
     }
+    func testOneEmail() throws {
+        try reels()
+        let tv = try Channels(), icon = try appIcon(), start = "Hi team,\n\nJust checking in on the "
+        try film("11 one email", 14) { b, t in
+            if t < 3 { tv.draw(b, .rising, t) } else if t < 6.6 { tv.draw(b, .plants, t - 3) } else { tv.draw(b, .mower, t - 6.6) }
+            // Starts well, stops when they climb out, and goes on with what's on its mind.
+            let mail = t < 6.9 ? Self.typed(start, t + 0.7) : start + Self.typed("zombies.\n\nBest,\nme", t - 6.9, speed: 9)
+            Self.window(b, "New message", mail, caret: Self.blink(t))
+            if t < 3 { Self.say(b, "all i had to do\nwas send one email", t, whole: true) }
+            else if t < 6.6 { Self.say(b, "me watching plants\nfight the neighbours", t - 3) }
+            else if t < 9.6 { Self.say(b, "ok focus", t - 6.6) }
+            else { Self.say(b, "sent it anyway", t - 9.6) }
+            Self.card(b, (t - 11.8) / 1, icon, "Free for Mac")
+        }
+    }
 }
