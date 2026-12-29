@@ -598,8 +598,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func toggleEnabled() {
         enabled.toggle()
         if enabled {
-            // Whatever happened while hidden shouldn't bloom now.
-            lastSeen = [:]
+            // Whatever happened while hidden shouldn't bloom now. Nor may drawing remember the files
+            // as they were, so nothing grows until they've been checked again.
+            lastSeen = [:]; files = [:]; stackMembers = [:]
             windows.forEach { $0.orderFrontRegardless() }
             if started { monitor.start() }
         } else {
