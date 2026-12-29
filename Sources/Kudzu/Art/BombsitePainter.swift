@@ -106,7 +106,8 @@ enum BombsitePainter {
         let pot = h * 0.3
         for i in 0..<9 {
             let q = Double(i) / 8 * 2 - 1, tip = pt(x + q * h * 0.5 + r.next(-2, 2), y - h * (1 - abs(q) * 0.42) * r.next(0.86, 1)), root = pt(x + q * pot * 0.3, y - pot * 0.8)
-            b.stroke(shape { p in p.move(to: root); p.addQuadCurve(to: tip, control: pt(root.x + q * 2, (root.y + tip.y) / 2)) }, .hex(0x6B5A35), style == .pixel ? 1.6 : 1)
+            let half: Double = (root.y + tip.y) / 2   // on its own: older Swift can't work out the slash in there
+            b.stroke(shape { p in p.move(to: root); p.addQuadCurve(to: tip, control: pt(root.x + q * 2, half)) }, .hex(0x6B5A35), style == .pixel ? 1.6 : 1)
             for k in 1...5 {
                 let t = 0.3 + Double(k) * 0.14, cx = root.x + (tip.x - root.x) * t, cy = root.y + (tip.y - root.y) * t
                 b.oval(cx + (k % 2 == 0 ? 1.8 : -1.8), cy, h * 0.055, h * 0.03, [CGColor.hex(0x7F8B4C), .hex(0x9CA45C), .hex(0x5C6B3A)][(i + k) % 3])
