@@ -31,7 +31,8 @@ cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 # every build, so each update has to be allowed again. With KEEP_PERMISSIONS=1 it
 # goes by the bundle id alone, which survives rebuilds but which any other app could
 # claim too. That's for your own builds; never share one.
-SIGN=(--force --sign -)
+# The runtime option keeps other programs from loading their code into this one.
+SIGN=(--force --options runtime --sign -)
 if [ "${KEEP_PERMISSIONS:-}" = 1 ]; then SIGN+=(--requirements '=designated => identifier "app.desktopjungle.DesktopJungle"'); fi
 codesign "${SIGN[@]}" "$APP"
 
