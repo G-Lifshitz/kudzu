@@ -72,6 +72,24 @@ final class EffectsTests: XCTestCase {
         XCTAssertEqual(noPlanting.garden[.forest].count, 1, "what was planted is kept for later")
     }
 
+    /// With the mouse switches off, not even old stones or a rare find take a click from Finder.
+    func testNothingTakesAClickWithTheMouseSwitchedOff() throws {
+        var s = Switches()
+        for e in [Effect.plant, .shake, .feed, .brush] { s[e] = false }
+        XCTAssertFalse(s.effects.contains(.finds), "nobody could pick it up")
+        XCTAssertTrue(s.effects.contains(.relics), "still there to look at")
+        for scene in Scene.allCases {
+            // As if one had turned up just before the switch.
+            let b = backdrop(scene, World(light: .night), s.effects.union([.finds]))
+            b.setMoving(true)
+            XCTAssertTrue(b.offer(Find.all(in: scene)[0])); XCTAssertFalse(b.relics[0].1.isHidden)
+            for x in stride(from: 0.0, to: 1200, by: 12) { for y in stride(from: 0.0, to: 400, by: 12) { XCTAssertNil(b.target(at: pt(x, y)), "\(scene)") } }
+        }
+        s[.shake] = true
+        let b = backdrop(.forest, World(), s.effects), f = b.relics[0].1.frame
+        XCTAssertTrue(stride(from: f.minY, to: f.maxY, by: 3).contains { b.target(at: pt(f.midX, $0)) == .relic(0) })
+    }
+
     func testSwitchingOneOffTakesWhatNeedsItAlong() {
         var s = Switches()
         XCTAssertEqual(s.effects, .all)
@@ -80,6 +98,21 @@ final class EffectsTests: XCTestCase {
         XCTAssertEqual(s.missing(.moon), .light)
         s[.light] = true
         XCTAssertEqual(s.effects, .all, "and brings it back")
+    }
+
+    func testDetailsAreListedOnlyWithWhatTheyBelongTo() {
+        for (scene, parent, details) in [(Scene.bombsite, Effect.shootout, [Effect.bomb]), (.blocks, .monsters, [.dispenser]), (.lawn, .zombies, [.sharpshooters, .mower])] {
+            var s = Switches()
+            let all = Effect.byDay.filter { $0.name(in: scene) != nil }
+            XCTAssertEqual(s.listed(Effect.byDay, in: scene), all)
+            s[details[0]] = false
+            XCTAssertEqual(s.listed(Effect.byDay, in: scene), all, "its own switch is still there")
+            s[parent] = false
+            XCTAssertEqual(s.listed(Effect.byDay, in: scene), all.filter { !details.contains($0) })
+            s[parent] = true; s[.hills] = false
+            XCTAssertEqual(s.listed(Effect.byDay, in: scene), all.filter { !details.contains($0) }, "nor when the parent can't work")
+            XCTAssertFalse(s[details[0]], "the choice is kept")
+        }
     }
 
     func testTheSkyGoesWithTheGround() {

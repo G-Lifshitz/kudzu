@@ -46,86 +46,18 @@ overgrown in its own way.
 | 🏖️ **Summer** | a beach with palms, a parasol and a ball | shells, a sandcastle, a palm and a crab |
 | 🍂 **Autumn** | pumpkins and falling leaves | leaf piles, red creeper and a squirrel |
 
-Three more are for people who play, under **Games**:
+Three more are under **Games**:
 
 | | On your desktop | In files you ignore |
 |---|---|---|
-| 💣 **Bomb Site** | two little teams shooting at each other from behind crates, and now and then a bomb | dust, bullet holes, sandbags, barbed wire and a cat in a crate |
-| 🧊 **Blocks** | a world of cubes: monsters step out of a portal, a dispenser shoots at them and a dog sees them off | moss, vines, ore and a mined-out block with someone in it |
-| 🧟 **Zombie Lawn** | the neighbours climb out of the lawn, plants shoot seeds at them and a robot mower clears up | grass, boards, a gravestone and hands reaching out |
+| 💣 **Bomb Site** | two little teams shooting from behind crates, and now and then a bomb | bullet holes, sandbags, barbed wire and a cat |
+| 🧊 **Blocks** | a world of cubes, with monsters stepping out of a portal | moss, vines, ore and a dog |
+| 🧟 **Zombie Lawn** | neighbours climbing out of the lawn, and plants that shoot seeds at them | boards, a gravestone and hands reaching out |
 
-Nobody gets hurt: whoever is hit goes up in a puff and comes back. Click the bomb to defuse it,
-the portal to see what comes out, or a grave to wake somebody. Fallen zombies turn into flowers.
+Nobody gets hurt: whoever is hit goes up in a puff and comes back. Click the bomb, the portal or a
+grave to join in.
 
 **Automatic** follows the seasons for you. It never picks a game.
-
-## Play with it
-
-- **The ground**: click it to plant something, click that to pick it. Shake a tree and
-  see what falls out, or who. Kick the ball. Brush past things and they sway.
-- **The animals**: a couple of them live on the ground. They stroll, eat, sit about and look at
-  your pointer. Click one and it jumps. At night they sleep, unless you wake one.
-- **Feeding**: right-click the ground and choose **Feed**, or shake a tree. They come running.
-- **Your windows**: snow, leaves and sand settle on top of windows that keep still, and
-  fall off when you move them. Now and then an animal runs along the top
-  and jumps to the next window if it's close enough.
-
-What you plant stays until you pick it, or
-right-click the ground and choose **Remove All … Plants**. If that was a mistake, choose
-**Put Plants Back** in the same menu.
-
-## Find the rare ones
-
-Now and then something rare turns up on the ground and twinkles for a minute or two. Click it
-to add it to your **Journal**, in the 🌿 menu, with the date you found it. Every scenery has
-three of its own, 30 in all. The Journal shows only the outlines of the ones you're missing.
-
-## Leave your mark
-
-Deal with an overgrown file, and it leaves something on the ground near where it was. The older
-the file, the bigger the thing:
-
-| Ignored for | It leaves |
-|---|---|
-| a week | a pile of stones |
-| a month | a carved standing stone |
-| three months | whatever suits the place: a longhorn's skull, a rusty anchor, an axe in a stump, a sword in a rock |
-| a year | a ruined gate |
-
-Click one to hear how old the file was. That's all it remembers: no names. The Journal counts
-every file you've dealt with. Right-click the ground to clear them away, or to put them back.
-
-## Show it off
-
-**Share a Picture…** in the 🌿 menu makes a picture of your desktop to copy, share or save, with a
-line underneath saying how bad it's got. File names and previews are never in it: every file is
-drawn as a plain icon of its kind. Your wallpaper stays out too, unless you switch it on.
-
-## Your Mac changes the world
-
-| When | The scenery |
-|---|---|
-| 🌙 **Evening comes** | goes through dusk into night: stars, the real phase of the moon, an owl, glowing mushrooms and a sleeping animal you can wake |
-| 🪫 **The battery is low** | wilts and keeps still, then perks up when you plug in |
-| 🌋 **Your Mac is hot or working hard** | the jungle's volcano wakes, the desert hazes over, the snowman slumps, and most movement stops |
-| 💾 **The disk is nearly full** | gets crowded with undergrowth |
-| 🎉 **You come back after a long break** | you catch the animals having a party |
-| 🕸️ **It's been a week without a restart** | cobwebs grow in the corners |
-
-See any of them right away under **Preview** in the 🌿 menu. **Stop Preview** ends them all.
-
-## Keep only what you like
-
-Everything has its own switch in **Settings…**: the volcano, the snow, the owl, the
-fireflies, the shootout, the bomb, the monsters, the piles on your windows, all of it.
-
-## Pick a style
-
-| | Dust → moss → jungle, with a monkey → bloom |
-|---|---|
-| **Botanical** | <img src="assets/style-botanical.png" width="600" alt="Botanical style"> |
-| **Paper Cut** | <img src="assets/style-paper-cut.png" width="600" alt="Paper Cut style"> |
-| **Pixel** | <img src="assets/style-pixel.png" width="600" alt="Pixel style"> |
 
 ## Install
 
@@ -180,6 +112,74 @@ versions either: **Help > Look for Updates** opens the download page in your bro
 Turn off **Open at login** in Settings, quit, and move the app to the Trash.
 
 </details>
+
+## Play with it
+
+- **The ground**: click it to plant something, click that to pick it. Shake a tree and
+  see what falls out, or who. Kick the ball. Brush past things and they sway.
+- **The animals**: a couple of them live on the ground. They stroll, eat, sit about and look at
+  your pointer. Click one and it jumps. At night they sleep, unless you wake one.
+- **Feeding**: right-click the ground and choose **Feed**, or shake a tree. They come running.
+- **Your windows**: snow, leaves and sand settle on top of windows that keep still, and
+  fall off when you move them. Now and then an animal runs along the top
+  and jumps to the next window if it's close enough.
+
+What you plant stays until you pick it, or
+right-click the ground and choose **Remove All … Plants**. If that was a mistake, choose
+**Put Plants Back** in the same menu.
+
+## Find the rare ones
+
+Now and then something rare turns up on the ground and twinkles for a minute or two. Click it
+to add it to your **Journal**, in the 🌿 menu, with the date you found it. Every scenery has
+three of its own, 33 in all. The Journal shows only the outlines of the ones you're missing.
+
+## Leave your mark
+
+Deal with an overgrown file, and it leaves something on the ground near where it was. The older
+the file, the bigger the thing:
+
+| Ignored for | It leaves |
+|---|---|
+| a week | a pile of stones |
+| a month | a carved standing stone |
+| three months | whatever suits the place: a longhorn's skull, a rusty anchor, an axe in a stump, a sword in a rock |
+| a year | a ruined gate |
+
+Click one to see how old the file was. That's all it remembers: no names. While this is switched on,
+the Journal also counts the overgrown files you deal with. Right-click the ground to clear them away, or to put them back.
+
+## Show it off
+
+**Share a Picture…** in the 🌿 menu makes a picture of your desktop to copy, share or save, with a
+line underneath saying how bad it's got. File names and previews are never in it: every file is
+drawn as a plain icon of its kind. Your wallpaper stays out too, unless you switch it on.
+
+## Your Mac changes the world
+
+| When | The scenery |
+|---|---|
+| 🌙 **Evening comes** | goes through dusk into night: stars, the real phase of the moon, an owl, glowing mushrooms and a sleeping animal you can wake |
+| 🪫 **The battery is low** | wilts and keeps still, then perks up when you plug in |
+| 🌋 **Your Mac is hot or working hard** | the jungle's volcano wakes, the desert hazes over, the snowman slumps, and most movement stops |
+| 💾 **The disk is nearly full** | gets crowded with undergrowth |
+| 🎉 **You come back after a long break** | you catch the animals having a party |
+| 🕸️ **It's been a week without a restart** | cobwebs grow in the corners |
+
+See any of them right away under **Preview** in the 🌿 menu. **Stop Preview** ends them all.
+
+## Keep only what you like
+
+Everything has its own switch in **Settings…**: the volcano, the snow, the owl, the
+fireflies, the shootout, the bomb, the monsters, the piles on your windows, all of it.
+
+## Pick a style
+
+| | Dust → moss → jungle, with a monkey → bloom |
+|---|---|
+| **Botanical** | <img src="assets/style-botanical.png" width="600" alt="Botanical style"> |
+| **Paper Cut** | <img src="assets/style-paper-cut.png" width="600" alt="Paper Cut style"> |
+| **Pixel** | <img src="assets/style-pixel.png" width="600" alt="Pixel style"> |
 
 ## Things to try
 
@@ -261,7 +261,7 @@ Make the clip and pictures in this README again after changing the art:
 KUDZU_README=assets swift test --filter ReadmePictures
 ```
 
-The [website](https://g-lifshitz.github.io/kudzu/) is in `site` and goes live when `main` changes. Its pictures come from the app's own art:
+The [website](https://g-lifshitz.github.io/kudzu/) is in `site` and goes live with each release, or by hand with `gh workflow run site.yml`. Its pictures come from the app's own art:
 
 ```sh
 ./scripts/site-art.sh

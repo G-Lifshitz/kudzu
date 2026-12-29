@@ -96,6 +96,33 @@ final class KudzuTests: XCTestCase {
         }
     }
 
+    func testARenamedFileKeepsItsDate() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), suite = "KudzuTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder); defaults.removePersistentDomain(forName: suite) }
+        func path(_ name: String) -> URL { folder.appendingPathComponent(name) }
+        for name in ["a", "b", "c"] { try Data().write(to: path(name)) }
+        // Opened a day from now, as far as the files know, and looked at 40 days later.
+        let opened = Date(timeIntervalSinceReferenceDate: (Date().timeIntervalSinceReferenceDate + 86_400).rounded()), later = opened.addingTimeInterval(40.5 * 86_400)
+        // Saved by a version that kept only names.
+        defaults.set(["a": opened, "b": opened.addingTimeInterval(-60)], forKey: "openedAt")
+        let before = try XCTUnwrap(DesktopScanner(folder: folder, defaults: defaults).scan(now: later))
+        XCTAssertEqual(before["a"]?.lastTouched, opened); XCTAssertEqual(before["a"]?.daysIgnored, 40)
+
+        try FileManager.default.moveItem(at: path("a"), to: path("new name"))
+        try FileManager.default.removeItem(at: path("b"))
+        // In a later run of the app.
+        let after = try XCTUnwrap(DesktopScanner(folder: folder, defaults: defaults).scan(now: later))
+        XCTAssertEqual(after["new name"]?.lastTouched, opened)
+        XCTAssertEqual(DesktopFile.dealtWith(before: before, now: after), ["b"], "a new name isn't dealing with it")
+        XCTAssertEqual(defaults.dictionary(forKey: "openedAt") as? [String: Date], ["new name": opened])
+
+        // Another file with the old name starts clean.
+        try Data().write(to: path("a"))
+        XCTAssertNotEqual(try XCTUnwrap(DesktopScanner(folder: folder, defaults: defaults).scan(now: later))["a"]?.lastTouched, opened)
+    }
+
     // MARK: Telling files, stacks and disks apart
 
     func testIdentifyByURL() throws {

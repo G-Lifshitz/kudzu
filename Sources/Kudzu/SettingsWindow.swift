@@ -130,7 +130,7 @@ struct SettingsPage: View {
     // MARK: Pieces
 
     private func parts(_ list: [Effect], _ scene: Scene) -> some View {
-        ForEach(list.filter { $0.name(in: scene) != nil }, id: \.self) { row($0, $0.name(in: scene)!) }
+        ForEach(settings.switches.listed(list, in: scene), id: \.self) { row($0, $0.name(in: scene)!) }
     }
 
     /// One switch. If something else keeps it off, it says what.
@@ -145,6 +145,7 @@ struct SettingsPage: View {
     private func hint(_ e: Effect) -> String {
         let scene = settings.scenery.scene()
         switch e {
+        case .shake: return "Turn on “Click things to move them” first."
         case .run: return "Turn on “Animals run along the top” first."
         case .growth: return "Turn on “Grow plants on old files” first."
         case .light: return page == .reactions ? "Turn on “Day and night” first." : "Turn on “Day and night” in Reactions first."

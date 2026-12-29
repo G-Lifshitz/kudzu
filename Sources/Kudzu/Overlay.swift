@@ -203,12 +203,10 @@ final class OverlayView: NSView {
     func removeRelics() { garden.removeRelics(); backdrop?.showRelics() }
     var canRestoreRelics: Bool { backdrop?.effects.contains(.relics) ?? false && garden.canRestoreRelics }
     func restoreRelics() { garden.restoreRelics(); backdrop?.showRelics() }
-    /// An overgrown file whose icon was at `frame` has been dealt with. False if that's another display.
-    func leave(days: Int, from frame: CGRect) -> Bool {
-        let f = local(frame)
-        guard bounds.contains(pt(f.midX, f.midY)), let backdrop else { return false }
-        backdrop.leave(days: days, near: f.midX)
-        return true
+    /// Overgrown files whose icons were at `frame` have been dealt with. Those on other displays are left out.
+    func leave(_ files: [(days: Int, frame: CGRect)]) {
+        let here = files.map { (days: $0.days, at: local($0.frame)) }.filter { bounds.contains(pt($0.at.midX, $0.at.midY)) }
+        if !here.isEmpty { backdrop?.leave(here.map { ($0.days, Double($0.at.midX), .random(in: 1 ... .max)) }) }
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }

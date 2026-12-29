@@ -3,13 +3,36 @@ import AppKit
 /// What cleared files left on the ground of one display.
 extension Backdrop {
     /// A file that was at `x` has been dealt with. Its relic comes up as near to there as there's room.
-    func leave(days: Int, near x: Double, seed: UInt32 = .random(in: 1 ... .max)) {
-        let taken: [Double] = garden.relics.map { $0.x * Double(size.width) }
-        let trees: [Double] = props.filter { !$0.1.isHidden }.map { Double($0.1.frame.midX) } + standingPieces
-        guard effects.contains(.relics), let spot = Self.spot(near: x, in: spans(), taken: taken, behind: trees) else { return }
-        garden.add(Relic(x: spot / size.width, down: Double(seed % 9), days: days, seed: seed))
+    func leave(days: Int, near x: Double, seed: UInt32 = .random(in: 1 ... .max)) { leave([(days, x, seed)]) }
+
+    /// The same for many at once. Only those that stay are drawn.
+    func leave(_ files: [(days: Int, x: Double, seed: UInt32)]) {
+        let free = spans()
+        guard effects.contains(.relics), !free.isEmpty else { return }
+        let width: Double = size.width
+        // Which ones stay doesn't depend on where they stand.
+        let new: [Relic] = files.map { f in
+            let part: Double = f.x / width
+            return Relic(x: part, down: Double(f.seed % 9), days: f.days, seed: f.seed)
+        }
+        let kept: [Relic] = new.reduce(garden.relics) { Relic.adding($1, to: $0) }
+        let old: [Relic] = garden.relics.filter { kept.contains($0) }
+        let trees: [Double] = props.filter { !$0.1.isHidden }.map { Double($0.1.frame.midX) }
+        let removed: [Double] = garden.removedRelics.map { $0.x * width }
+        var taken: [Double] = old.map { $0.x * width }, placed: [Relic] = []
+        for r in new where kept.contains(r) {
+            let from: Double = r.x * width
+            guard let spot = Self.spot(near: from, in: free, taken: taken, behind: trees + standingPieces + removed) else { continue }
+            taken.append(spot)
+            placed.append(Relic(x: spot / width, down: r.down, days: r.days, seed: r.seed))
+        }
+        garden.add(placed)
         showRelics()
-        guard !calm, let l = relics.last?.1, !l.isHidden else { return }
+        guard !calm else { return }
+        for (r, l) in relics where !l.isHidden && placed.contains(r) { rise(l) }
+    }
+
+    private func rise(_ l: CALayer) {
         // Pushed up out of the ground.
         let rise = CABasicAnimation(keyPath: "position.y")
         rise.fromValue = l.position.y - l.bounds.height; rise.toValue = l.position.y

@@ -7,10 +7,10 @@ import XCTest
 /// KUDZU_CLIPS=folder swift test --filter SocialClips
 /// They're silent. Words stay clear of the edges, where the apps put their buttons.
 final class SocialClips: XCTestCase {
-    private static let w = 540.0, h = 960.0, scale = 2.0, fps = 30.0, floor = 190.0
+    static let w = 540.0, h = 960.0, scale = 2.0, fps = 30.0, floor = 190.0
 
     /// One scenery with a few folders in it.
-    private final class Stage {
+    final class Stage {
         struct Folder { let name: String, x: Double, y: Double, size: Double }
         let scene: Scene, folders: [Folder], back: Backdrop
         private let icon: CGImage, shape: IconShape
@@ -32,12 +32,7 @@ final class SocialClips: XCTestCase {
 
         func draw(_ b: Brush, _ t: Double, days: [Int], moments: [Int: PlantPainter.Moment] = [:]) {
             if let still { b.draw(still, x: 0, y: 0, width: w, height: h) }
-            for (i, f) in folders.enumerated() {
-                let z = f.size / 64, x = f.x - f.size / 2, moment = moments[i] ?? .still
-                b.draw(icon, x: x, y: f.y, size: f.size)
-                if let art = plant(i, days[i], moment, z) { b.draw(art, x: x - PlantPainter.padding * z, y: f.y - PlantPainter.padding * z, size: PlantPainter.box * z) }
-                SocialClips.words(b, f.name, f.x, f.y + f.size * 1.02, 25, .semibold)
-            }
+            files(b, days: days, moments: moments)
             for (n, d) in BackdropPainter.drifts(scene, .botanical).enumerated() {
                 guard let p = d.picture else { continue }
                 var r = SeededRandom(UInt32(5 + n))
@@ -45,6 +40,16 @@ final class SocialClips: XCTestCase {
                     let x = r.next(0, w), y = (r.next(0, h) + d.speed * t).truncatingRemainder(dividingBy: h)
                     b.isolated { b.ctx.setAlpha(d.alpha); b.draw(p, x: x + sin(t + x) * 8, y: scene == .ocean ? h - y : y, size: d.size * 1.4) }
                 }
+            }
+        }
+
+        /// Only the folders and what grows on them.
+        func files(_ b: Brush, days: [Int], moments: [Int: PlantPainter.Moment] = [:]) {
+            for (i, f) in folders.enumerated() {
+                let z = f.size / 64, x = f.x - f.size / 2, moment = moments[i] ?? .still
+                b.draw(icon, x: x, y: f.y, size: f.size)
+                if let art = plant(i, days[i], moment, z) { b.draw(art, x: x - PlantPainter.padding * z, y: f.y - PlantPainter.padding * z, size: PlantPainter.box * z) }
+                SocialClips.words(b, f.name, f.x, f.y + f.size * 1.02, 25, .semibold)
             }
         }
 
@@ -77,7 +82,7 @@ final class SocialClips: XCTestCase {
 
     // MARK: Drawing
 
-    private static func words(_ b: Brush, _ s: String, _ x: Double, _ y: Double, _ size: Double, _ weight: NSFont.Weight = .heavy, alpha: Double = 1) {
+    static func words(_ b: Brush, _ s: String, _ x: Double, _ y: Double, _ size: Double, _ weight: NSFont.Weight = .heavy, alpha: Double = 1) {
         let shade = NSShadow(); shade.shadowColor = NSColor.black.withAlphaComponent(0.6); shade.shadowBlurRadius = 7; shade.shadowOffset = NSSize(width: 0, height: -2)
         let middle = NSMutableParagraphStyle(); middle.alignment = .center
         let t = NSAttributedString(string: s, attributes: [.font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: NSColor.white.withAlphaComponent(alpha), .shadow: shade, .paragraphStyle: middle])
@@ -85,15 +90,15 @@ final class SocialClips: XCTestCase {
         NSGraphicsContext.current = NSGraphicsContext(cgContext: b.ctx, flipped: true)
         t.draw(with: NSRect(x: x - 220, y: y, width: 440, height: 300), options: [.usesLineFragmentOrigin])
     }
-    private static func hook(_ b: Brush, _ s: String) { words(b, s, w / 2, 150, 36) }
+    static func hook(_ b: Brush, _ s: String) { words(b, s, w / 2, 150, 36) }
 
-    private static func pointer(_ b: Brush, _ x: Double, _ y: Double, pressed: Bool = false) {
+    static func pointer(_ b: Brush, _ x: Double, _ y: Double, pressed: Bool = false) {
         let k = pressed ? 2.2 : 2.6
         let arrow = shape { p in for (i, q) in [(0.0, 0.0), (0, 17), (4, 13.4), (6.8, 19.6), (9.6, 18.4), (6.8, 12.4), (12, 12)].enumerated() { p.begin(i == 0, pt(x + q.0 * k, y + q.1 * k)) }; p.closeSubpath() }
         b.shadow(true, blur: 4, drop: 2, alpha: 0.5); b.stroke(arrow, .hex(0xFFFFFF), 4); b.shadow(false); b.fill(arrow, .hex(0x111111))
     }
 
-    private static func card(_ b: Brush, _ q: Double, _ icon: CGImage, _ line: String) {
+    static func card(_ b: Brush, _ q: Double, _ icon: CGImage, _ line: String) {
         guard q > 0 else { return }
         let a = clamp(q * 3)
         b.fill(CGPath(rect: CGRect(x: 0, y: 0, width: w, height: h), transform: nil), .rgb(14, 32, 24, 0.86 * a))
@@ -102,11 +107,11 @@ final class SocialClips: XCTestCase {
         words(b, "Kudzu", w / 2, 515, 58, alpha: a); words(b, line, w / 2, 592, 27, .semibold, alpha: a)
     }
 
-    private static func glide(_ t: Double, _ from: CGPoint, _ to: CGPoint) -> CGPoint { let q = clamp(t), e = q * q * (3 - 2 * q); return pt(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e) }
+    static func glide(_ t: Double, _ from: CGPoint, _ to: CGPoint) -> CGPoint { let q = clamp(t), e = q * q * (3 - 2 * q); return pt(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e) }
 
     // MARK: Files
 
-    private func film(_ name: String, _ seconds: Double, _ body: (Brush, Double) -> Void) throws {
+    func film(_ name: String, _ seconds: Double, _ body: (Brush, Double) -> Void) throws {
         guard let folder = ProcessInfo.processInfo.environment["KUDZU_CLIPS"] else { throw XCTSkip("no KUDZU_CLIPS") }
         let url = URL(fileURLWithPath: folder).appendingPathComponent(name + ".mp4")
         try? FileManager.default.removeItem(at: url)
@@ -137,7 +142,7 @@ final class SocialClips: XCTestCase {
         XCTAssertEqual(writer.status, .completed)
     }
 
-    private func appIcon() throws -> CGImage {
+    func appIcon() throws -> CGImage {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../assets/icon.png")
         return try XCTUnwrap(NSImage(contentsOf: url)?.cgImage(forProposedRect: nil, context: nil, hints: nil))
     }
