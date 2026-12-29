@@ -106,7 +106,7 @@ final class KudzuTests: XCTestCase {
         // Opened a day from now, as far as the files know, and looked at 40 days later.
         let opened = Date(timeIntervalSinceReferenceDate: (Date().timeIntervalSinceReferenceDate + 86_400).rounded()), later = opened.addingTimeInterval(40.5 * 86_400)
         // Saved by a version that kept only names.
-        defaults.set(["a": opened, "b": opened], forKey: "openedAt")
+        defaults.set(["a": opened, "b": opened.addingTimeInterval(-60)], forKey: "openedAt")
         let before = try XCTUnwrap(DesktopScanner(folder: folder, defaults: defaults).scan(now: later))
         XCTAssertEqual(before["a"]?.lastTouched, opened); XCTAssertEqual(before["a"]?.daysIgnored, 40)
 
