@@ -61,8 +61,9 @@ grave to join in.
 
 ## Install
 
-You need macOS 13 or later. It's made for Apple silicon and Intel, but nobody has tried it on an
-Intel Mac yet. If you do, [tell us how it went](https://github.com/G-Lifshitz/kudzu/issues).
+You need macOS 13 or later, on Apple silicon or Intel. On an Intel Mac, only a script has tried it so
+far, on macOS 15: opening and dragging files, planting, feeding and clicking the animals, a rare find
+and the three games all worked. If you use one, [tell us how it goes](https://github.com/G-Lifshitz/kudzu/issues).
 
 1. **[Download the latest release](https://github.com/G-Lifshitz/kudzu/releases/latest)**
    (the `.dmg` file), open it and drag the app into Applications.
