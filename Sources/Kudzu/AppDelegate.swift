@@ -570,10 +570,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(feed)
         menu.addItem(clear)
         if effects.contains(.relics) {
-            let left = windows.contains(where: \.overlayView.hasRelics), back = !left && windows.contains(where: \.overlayView.canRestoreRelics)
-            let relics = back ? item("Put Old Stones Back", #selector(restoreRelics)) : item("Remove Old Stones", #selector(removeRelics))
-            if !left, !back { relics.action = nil }
-            menu.addItem(relics)
+            let left = windows.contains(where: \.overlayView.hasRelics), back = windows.contains(where: \.overlayView.canRestoreRelics)
+            // Both, once another file has left something since.
+            if left || !back { menu.addItem(item("Remove Old Stones", #selector(removeRelics))) }
+            if !left, !back { menu.items.last?.action = nil }
+            if back { menu.addItem(item("Put Old Stones Back", #selector(restoreRelics))) }
         }
         menu.addItem(.separator())
         let visit = item("Show \(scene.visitor)", #selector(callSquirrel))

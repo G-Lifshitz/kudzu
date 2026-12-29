@@ -104,6 +104,39 @@ final class RelicTests: XCTestCase {
         g.restoreRelics(); XCTAssertEqual(g.relics, was); XCTAssertFalse(g.canRestoreRelics)
     }
 
+    func testRemovedOnesCanComeBackLater() throws {
+        let name = "app.kudzu.tests.removed", store = try XCTUnwrap(UserDefaults(suiteName: name))
+        store.removePersistentDomain(forName: name)
+        defer { store.removePersistentDomain(forName: name) }
+        func again() -> Garden { Garden(store: store, display: "a") }
+        // Saved by a version that didn't keep removed ones.
+        let old = [Relic(x: 0.5, down: 1, days: 40, seed: 3), Relic(x: 0.2, down: 4, days: 400, seed: 8)]
+        store.set(old.map(\.saved), forKey: "relics a")
+        XCTAssertEqual(again().relics, old); XCTAssertFalse(again().canRestoreRelics)
+
+        // Quitting, or a display that comes and goes: both read it from the start again.
+        again().removeRelics()
+        XCTAssertTrue(again().relics.isEmpty); XCTAssertTrue(again().canRestoreRelics)
+        XCTAssertFalse(Garden(store: store, display: "b").canRestoreRelics)
+
+        // Another file leaves one, and not where the others will be.
+        let b = ground(again())
+        b.leave(days: 100, near: 600)
+        let new = try XCTUnwrap(b.garden.relics.first)
+        XCTAssertGreaterThanOrEqual(abs(new.x * 1200 - 600), 60)
+        XCTAssertTrue(again().canRestoreRelics)
+        again().restoreRelics()
+        XCTAssertEqual(again().relics, old + [new]); XCTAssertFalse(again().canRestoreRelics)
+
+        // Removing twice forgets neither.
+        let g = again(), extra = Relic(x: 0.8, down: 0, days: 9, seed: 5)
+        g.removeRelics(); g.add(extra); g.removeRelics()
+        XCTAssertEqual(again().removedRelics, old + [new, extra])
+        for i in 0..<30 { g.add(Relic(x: 0.1, down: 0, days: 100, seed: UInt32(i + 100))) }
+        g.restoreRelics()
+        XCTAssertEqual(g.relics.count, Relic.most); XCTAssertEqual(g.relics.filter { $0.rank == .gate }.count, 1, "the best ones stay")
+    }
+
     func testTheJournalKeepsCount() throws {
         let name = "app.kudzu.tests.cleared", store = try XCTUnwrap(UserDefaults(suiteName: name))
         store.removePersistentDomain(forName: name)

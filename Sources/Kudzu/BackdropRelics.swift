@@ -5,7 +5,7 @@ extension Backdrop {
     /// A file that was at `x` has been dealt with. Its relic comes up as near to there as there's room.
     func leave(days: Int, near x: Double, seed: UInt32 = .random(in: 1 ... .max)) {
         let taken: [Double] = garden.relics.map { $0.x * Double(size.width) }
-        let trees: [Double] = props.filter { !$0.1.isHidden }.map { Double($0.1.frame.midX) } + standingPieces
+        let trees: [Double] = props.filter { !$0.1.isHidden }.map { Double($0.1.frame.midX) } + standingPieces + garden.removedRelics.map { $0.x * Double(size.width) }
         guard effects.contains(.relics), let spot = Self.spot(near: x, in: spans(), taken: taken, behind: trees) else { return }
         garden.add(Relic(x: spot / size.width, down: Double(seed % 9), days: days, seed: seed))
         showRelics()
