@@ -58,11 +58,14 @@ struct StackGrouping {
         return (groups + ["OTHER"]).compactMap { titles[$0] }
     }
 
+    /// Whether files can't be told apart by stack.
+    static func isUnclear(stacks: Int, groupedBy grouping: String?) -> Bool { stacks > 1 && grouping != "Kind" }
+
     /// Splits the files that have no icon of their own over the stacks on screen.
     /// Files that can't be placed with confidence are left out.
     func assign(_ files: [DesktopFile], toStacks stacks: [String], groupedBy grouping: String?) -> [String: [DesktopFile]] {
         if stacks.count == 1 { return files.isEmpty ? [:] : [stacks[0]: files] }
-        guard grouping == "Kind" else { return [:] }
+        guard !Self.isUnclear(stacks: stacks.count, groupedBy: grouping) else { return [:] }
         let known = Set(stacks)
         var result: [String: [DesktopFile]] = [:]
         for file in files {

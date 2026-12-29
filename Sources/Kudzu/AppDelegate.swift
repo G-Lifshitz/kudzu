@@ -445,6 +445,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(.separator())
         }
         // Easy to forget, and then the app looks broken.
+        // Files in stacks can't be told apart then, so nothing grows on them.
+        if StackGrouping.isUnclear(stacks: placements.filter { $0.kind == .stack }.count, groupedBy: stacksGroupedBy) {
+            menu.addItem(NSMenuItem(title: "Group Stacks by Kind to see them overgrown", action: nil, keyEquivalent: ""))
+            menu.addItem(.separator())
+        }
         if isPreviewing { menu.addItem(item("Stop Preview", #selector(stopPreview))); menu.addItem(.separator()) }
         menu.addItem(item("Show Kudzu", #selector(toggleEnabled), state: enabled))
         menu.addItem(.separator())
