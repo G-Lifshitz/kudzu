@@ -1,0 +1,34 @@
+name: Measure
+
+# What each scenery costs, on a Mac with nothing else to do. It takes an hour or more, so
+# it only runs when asked: by hand, or by a commit on this branch with [measure] in its message.
+on:
+  workflow_dispatch:
+  push:
+    branches: [battery]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: measure
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[measure]')
+    runs-on: macos-15
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - name: Measure
+        env:
+          ROUNDS: 1
+          SECONDS_EACH: 20
+        run: ./scripts/measure.sh
+      - name: Keep the numbers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: measure
+          path: build/measure
