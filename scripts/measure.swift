@@ -24,7 +24,7 @@ struct Case: Hashable {
     var redraws: String? { kind.contains("@") ? String(kind.drop { $0 != "@" }.dropFirst()) : nil }
     var name: String { "\(scenery), \(kind)" }
 }
-let sceneries = ["jungle", "forest", "desert", "ocean", "snow", "spring", "summer", "autumn", "bombsite", "blocks", "lawn"]
+let sceneries = (env["SCENERIES"] ?? "jungle,forest,desert,ocean,snow,spring,summer,autumn,bombsite,blocks,lawn").split(separator: ",").map(String.init)
 let wanted = (env["KINDS"] ?? "day,windows,night").split(separator: ",").map(String.init)
 var cases = wanted.flatMap { k in sceneries.map { Case(scenery: $0, kind: k) } }
 // The same scenery keeping still, and with a window over the desktop.
@@ -127,6 +127,15 @@ func save(_ s: String) {
 }
 save("time,round,scenery,kind,moving,WindowServer %,WindowServer GPU %,Kudzu %,Finder %,whole Mac %,Kudzu MB\n")
 
+/// Once WindowServer needed five times as much for the same pictures, for every scenery from then on.
+/// This writes down what it's doing, once while it's cheap and once while it's dear.
+var seen: Set<String> = []
+func lookInside(_ s: Sample) {
+    let how = s.server > 40 ? "dear" : "cheap"
+    guard s.moving == "true", seen.insert(how).inserted else { return }
+    run("/usr/bin/sudo", ["/usr/bin/sample", "WindowServer", "3", "-file", out.appendingPathComponent("WindowServer \(how).txt").path])
+}
+
 func measure(_ c: Case?, round: Int) {
     if c?.way == "maximised" { maximised.orderFrontRegardless() }
     if c?.way == "covered" { covering.orderFrontRegardless() }
@@ -135,7 +144,7 @@ func measure(_ c: Case?, round: Int) {
         run("/usr/bin/open", ["-n", "-g", "--stdout", log.path, "/Applications/Kudzu.app", "--args"] + arguments(c))
     }
     wait(warmUp - 4)
-    if round == 1 { run("/usr/sbin/screencapture", ["-x", out.appendingPathComponent("\(c?.name ?? "without Kudzu").png").path]) }
+    if round == 1, env["PICTURES"] != "no" { run("/usr/sbin/screencapture", ["-x", out.appendingPathComponent("\(c?.name ?? "without Kudzu").png").path]) }
     wait(4)
     let from = Date(), a = used(), g = drawn(), m = machine()
     wait(seconds)
@@ -148,6 +157,7 @@ func measure(_ c: Case?, round: Int) {
     samples.append(s)
     let line = "\(ISO8601DateFormatter().string(from: from)),\(round),\(c?.scenery ?? "none"),\(c?.kind ?? "none"),\(s.moving)," + [s.server, s.gpu, s.app, s.finder, s.all, s.memory].map { String(format: "%.2f", $0) }.joined(separator: ",") + "\n"
     save(line); print(line, terminator: ""); fflush(stdout)
+    lookInside(s)
     quit(); maximised.orderOut(nil); covering.orderOut(nil)
 }
 
