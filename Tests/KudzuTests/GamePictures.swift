@@ -37,6 +37,24 @@ final class GamePictures: XCTestCase {
         ])
     }
 
+    func testBlocksPieces() throws {
+        var list: [(Double, (Brush, ArtStyle) -> Void)] = [
+            (130, { b, s in b.ctx.translateBy(x: -60, y: -108); BlocksPainter.swirl(b, 0, s); BlocksPainter.frame(b, s) }),
+            (110, { b, s in BlocksPainter.tree(b, 0, 0, 120, s) }), (70, { b, s in BlocksPainter.tree(b, 0, 0, 70, s, seed: 2) }),
+            (60, { b, s in BlocksPainter.sod(b, -12, 0, 24, s); BlocksPainter.cube(b, 13, 0, 24, BlocksPainter.slate, s, flecks: BlocksPainter.copper.light) }),
+            (40, { b, s in BlocksPainter.mushroom(b, 0, 0, 22, s) }), (50, { b, s in BlocksPainter.crystals(b, 0, 0, 40, s) }),
+            (64, { b, s in BlocksPainter.dispenser(b, s) }), (34, { b, s in b.ctx.translateBy(x: 0, y: -14); BlocksPainter.arrow(b, s) }),
+        ]
+        for m in BlocksPainter.Monster.allCases { for t in BlocksPainter.Stride.allCases { list.append((52, { b, s in BlocksPainter.monster(b, m, t, s) })) } }
+        list += [(52, { b, s in BlocksPainter.dog(b, s, blink: false, chew: 0) }), (52, { b, s in BlocksPainter.dog(b, s, blink: true, chew: 0, look: 1) }), (52, { b, s in BlocksPainter.dog(b, s, blink: false, chew: 1) }),
+                 (64, { b, s in BlocksPainter.runningDog(b, s, gathered: false) }), (64, { b, s in BlocksPainter.runningDog(b, s, gathered: true) }), (30, { b, s in BlocksPainter.bone(b, 0, -8, 18, s) }), (20, { b, s in BlocksPainter.gem(b, 0, -6, 10, s) })]
+        try sheet("blocks-pieces", 0x8FA9B4, list)
+    }
+
+    func testBlocksFiles() throws { try files("blocks-files", 0x8FA9B4) { b, p, g, s, bloom in
+        if let bloom { BlocksPainter.burst(b, p, bloom, s) } else { BlocksPainter.growth(b, p, g, s) }
+    } }
+
     static let scenes = Scene.allCases.filter(\.isGame)
 
     /// Whole desktops, by day and night.
@@ -155,5 +173,29 @@ extension GamePictures {
         try film("film-exchange", .bombsite, "exchange", [0.3, 0.7, 0.85, 1.0, 1.5, 2.0, 2.15, 2.6, 3.0, 3.4])
         try film("film-dash", .bombsite, "dash", [0.4, 0.8, 1.1, 1.6, 2.2, 2.6, 3.4, 4.4])
         try film("film-bomb", .bombsite, "bomb", [0.8, 1.8, 3.0, 5.0, 7.5, 10.5, 11.6, 11.8, 12.1, 12.5, 13.4, 14.6])
+    }
+
+    func testPortalFrames() throws {
+        guard ProcessInfo.processInfo.environment["KUDZU_GAMES"] != nil else { throw XCTSkip("no KUDZU_GAMES") }
+        try film("film-grumble", .blocks, "grumble", [0.4, 0.8, 1.2, 1.8, 2.6, 3.4, 4.2, 5, 5.8, 6.6, 7.4, 8.2])
+        try film("film-stilts", .blocks, "stilts", [0.9, 2, 3, 3.6, 4.2, 4.8, 5.4, 6.2], style: .pixel)
+        try film("film-gift", .blocks, "gift", [2, 3.6, 4, 4.4, 4.8, 5.2, 6, 7.5, 8.2], light: .night)
+    }
+
+    /// The dog keeps its own time, so this one is filmed as it happens.
+    func testDogSeesItOff() throws {
+        guard ProcessInfo.processInfo.environment["KUDZU_GAMES"] != nil else { throw XCTSkip("no KUDZU_GAMES") }
+        let size = CGSize(width: 900, height: 210), stage = Backdrop(.blocks, .botanical, size: size, floor: 6, pixelsPerPoint: 1, world: World(), effects: Effects.all.subtracting([.drift]))
+        stage.show([]) { $0 }; stage.setMoving(true)
+        guard let off = OffScreen([stage.back, stage.front], size: size, sky: .hex(0xA9B7AE)) else { throw XCTSkip("no Metal") }
+        _ = try XCTUnwrap(stage.game?.perform("seenOff"))
+        let from = Date(), times = [2.0, 3.6, 4.4, 5, 5.5, 6, 6.5, 7, 8], b = try XCTUnwrap(Brush(width: 900, height: 160 * Double(times.count), scale: 1))
+        for (i, t) in times.enumerated() {
+            RunLoop.main.run(until: from.addingTimeInterval(t))
+            let p = try XCTUnwrap(off.picture(at: CACurrentMediaTime()))
+            b.isolated { b.ctx.clip(to: CGRect(x: 0, y: Double(i) * 160, width: 900, height: 158)); b.draw(p, x: 0, y: Double(i) * 160 - 50, width: 900, height: 210) }
+        }
+        try save(b, "film-dog")
+        stage.setMoving(false)
     }
 }
