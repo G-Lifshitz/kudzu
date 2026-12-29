@@ -78,7 +78,7 @@ right-click the ground and choose **Remove All … Plants**. If that was a mista
 
 Now and then something rare turns up on the ground and twinkles for a minute or two. Click it
 to add it to your **Journal**, in the 🌿 menu, with the date you found it. Every scenery has
-three of its own, 30 in all. The Journal shows only the outlines of the ones you're missing.
+three of its own, 33 in all. The Journal shows only the outlines of the ones you're missing.
 
 ## Leave your mark
 
