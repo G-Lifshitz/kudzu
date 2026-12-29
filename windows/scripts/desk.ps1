@@ -36,6 +36,8 @@ public static class Desk {
     [DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr w, uint m, IntPtr a, IntPtr b);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool SystemParametersInfoW(uint a, uint b, string p, uint f);
+    [DllImport("user32.dll")] static extern bool SystemParametersInfoW(uint a, uint b, IntPtr p, uint f);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettingsW(string d, int i, ref Mode m);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettingsW(ref Mode m, uint f);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr CreateFileW(string p, uint a, uint s, IntPtr x, uint c, uint f, IntPtr t);
@@ -124,12 +126,19 @@ public static class Desk {
         for (var c = GetWindow(FindWindowW("Progman", null), 5); c != IntPtr.Zero; c = GetWindow(c, 2)) look(c, IntPtr.Zero);
         return o.Length == 0 ? "none" : o.ToString();
     }
+    /// Windows Server has animations off.
+    public static void Animate() { SystemParametersInfoW(0x1043, 0, (IntPtr)1, 3); }
+    /// Brings a window to the front by its title.
+    public static bool Reveal(string title) {
+        var w = FindWindowW(null, title); if (w == IntPtr.Zero) return false;
+        ShowWindow(w, 5); SetForegroundWindow(w); return IsWindowVisible(w);
+    }
     public static bool Wallpaper(string path) { return SystemParametersInfoW(20, 0, path, 3); }
     /// Starts a slideshow of a folder's pictures, and then goes on to the next one.
     public static void Slideshow(string folder) {
         var w = (Wallpapers)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("C2CF3110-460E-4FC1-B9D0-8A1C0C9CC4BD")));
         if (folder == null) { w.AdvanceSlideshow(null, 0); return; }
-        Guid item = new Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"), array = new Guid("B63EA76D-1F75-456F-A19C-48159EFA858B"); IntPtr i, a;
+        Guid item = new Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"), array = new Guid("B63EA76D-1F85-456F-A19C-48159EFA858B"); IntPtr i, a;
         SHCreateItemFromParsingName(folder, IntPtr.Zero, ref item, out i); SHCreateShellItemArrayFromShellItem(i, ref array, out a);
         w.SetSlideshow(a); w.SetSlideshowOptions(0, 60000);
     }
@@ -188,6 +197,7 @@ function Shoot($name) { [Desk]::Picture((Join-Path $script:Out "$name.png")); Sa
 
 function Set-Key($path, $name, $value) { New-Item -Force $path | Out-Null; Set-ItemProperty $path $name $value -Type DWord }
 $script:Failed = 0
+[Desk]::Animate()
 function Check($what, $ok) { if (!$ok) { $script:Failed++ }; Say "$(if ($ok) { 'ok    ' } else { 'FAILED' }) $what" }
 
 function Clear-Desk {
@@ -237,7 +247,11 @@ function Restart-Explorer {
 # An ordinary window to put in front of the desktop.
 function Start-Window($x, $y, $w, $h) {
     $code = "Add-Type -A System.Windows.Forms; `$f = New-Object Windows.Forms.Form -Property @{ Text = 'An ordinary window'; StartPosition = 'Manual'; Left = $x; Top = $y; Width = $w; Height = $h }; [void]`$f.ShowDialog()"
-    Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile", "-EncodedCommand", ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code)))
+    $p = Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile", "-EncodedCommand", ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code)))
+    foreach ($i in 1..20) { Start-Sleep 1; if ([Desk]::Reveal("An ordinary window")) { break } }
+    Start-Sleep 1; [Desk]::Click(($x + $w / 2), ($y + $h / 2), 1, $false); Start-Sleep 1
+    Check "an ordinary window is in front" ([Desk]::Front() -match "WindowsForms")
+    $p
 }
 
 $script:app = $null

@@ -22,7 +22,12 @@ bool Sheet::make(HWND newHost) {
     // Transparent to the mouse, never active, and not in the taskbar or Alt+Tab.
     window = CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, className, L"",
                              WS_POPUP, 0, 0, 0, 0, host, nullptr, GetModuleHandleW(nullptr), nullptr);
-    if (!window) note(L"no window: %u", GetLastError());
+    if (!window) { note(L"no window: %u", GetLastError()); return false; }
+    // Being owned by Explorer's window ties our input to Explorer's, so that if we ever hung, the desktop would
+    // stop taking clicks. We take no input at all, so untie them again.
+    DWORD ours = GetCurrentThreadId(), theirs = GetWindowThreadProcessId(host, nullptr);
+    BOOL one = AttachThreadInput(ours, theirs, FALSE), other = AttachThreadInput(theirs, ours, FALSE);
+    note(L"input untied: %d %d", one, other);
     return window != nullptr;
 }
 

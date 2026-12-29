@@ -30,7 +30,7 @@ switch ($What) {
     Check "a file that comes is found" (Find-Frame "Another")
     Check "a file that's dealt with blooms" (Read-Log | Where-Object { $_ -match " bloom for .*Archive" })
     Remove-Item (Join-Path $desktop "Shopping list.txt"); Start-Sleep 4; Shoot "changed"
-    $window = Start-Window 0 0 700 900; Start-Sleep 5; "More." | Add-Content (Join-Path $desktop "Notes.txt"); Start-Sleep 3; Shoot "covered"
+    $window = Start-Window 0 0 700 900; "More." | Add-Content (Join-Path $desktop "Notes.txt"); Start-Sleep 3; Shoot "covered"
     Check "nothing blooms behind a window" (Read-Log | Where-Object { $_ -match "covered, so no bloom for .*Notes" })
     Stop-Process $window -Force; Start-Sleep 1
     Tell-Kudzu 2; Start-Sleep 3; Shoot "all-old"
@@ -43,7 +43,7 @@ switch ($What) {
 "layers" {
     function Check-Plants($name) { Shoot $name; Check "plants are there: $name" ([Desk]::Plants() -match "^-?\d") }
     Start-Kudzu; Start-Sleep 5; Check-Plants "1-start"; Say ([Desk]::Windows())
-    $window = Start-Window 120 120 560 420; Start-Sleep 5; Check-Plants "2-window"
+    $window = Start-Window 120 120 560 420; Check-Plants "2-window"
     [Desk]::Keys(0x5B, 0x44); Start-Sleep 2; Check-Plants "3-win-d"; Say ([Desk]::Windows())
     [Desk]::Click(800, 500, 1, $false); Start-Sleep 1; Check-Plants "4-desktop-clicked"
     [Desk]::Keys(0x5B, 0x44); Start-Sleep 2; Check-Plants "5-win-d-again"
@@ -59,7 +59,7 @@ switch ($What) {
     [Desk]::Freeze($script:app.Handle, $true); Start-Sleep 1
     [Desk]::Click($at[0], $at[1], 1, $false); Start-Sleep 2; Shoot "9-frozen"; $s = [Desk]::Selected(); Check "with Kudzu frozen, a click selects ($s)" ($s -eq 1)
     [Desk]::Click(800, 500, 1, $false); Start-Sleep 1; $s = [Desk]::Selected(); Check "and another one lets go ($s)" ($s -eq 0)
-    $window = Start-Window 420 120 460 420; Start-Sleep 5; [Desk]::Click(650, 300, 1, $false); Start-Sleep 1; $front = [Desk]::Front()
+    $window = Start-Window 420 120 460 420; $front = [Desk]::Front()
     [Desk]::Click($other[0], $other[1], 1, $false); Start-Sleep 2; $s = [Desk]::Selected(); Shoot "10-frozen-window"; Check "from a window ($front) back to the desktop ($([Desk]::Front())), a click selects ($s)" ($s -eq 1)
     [Desk]::Keys(0x5B, 0x44); Start-Sleep 2; Shoot "11-frozen-win-d"; Stop-Process $window -Force
     [Desk]::Freeze($script:app.Handle, $false); Start-Sleep 1
@@ -67,6 +67,7 @@ switch ($What) {
     # A desktop folder that isn't where it usually is, as with OneDrive.
     $moved = Join-Path $env:USERPROFILE "OneDrive\Desktop"; New-Item -ItemType Directory -Force $moved | Out-Null
     Get-ChildItem $desktop | Move-Item -Destination $moved; [Desk]::MoveDesktop($moved); $desktop = $moved
+    Get-ChildItem $moved | ForEach-Object { [Desk]::Age($_.FullName, 160) }
     Restart-Explorer; Start-Sleep 4; Check-Plants "13-moved-desktop"
     "More." | Add-Content (Join-Path $desktop "Archive.zip"); Start-Sleep 3
     Check "a file in a moved desktop folder is found, and blooms" (Read-Log | Where-Object { $_ -match " bloom for .*OneDrive.*Archive" })
@@ -110,6 +111,10 @@ switch ($What) {
     [Desk]::Click($at[0], $at[1], 2, $false); Start-Sleep 5; Shoot "opened"; Tell "opened with a double-click"
     Get-Process | Where-Object Name -match "^notepad" | Stop-Process -Force; Start-Sleep 1
     [Desk]::Click($at[0], $at[1], 2, $false); Start-Sleep 4; Tell "opened that way once more"
+    Get-Process | Where-Object Name -match "^notepad" | Stop-Process -Force; Start-Sleep 1
+    $else = Find-Icon "For everyone.txt"; [Desk]::Click($else[0], $else[1], 2, $false); Start-Sleep 4
+    Get-Process | Where-Object Name -match "^notepad" | Stop-Process -Force; Start-Sleep 1
+    [Desk]::Click($at[0], $at[1], 2, $false); Start-Sleep 4; Tell "opened again after another document"
     Get-Process | Where-Object Name -match "^notepad" | Stop-Process -Force; Start-Sleep 1
     Invoke-Item $path; Start-Sleep 4; Tell "opened by a script"
     Get-Process | Where-Object Name -match "^notepad" | Stop-Process -Force

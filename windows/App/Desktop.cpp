@@ -105,10 +105,16 @@ Picture iconPicture(IShellItem2* item, int size) {
     bool clear = true;
     for (size_t i = 3; i < out.bgra.size() && clear; i += 4) clear = out.bgra[i] == 0;
     if (clear) for (size_t i = 3; i < out.bgra.size(); i += 4) out.bgra[i] = 255;
-    if (!preview || out.width > size || out.height > size) return out;
-    // Explorer draws previews a little smaller than icons, and standing on the bottom.
+    if (!preview || out.width <= 0 || out.height <= 0) return out;
+    // Explorer draws previews a little smaller than icons, and standing on the bottom. It may hand over a
+    // smaller one than asked for, so this makes it the size it's drawn at.
     Picture square{size, size, std::vector<uint8_t>(static_cast<size_t>(size) * size * 4)};
-    int left = (size - out.width) / 2, top = std::max(0, size - out.height - size * 4 / 84);
-    for (int y = 0; y < out.height; y++) std::copy_n(out.bgra.data() + static_cast<size_t>(y) * out.width * 4, out.width * 4, square.bgra.data() + (static_cast<size_t>(y + top) * size + left) * 4);
+    int longer = std::max(out.width, out.height);
+    int w = std::max(1, out.width * within / longer), h = std::max(1, out.height * within / longer);
+    int left = (size - w) / 2, top = std::max(0, size - h - size * 4 / 84);
+    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+        auto from = out.bgra.data() + (static_cast<size_t>(y * out.height / h) * out.width + x * out.width / w) * 4;
+        std::copy_n(from, 4, square.bgra.data() + (static_cast<size_t>(y + top) * size + left + x) * 4);
+    }
     return square;
 }
