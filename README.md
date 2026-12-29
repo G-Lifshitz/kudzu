@@ -111,7 +111,8 @@ Intel Mac yet. If you do, [tell us how it went](https://github.com/G-Lifshitz/ku
 3. Open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
    You only do this once.
 
-Look for 🌿 in the menu bar.
+Look for 🌿 in the menu bar. If it didn't get that far,
+[tell us where it stopped](https://github.com/G-Lifshitz/kudzu/issues/23).
 
 > Coming from version 0.1.0? That was called Desktop Jungle. Kudzu keeps your settings and offers
 > to move the old app to the Trash.
