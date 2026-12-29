@@ -191,7 +191,7 @@ final class SocialClips: XCTestCase {
             let opened = t - 4.6, q = opened / 2.2, day = min(340, Int(clamp((t - 0.5) / 2.9) * 340))
             s.draw(b, t, days: [q > 1 ? 0 : t < 0.5 ? 340 : day], moments: opened > 0 && q < 1 ? [0: .bloom(t: q, squirrel: false)] : [:])
             s.relic(b, days: 340, x: 270, (t - 6.4) / 1.8, size: 2.3)
-            Self.hook(b, t < 4.6 ? "This folder is \(t < 0.5 ? 340 : day) days old.\nWatch what it leaves" : t < 8.4 ? "" : t < 11.6 ? "Everything old\nleaves something behind" : "")
+            Self.hook(b, t < 4.6 ? "Untouched for \(t < 0.5 ? 340 : day) days.\nWatch what it leaves" : t < 8.4 ? "" : t < 11.6 ? "Everything old\nleaves something behind" : "")
             if t > 3.4, t < 7 { let p = Self.glide((t - 3.4) / 1, pt(480, 820), pt(285, 440)); Self.pointer(b, p.x, p.y, pressed: opened > -0.1 && opened < 0.25) }
             Self.card(b, (t - 11.8) / 1, icon, "Free for Mac")
         }
