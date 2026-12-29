@@ -299,7 +299,7 @@ enum FindPainter {
             for d in [-1.0, 1] { b.circle(d * 3.8, -20.4, style == .pixel ? 1.5 : 1.2, ink) }; line(ink, 1) { p in p.move(to: pt(-2, -15)); p.addLine(to: pt(0, -16.6)); p.addLine(to: pt(2, -15)) }
         case .radio:
             let c = BombsitePainter.olive
-            line(.hex(0x3D474F), 2) { p in p.move(to: pt(16, -36)); p.addLine(to: pt(25, -68)) }; b.circle(25, -67, 2.4, .hex(0xD0702A))
+            line(.hex(0x3D474F), 2) { p in p.move(to: pt(16, -36)); p.addLine(to: pt(24, -63)) }; b.circle(24, -62, 2.4, .hex(0xD0702A))
             blob(c) { p in p.addRoundedRect(in: CGRect(x: -24, y: -38, width: 46, height: 38), cornerWidth: 4, cornerHeight: 4) }
             blob((c.main, c.dark, .hex(0x24271A))) { p in p.addRoundedRect(in: CGRect(x: -20, y: -34, width: 21, height: 21), cornerWidth: 2, cornerHeight: 2) }
             for y in [-30.0, -26, -22, -18] { line(c.light, 1.4) { p in p.move(to: pt(-17, y)); p.addLine(to: pt(-2, y)) } }
