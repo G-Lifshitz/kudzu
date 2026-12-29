@@ -236,7 +236,7 @@ for n in ["to the ground.txt"] { try? files.removeItem(at: desktop.appendingPath
 // 4. A screenshot's thumbnail. It leaves by itself after a few seconds, so no picture of it is taken first.
 func thumbnail() -> CGRect? {
     (CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? [])
-        .filter { ($0[kCGWindowOwnerName as String] as? String ?? "").lowercased().hasPrefix("screencapture") }
+        .filter { ($0[kCGWindowOwnerName as String] as? String ?? "").lowercased().hasPrefix("screen") }   // "Screenshot", or "screencaptureui"
         .compactMap { ($0[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) } }
         .first { $0.width > 60 && $0.width < 500 && $0.midX > screen.midX }
 }
@@ -279,9 +279,9 @@ note("Click the plant to pick it", plants.isEmpty && presses("sprout") > 0, "\(p
 for x in [60.0, 130, 200] { click(CGPoint(x: x, y: ground.y)); wait(1) }
 let planted = standing("plant").count
 func pick(_ words: String) { click(CGPoint(x: 200, y: screen.maxY - 14), .right); wait(1); look("right-click"); type(words); wait(0.5); key(36); wait(1.5) }
-pick("Remove"); let removed = standing("plant").count; look("removed")
+pick("Remove All"); let removed = standing("plant").count; look("removed")
 note("Right-click: remove all plants", planted == 3 && removed == 0, "\(planted) then \(removed)")
-pick("Put"); let back = standing("plant").count; look("put back")
+pick("Put Plants"); let back = standing("plant").count; look("put back")
 note("Right-click: put plants back", back == planted && back > 0, "\(back)")
 // It's evening on some of these Macs, and the animals are asleep.
 if let p = standing("sleeper").first {
@@ -314,6 +314,8 @@ func used() -> Double {   // seconds of processor time so far
     let t = run("/bin/ps", ["-axo", "time,comm"]).components(separatedBy: "\n").first { $0.hasSuffix("MacOS/Kudzu") } ?? ""
     return t.split(separator: " ").first.map { $0.split(separator: ":").reduce(0) { $0 * 60 + (Double($1) ?? 0) } } ?? 0
 }
+// The games need clear ground to happen on, and these screens are small.
+script("tell application \"Finder\" to set desktop position of item \"low.txt\" of desktop to {300, 330}"); wait(2)
 var busiest = 0.0
 for name in ["Bomb Site", "Blocks", "Zombie Lawn"] {
     guard choose(["Scenery", name]) else { note("\(name) in the real app", false, "not in the menu"); continue }
