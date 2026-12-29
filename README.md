@@ -59,6 +59,60 @@ the portal to see what comes out, or a grave to wake somebody. Fallen zombies tu
 
 **Automatic** follows the seasons for you. It never picks a game.
 
+## Install
+
+You need macOS 13 or later. It's made for Apple silicon and Intel, but nobody has tried it on an
+Intel Mac yet. If you do, [tell us how it went](https://github.com/G-Lifshitz/kudzu/issues).
+
+1. **[Download the latest release](https://github.com/G-Lifshitz/kudzu/releases/latest)**
+   (the `.dmg` file), open it and drag the app into Applications.
+2. Open the app. macOS will block it, because it isn't notarized by Apple.
+3. Open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
+   You do this once for each version you download.
+
+Look for 🌿 in the menu bar. If it didn't get that far,
+[tell us where it stopped](https://github.com/G-Lifshitz/kudzu/issues/23).
+
+> Coming from version 0.1.0? That was called Desktop Jungle. Kudzu keeps your settings and offers
+> to move the old app to the Trash.
+
+<details>
+<summary><b>Or build it yourself</b></summary>
+
+<br>
+
+This skips the macOS warning. You need Xcode or its command line tools
+(`xcode-select --install`) with Swift 6.
+
+```sh
+git clone https://github.com/G-Lifshitz/kudzu.git
+cd kudzu
+./scripts/install.sh
+```
+
+That builds the app, puts it in Applications and opens it. macOS asks for Accessibility again
+after each build. `KEEP_PERMISSIONS=1 ./scripts/install.sh` avoids that, but then any app that
+calls itself Kudzu would get that permission too, so it's only for working on the app.
+
+</details>
+
+A welcome window explains the two permissions it needs:
+
+- **Desktop folder**, to see how long files have been ignored.
+- **Accessibility**, to see where each icon is. If you downloaded the app, macOS asks for this one again after an update.
+
+🔒 There is no network code in the app. Nothing leaves your Mac. It can't tell you about new
+versions either: **Help > Look for Updates** opens the download page in your browser.
+
+<details>
+<summary><b>Uninstalling</b></summary>
+
+<br>
+
+Turn off **Open at login** in Settings, quit, and move the app to the Trash.
+
+</details>
+
 ## Play with it
 
 - **The ground**: click it to plant something, click that to pick it. Shake a tree and
@@ -126,60 +180,6 @@ fireflies, the shootout, the bomb, the monsters, the piles on your windows, all 
 | **Botanical** | <img src="assets/style-botanical.png" width="600" alt="Botanical style"> |
 | **Paper Cut** | <img src="assets/style-paper-cut.png" width="600" alt="Paper Cut style"> |
 | **Pixel** | <img src="assets/style-pixel.png" width="600" alt="Pixel style"> |
-
-## Install
-
-You need macOS 13 or later. It's made for Apple silicon and Intel, but nobody has tried it on an
-Intel Mac yet. If you do, [tell us how it went](https://github.com/G-Lifshitz/kudzu/issues).
-
-1. **[Download the latest release](https://github.com/G-Lifshitz/kudzu/releases/latest)**
-   (the `.dmg` file), open it and drag the app into Applications.
-2. Open the app. macOS will block it, because it isn't notarized by Apple.
-3. Open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
-   You do this once for each version you download.
-
-Look for 🌿 in the menu bar. If it didn't get that far,
-[tell us where it stopped](https://github.com/G-Lifshitz/kudzu/issues/23).
-
-> Coming from version 0.1.0? That was called Desktop Jungle. Kudzu keeps your settings and offers
-> to move the old app to the Trash.
-
-<details>
-<summary><b>Or build it yourself</b></summary>
-
-<br>
-
-This skips the macOS warning. You need Xcode or its command line tools
-(`xcode-select --install`) with Swift 6.
-
-```sh
-git clone https://github.com/G-Lifshitz/kudzu.git
-cd kudzu
-./scripts/install.sh
-```
-
-That builds the app, puts it in Applications and opens it. macOS asks for Accessibility again
-after each build. `KEEP_PERMISSIONS=1 ./scripts/install.sh` avoids that, but then any app that
-calls itself Kudzu would get that permission too, so it's only for working on the app.
-
-</details>
-
-A welcome window explains the two permissions it needs:
-
-- **Desktop folder**, to see how long files have been ignored.
-- **Accessibility**, to see where each icon is. If you downloaded the app, macOS asks for this one again after an update.
-
-🔒 There is no network code in the app. Nothing leaves your Mac. It can't tell you about new
-versions either: **Help > Look for Updates** opens the download page in your browser.
-
-<details>
-<summary><b>Uninstalling</b></summary>
-
-<br>
-
-Turn off **Open at login** in Settings, quit, and move the app to the Trash.
-
-</details>
 
 ## Things to try
 
