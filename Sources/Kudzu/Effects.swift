@@ -3,7 +3,7 @@ import Foundation
 /// Everything the app draws or does, each with its own switch. The raw values are
 /// saved, so they stay as they are.
 enum Effect: String, CaseIterable {
-    case growth, bloom, peeks
+    case growth, bloom, peeks, relics
     case hills, props, toppings, volcano, drift, fireflies, butterflies, fish, roller, residents
     case plant, shake, brush, finds, feed
     case settle, land, run, hop
@@ -13,7 +13,7 @@ enum Effect: String, CaseIterable {
     var needs: [Effect] {
         switch self {
         case .bloom, .peeks: return [.growth]
-        case .props, .volcano, .roller, .residents, .plant, .shake, .brush, .finds, .disk, .party: return [.hills]
+        case .relics, .props, .volcano, .roller, .residents, .plant, .shake, .brush, .finds, .disk, .party: return [.hills]
         case .fireflies, .moon: return [.light]
         case .feed: return [.residents]
         case .hop: return [.run]
@@ -67,7 +67,7 @@ extension Effects {
     static let all = Effects(Effect.allCases)
     static let ground: Effects = [.plant, .shake, .brush]
     /// What the overlay has to know the pointer for.
-    static let pointer = ground.union([.residents, .finds])
+    static let pointer = ground.union([.residents, .finds, .relics])
     static let windows: Effects = [.settle, .land, .run, .hop]
     /// The ones that depend on the time or how the Mac is doing.
     static let world: Effects = [.light, .battery, .heat, .disk, .party, .webs]

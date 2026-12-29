@@ -48,11 +48,15 @@ enum Find: String, CaseIterable {
 /// What has been found, and when. Kept in the app's own preferences.
 final class Journal: ObservableObject {
     @Published private(set) var found: [Find: Date]
+    /// Overgrown files dealt with, and how old the oldest was.
+    @Published private(set) var cleared: Int
+    private(set) var oldest: Int
     private let store: UserDefaults?
 
     init(store: UserDefaults? = nil) {
         self.store = store
         let saved = store?.dictionary(forKey: "finds") as? [String: Date] ?? [:]
+        cleared = store?.integer(forKey: "cleared") ?? 0; oldest = store?.integer(forKey: "clearedOldest") ?? 0
         found = Dictionary(uniqueKeysWithValues: saved.compactMap { k, v in Find(rawValue: k).map { ($0, v) } })
     }
 
@@ -63,6 +67,11 @@ final class Journal: ObservableObject {
         found[find] = date
         store?.set(Dictionary(uniqueKeysWithValues: found.map { ($0.key.rawValue, $0.value) }), forKey: "finds")
         return true
+    }
+
+    func clear(days: Int) {
+        oldest = max(oldest, days); cleared += 1
+        store?.set(cleared, forKey: "cleared"); store?.set(oldest, forKey: "clearedOldest")
     }
 
     /// Mostly something that's still missing.
