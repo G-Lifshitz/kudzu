@@ -23,7 +23,8 @@ jobs:
       - uses: actions/checkout@v5
       - name: Measure
         env:
-          ROUNDS: 1
+          ROUNDS: 2
+          KINDS: day
           SECONDS_EACH: 20
         run: ./scripts/measure.sh
       - name: Keep the numbers
