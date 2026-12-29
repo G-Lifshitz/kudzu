@@ -118,7 +118,7 @@ struct SettingsPage: View {
             row(.battery, "Low battery", "Plants wilt until you plug in.")
             row(.heat, "Hot or busy", "The volcano erupts, the snowman melts, and movement slows.")
             row(.disk, "Disk almost full", "The ground gets overgrown.")
-            row(.webs, "Not restarted for days", "Cobwebs appear in the corners.")
+            row(.webs, "Not restarted for a week", "Cobwebs appear in the corners.")
             row(.party, "Back from a break", "The animals are having a party.")
         }
     }

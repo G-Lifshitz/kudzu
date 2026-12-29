@@ -28,7 +28,7 @@ struct World: Equatable {
         }
     }
 
-    static func webs(afterDays days: Double) -> Int { days >= 14 ? 3 : days >= 7 ? 2 : days >= 3 ? 1 : 0 }
+    static func webs(afterDays days: Double) -> Int { days >= 30 ? 3 : days >= 14 ? 2 : days >= 7 ? 1 : 0 }
 
     /// 0 is a new moon, 0.5 a full one.
     static func moonPhase(_ date: Date) -> Double {

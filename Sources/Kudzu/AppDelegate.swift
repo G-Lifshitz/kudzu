@@ -500,7 +500,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             add("Low Battery", #selector(pretendState(_:)), effects.contains(.battery), state: now.thirsty, tag: 0),
             add("Hot or Busy Mac", #selector(pretendState(_:)), effects.contains(.heat), state: now.hot, tag: 1),
             add("Disk Almost Full", #selector(pretendState(_:)), effects.contains(.disk), state: now.crowded, tag: 2),
-            add("Not Restarted for Days", #selector(pretendState(_:)), effects.contains(.webs), state: now.webs, tag: 3)
+            add("Not Restarted for a Week", #selector(pretendState(_:)), effects.contains(.webs), state: now.webs, tag: 3)
         ]
     }
 

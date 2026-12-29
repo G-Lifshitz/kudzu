@@ -53,7 +53,7 @@ final class WorldTests: XCTestCase {
         XCTAssertTrue(e.hard, "not calm enough yet")
         for _ in 0..<4 { e.add(0.1) }
         XCTAssertFalse(e.hard)
-        XCTAssertEqual([0, 2.9, 3, 7, 30].map(World.webs(afterDays:)), [0, 0, 1, 2, 3])
+        XCTAssertEqual([0, 6.9, 7, 14, 30].map(World.webs(afterDays:)), [0, 0, 1, 2, 3])
     }
 
     func testLowBatteryStopsMovementAndWilts() throws {
