@@ -314,16 +314,23 @@ func used() -> Double {   // seconds of processor time so far
     let t = run("/bin/ps", ["-axo", "time,comm"]).components(separatedBy: "\n").first { $0.hasSuffix("MacOS/Kudzu") } ?? ""
     return t.split(separator: " ").first.map { $0.split(separator: ":").reduce(0) { $0 * 60 + (Double($1) ?? 0) } } ?? 0
 }
+var busiest = 0.0
 for name in ["Bomb Site", "Blocks", "Zombie Lawn"] {
     guard choose(["Scenery", name]) else { note("\(name) in the real app", false, "not in the menu"); continue }
     wait(4); script("tell application \"Finder\" to close windows"); look(name)
     let from = used()
     for i in 1...4 { wait(6); look("\(name) \(i)") }
     let percent = (used() - from) / 24 * 100, players = standing("game"), had = presses("game")
+    busiest = max(busiest, percent)
     if let p = players.first { click(p); _ = until(4) { presses("game") > had }; look("\(name) clicked") }
     note("\(name) in the real app", !players.isEmpty && presses("game") > had, String(format: "%.1f%% of a processor, ", percent) + "\(players)")
 }
 _ = choose(["Scenery", "Jungle"]); wait(2)
+let pid = NSRunningApplication.runningApplications(withBundleIdentifier: kudzu).first?.processIdentifier ?? 0
+// What Activity Monitor calls Memory.
+let memory = run("/usr/bin/top", ["-l", "1", "-pid", "\(pid)", "-stats", "mem"]).split(separator: "\n").last.map { String($0).trimmingCharacters(in: .whitespaces) } ?? ""
+let megabytes = memory.hasSuffix("K") ? 1 : memory.hasSuffix("M") || memory.hasSuffix("M+") || memory.hasSuffix("M-") ? Double(memory.prefix { $0.isNumber }) ?? 999 : 999
+note("Under 1% of a processor and 100 MB", busiest < 1 && megabytes < 100, String(format: "%.1f%% at most in a game, ", busiest) + memory)
 
 // 10. A window as large as it gets.
 try? Data("x".utf8).write(to: bag.appendingPathComponent("large.txt"))
