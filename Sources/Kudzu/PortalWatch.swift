@@ -43,15 +43,6 @@ final class PortalWatch: GameStage {
 
     private static func inside(_ b: Brush, _ turn: Int, _ style: ArtStyle) { BlocksPainter.swirl(b, turn, style) }
 
-    /// At night it's lit by the portal a little, or nobody would see it.
-    private func visible(_ image: CGImage?) -> CGImage? {
-        guard let home, home.isNight, let image, let dark = home.lit(image), let b = Brush(width: Double(image.width), height: Double(image.height), scale: 1) else { return home?.lit(image) }
-        let w = Double(image.width), h = Double(image.height)
-        b.draw(dark, x: 0, y: 0, width: w, height: h)
-        b.ctx.setBlendMode(.sourceAtop); b.ctx.setAlpha(0.6); b.draw(image, x: 0, y: 0, width: w, height: h)
-        return b.image
-    }
-
     // MARK: Where it all is
 
     override func arrange() {
@@ -328,14 +319,5 @@ final class PortalWatch: GameStage {
             }
         }
         return long
-    }
-}
-
-private extension CGImage {
-    var mirrored: CGImage? {
-        guard let b = Brush(width: Double(width), height: Double(height), scale: 1) else { return nil }
-        b.ctx.translateBy(x: Double(width), y: 0); b.ctx.scaleBy(x: -1, y: 1)
-        b.draw(self, x: 0, y: 0, width: Double(width), height: Double(height))
-        return b.image
     }
 }

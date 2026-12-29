@@ -97,6 +97,15 @@ class GameStage {
         return l
     }
 
+    /// At night they keep some light of their own, or nobody would see them.
+    func visible(_ image: CGImage?) -> CGImage? {
+        guard let home, home.isNight, let image, let dark = home.lit(image), let b = Brush(width: Double(image.width), height: Double(image.height), scale: 1) else { return home?.lit(image) }
+        let w = Double(image.width), h = Double(image.height)
+        b.draw(dark, x: 0, y: 0, width: w, height: h)
+        b.ctx.setBlendMode(.sourceAtop); b.ctx.setAlpha(0.6); b.draw(image, x: 0, y: 0, width: w, height: h)
+        return b.image
+    }
+
     /// On the ground at `x`, `down` points below its edge. Pictures have five points under the feet.
     func spot(_ x: Double, down: Double = 8) -> CGPoint { pt(x, max(0, (home?.surface(x) ?? 0) - down) - 3) }
 
@@ -151,5 +160,14 @@ struct GamePart {
         if !turns.isEmpty { body.add(keys("transform", turns.map { ($0.at, NSValue(caTransform3D: CATransform3DMakeScale($0.right ? -1 : 1, 1, 1))) }, hard: true), forKey: "turns") }
         if !ways.isEmpty { layer.add(keys("position", ways.map { ($0.at, NSValue(point: $0.p)) }, hard: false), forKey: "ways") }
         if !seen.isEmpty { layer.add(keys("opacity", seen.map { ($0.at, $0.alpha) }, hard: false), forKey: "seen") }
+    }
+}
+
+extension CGImage {
+    var mirrored: CGImage? {
+        guard let b = Brush(width: Double(width), height: Double(height), scale: 1) else { return nil }
+        b.ctx.translateBy(x: Double(width), y: 0); b.ctx.scaleBy(x: -1, y: 1)
+        b.draw(self, x: 0, y: 0, width: Double(width), height: Double(height))
+        return b.image
     }
 }
