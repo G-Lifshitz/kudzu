@@ -110,13 +110,32 @@ func windows(of owner: String) -> [CGRect] {
 }
 func exists(_ name: String) -> Bool { files.fileExists(atPath: desktop.appendingPathComponent(name).path) }
 
+/// A busy Mac can miss the last bit of a move, and a menu then waits for the next. A hand is never quite still.
+func fidget() { post(.mouseMoved, CGPoint(x: at.x + 2, y: at.y)); wait(0.05); post(.mouseMoved, CGPoint(x: at.x - 2, y: at.y)) }
+
+/// How much of an icon at `p` is as pale as a sheet of paper is, even at night.
+func paper(at p: CGPoint) -> Double {
+    let shot = out.appendingPathComponent("paper.png"); defer { try? files.removeItem(at: shot) }
+    run("/usr/sbin/screencapture", ["-x", "-R\(Int(p.x) - 20),\(Int(p.y) - 26),40,52", shot.path])
+    guard let d = try? Data(contentsOf: shot), let b = NSBitmapImageRep(data: d) else { return 0 }
+    var pale = 0, all = 0
+    for x in stride(from: 0, to: b.pixelsWide, by: 2) {
+        for y in stride(from: 0, to: b.pixelsHigh, by: 2) {
+            guard let c = b.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { continue }
+            let low = min(c.redComponent, c.greenComponent, c.blueComponent), high = max(c.redComponent, c.greenComponent, c.blueComponent)
+            all += 1; if low > 0.4, high - low < 0.2 { pale += 1 }
+        }
+    }
+    return all == 0 ? 0 : Double(pale) / Double(all)
+}
+
 /// Chooses from the app's menu bar menu.
 func choose(_ path: [String]) -> Bool {
     guard let k = app(kudzu), let bar = get(k, "AXExtrasMenuBar"), let top = (get(bar as! AXUIElement, "AXChildren") as? [AXUIElement])?.first else { return false }
     let f = frame(top); click(CGPoint(x: f.midX, y: f.midY)); wait(1)
     var here = top
     for (i, name) in path.enumerated() {
-        guard let e = find(here, depth: 3, { get($0, "AXTitle") as? String == name && get($0, "AXRole") as? String == "AXMenuItem" }), until(4, { frame(e).width > 20 }) else { look("menu without \(name)"); key(53); key(53); return false }
+        guard let e = find(here, depth: 3, { get($0, "AXTitle") as? String == name && get($0, "AXRole") as? String == "AXMenuItem" }), until(6, { if frame(e).width > 20 { return true }; fidget(); return false }) else { look("menu without \(name)"); key(53); key(53); return false }
         // Sideways into a submenu first, or it closes on the way.
         let f = frame(e), x = f.minX + 30
         if i > 0 { glide(to: CGPoint(x: x, y: at.y)) }
