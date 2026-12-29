@@ -370,6 +370,10 @@ if !locked() { key(12, [.maskCommand, .maskControl]) }
 if until(8, locked) {
     let gone = until(6) { perches() == 0 }; look("locked")
     note("Lock the screen: what's on windows leaves", lit > 0 && gone, "windows for it: \(lit), then \(perches())")
+    // The next best thing to unlocking it: the message macOS sends when someone does.
+    DistributedNotificationCenter.default().postNotificationName(.init("com.apple.screenIsUnlocked"), object: nil, userInfo: nil, deliverImmediately: true)
+    let back = until(8) { perches() == lit }
+    note("Told that it's unlocked, which it isn't: what's on windows comes back", lit > 0 && gone && back, "windows for it: \(perches())")
 } else { note("Lock the screen: what's on windows leaves", nil, "it wouldn't lock") }
 // GitHub doesn't tell what the password is, and macOS doesn't let it be changed without the old one.
 note("Unlock it: what's on windows comes back", nil, "nobody here knows the password")
