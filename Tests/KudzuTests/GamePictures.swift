@@ -200,6 +200,15 @@ extension GamePictures {
     }
 
     /// The dog keeps its own time, so this one is filmed as it happens.
+    func testLawnFrames() throws {
+        guard ProcessInfo.processInfo.environment["KUDZU_GAMES"] != nil else { throw XCTSkip("no KUDZU_GAMES") }
+        try film("film-siege", .lawn, "siege", [0.4, 1.2, 2, 4, 5.6, 6, 8, 9.4, 9.8, 10.3, 11, 12.5])
+        try film("film-mow", .lawn, "mow", [1.4, 3, 6, 8.4, 9.2, 9.8, 10.4, 11, 12, 13.5], style: .pixel)
+        try film("film-horde", .lawn, "horde", [2, 4, 6, 8, 9, 10, 11, 12, 13], light: .night)
+        try film("film-smell", .lawn, "smell", [3, 6, 7.5, 8, 9, 10, 11, 12, 13])
+        try film("film-trip", .lawn, "trip", [3, 6, 7, 7.4, 8, 8.8, 9.4, 10])
+    }
+
     func testDogSeesItOff() throws {
         guard ProcessInfo.processInfo.environment["KUDZU_GAMES"] != nil else { throw XCTSkip("no KUDZU_GAMES") }
         let size = CGSize(width: 900, height: 210), stage = Backdrop(.blocks, .botanical, size: size, floor: 6, pixelsPerPoint: 1, world: World(), effects: Effects.all.subtracting([.drift]))
