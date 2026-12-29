@@ -157,7 +157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         for w in windows {
             if enabled { w.orderFrontRegardless() }
             w.overlayView.groundMenu = { [weak self, weak w] in w.flatMap { self?.groundMenu($0.overlayView) } ?? NSMenu() }
-            if printsState { w.overlayView.onPress = { [weak self] in print("Pressed: \($0)"); self?.printState() } }
+            if printsState { w.overlayView.onPress = { [weak self] in print("Pressed: \($0)"); fflush(stdout); self?.printState() } }
             w.overlayView.onFind = { [weak self] in self?.journal.add($0) ?? false }
         }
     }
