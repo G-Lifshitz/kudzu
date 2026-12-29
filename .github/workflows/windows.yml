@@ -29,7 +29,9 @@ jobs:
       - uses: actions/cache@v4
         id: built
         with:
-          path: windows/build/*.exe
+          path: |
+            windows/build/*.exe
+            windows/build/*.dll
           key: exe-${{ matrix.os }}-${{ hashFiles('windows/App/**', 'windows/Art/**', 'windows/Canvas/**', 'windows/Shims/**', 'windows/Tests/**', 'windows/scripts/build.ps1', 'windows/scripts/install-swift.ps1', 'Sources/Kudzu/**') }}
       - name: Install Swift
         if: steps.built.outputs.cache-hit != 'true'
@@ -43,7 +45,9 @@ jobs:
         if: always()
         with:
           name: kudzu-${{ matrix.os }}
-          path: windows/build/*.exe
+          path: |
+            windows/build/*.exe
+            windows/build/*.dll
 
   try:
     needs: build

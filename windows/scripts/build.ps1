@@ -24,7 +24,7 @@ cmd /c "`"$vs\VC\Auxiliary\Build\vcvarsall.bat`" $arch >nul && set" | ForEach-Ob
 }
 
 # The quick part first, so that mistakes show soon.
-$cpp = @("/nologo", "/std:c++20", "/O1", "/GL", "/W4", "/WX", "/wd4458", "/EHsc", "/MT", "/utf-8", "/permissive-", "/DUNICODE", "/D_UNICODE", "/D_WIN32_WINNT=0x0A00")
+$cpp = @("/nologo", "/std:c++20", "/O1", "/GL", "/W4", "/WX", "/wd4458", "/EHsc", "/MD", "/utf-8", "/permissive-", "/DUNICODE", "/D_UNICODE", "/D_WIN32_WINNT=0x0A00")
 Push-Location "$here\App"
 Run rc /nologo /fo "$obj\Kudzu.res" Kudzu.rc
 Run cl @cpp /c "/Fo$obj\" main.cpp Garden.cpp Desktop.cpp Sheet.cpp Ages.cpp
@@ -65,17 +65,19 @@ $found | Out-Host
 $swiftrt = @($found | Where-Object { $_ -match "swiftrtT" }) + @($found) | Select-Object -First 1
 if (!$swiftrt) { Get-ChildItem $runtime -Recurse | ForEach-Object FullName | Out-Host; throw "No swiftrt.obj" }
 
-# Everything of Visual C++'s own goes into the program, and the part that comes with every Windows 10 and 11 doesn't.
-# Otherwise people would have to install a runtime first.
-$paths += "/NODEFAULTLIB:msvcrt.lib", "/NODEFAULTLIB:msvcprt.lib", "/NODEFAULTLIB:vcruntime.lib", "/NODEFAULTLIB:libucrt.lib", "/DEFAULTLIB:libcmt.lib", "/DEFAULTLIB:libcpmt.lib", "/DEFAULTLIB:libvcruntime.lib", "/DEFAULTLIB:ucrt.lib", "/IGNORE:4217,4286"
-
 $objects = "main", "Garden", "Desktop", "Sheet", "Ages" | ForEach-Object { "$obj\$_.obj" }
 Run link /nologo /LTCG /OPT:REF /OPT:ICF @paths @objects "$obj\Kudzu.res" $swiftrt @libraries /SUBSYSTEM:WINDOWS /MANIFEST:NO "/OUT:$out\Kudzu.exe"
 if ($Test) {
     Run link /nologo /LTCG @paths "$obj\Tests.obj" "$obj\Ages.obj" $swiftrt @libraries /SUBSYSTEM:CONSOLE "/OUT:$out\KudzuTests.exe"
     Run "$out\KudzuTests.exe"
 }
-Get-ChildItem $out -File | Format-Table Name, Length
 $needs = dumpbin /nologo /dependents "$out\Kudzu.exe" | Where-Object { $_ -match "^\s+\S+\.dll$" } | ForEach-Object Trim
 "Needs: $($needs -join ', ')"
-if ($needs -match "VCRUNTIME|MSVCP|swift|Foundation") { throw "Kudzu.exe needs something that doesn't come with Windows" }
+# Swift's runtime needs Visual C++'s. Microsoft allows putting these files next to a program, so nobody has to install it.
+$beside = $needs | Where-Object { $_ -match "^(MSVCP|VCRUNTIME)" }
+$redist = Get-ChildItem "$vs\VC\Redist\MSVC\*\$arch\Microsoft.VC*.CRT" -Directory | Select-Object -Last 1
+$beside | ForEach-Object { Copy-Item (Join-Path $redist $_) $out }
+if ($needs -match "swift|Foundation") { throw "Kudzu.exe needs something that doesn't come with it" }
+Compress-Archive -Force (@("$out\Kudzu.exe") + @($beside | ForEach-Object { "$out\$_" })) "$obj\Kudzu.zip"
+Get-ChildItem $out -File | Format-Table Name, Length
+"Download: {0:N1} MB" -f ((Get-Item "$obj\Kudzu.zip").Length / 1MB)
