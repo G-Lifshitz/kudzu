@@ -35,3 +35,8 @@ public struct CGRect: Equatable {
     public func insetBy(dx: Double, dy: Double) -> CGRect { CGRect(x: minX + dx, y: minY + dy, width: width - dx * 2, height: height - dy * 2) }
     public func offsetBy(dx: Double, dy: Double) -> CGRect { CGRect(x: minX + dx, y: minY + dy, width: width, height: height) }
 }
+
+extension String {
+    /// Only ever asked of single words.
+    public var capitalized: String { prefix(1).uppercased() + dropFirst().lowercased() }
+}

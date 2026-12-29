@@ -21,14 +21,18 @@ cmd /c "`"$vs\VC\Auxiliary\Build\vcvarsall.bat`" $arch >nul && set" | ForEach-Ob
     if ($name) { Set-Item "env:$name" $value }
 }
 
-# The Mac app's own art. Only the part of IconShape.swift that loads a Mac's icons is left out.
+# The Mac app's own art. Two files also hold things that only make sense on a Mac, so only a part of each is used.
 $art = Join-Path $root "Sources\Kudzu"
-$shape = Get-Content -Raw -Encoding UTF8 "$art\Art\IconShape.swift"
-$cut = $shape.IndexOf("/// Loads icon shapes")
-if ($cut -lt 0) { throw "IconShape.swift no longer looks as expected" }
-$shape = $shape.Substring(0, $cut).Replace("import AppKit", "import CoreGraphics").Replace("import QuickLookThumbnailing", "import Foundation")
-[IO.File]::WriteAllText("$obj\IconShape.swift", $shape)
-$swift = @("$obj\IconShape.swift", "$art\Scenery.swift", "$art\Relic.swift")
+function Part($file, $marker, [switch]$After) {
+    $text = [IO.File]::ReadAllText("$art\$file")
+    $cut = $text.IndexOf($marker)
+    if ($cut -lt 0) { throw "$file no longer looks as expected" }
+    $text = if ($After) { "import Foundation`n`n" + $text.Substring($cut) } else { $text.Substring(0, $cut).Replace("import AppKit", "import CoreGraphics").Replace("import QuickLookThumbnailing", "import Foundation") }
+    $to = Join-Path $obj (Split-Path -Leaf $file)
+    [IO.File]::WriteAllText($to, $text)
+    $to
+}
+$swift = @((Part "Art\IconShape.swift" "/// Loads icon shapes"), (Part "Scenery.swift" "/// What's drawn." -After), "$art\Relic.swift")
 $swift += (Get-ChildItem "$art\Art\*.swift" | Where-Object Name -notin "IconShape.swift", "FindPainter.swift", "WorldPainter.swift").FullName
 $swift += (Get-ChildItem "$here\Canvas\*.swift", "$here\Art\*.swift").FullName
 
