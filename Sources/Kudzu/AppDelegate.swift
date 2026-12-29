@@ -157,6 +157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         for w in windows {
             if enabled { w.orderFrontRegardless() }
             w.overlayView.groundMenu = { [weak self, weak w] in w.flatMap { self?.groundMenu($0.overlayView) } ?? NSMenu() }
+            if printsState { w.overlayView.onPress = { [weak self] in print("Pressed: \($0)"); fflush(stdout); self?.printState() } }
             w.overlayView.onFind = { [weak self] in self?.journal.add($0) ?? false }
         }
     }
@@ -498,7 +499,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return [
             add(scene.visitor, #selector(callSquirrel), canVisit),
             add("Flowers", #selector(previewBloom), effects.contains(.bloom)),
-            add("Rare Find", #selector(previewFind), effects.contains(.finds) && !watcher.world.hot),
+            add("Rare Find", #selector(previewFind), effects.contains(.finds) && !watcher.world.only(effects).hot),
             add("Party", #selector(pretendReturn), effects.contains(.party)),
             .separator(),
             add("All Files Old", #selector(toggleDemo), effects.contains(.growth), state: scanner.demoAges),
@@ -646,7 +647,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func printState() {
         guard printsState else { return }
-        let text = debugText(names: true)
+        let text = debugText(names: true) + "Standing: \(windows.flatMap(\.overlayView.standing).joined(separator: ", "))\n"
         guard text != lastPrinted else { return }
         lastPrinted = text
         print("[\(Date())]\n\(text)")

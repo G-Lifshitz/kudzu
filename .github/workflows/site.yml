@@ -51,5 +51,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+      # Right after the upload, GitHub sometimes can't find it yet.
+      - run: sleep 15
       - id: publish
         uses: actions/deploy-pages@v4

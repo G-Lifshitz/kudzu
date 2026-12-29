@@ -1,0 +1,29 @@
+name: Film
+
+# Films the app being used on a real desktop, on a Mac nobody is sitting at.
+on:
+  workflow_dispatch:
+    inputs:
+      scenes:
+        description: "opening, scenery, window or ground, with spaces between; all if empty"
+
+permissions:
+  contents: read
+
+jobs:
+  film:
+    # The only one of GitHub's Macs with a large screen.
+    runs-on: macos-15-intel
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - name: Film it
+        env:
+          SCENES: ${{ inputs.scenes }}
+        run: ./scripts/film.sh $SCENES
+      - name: Keep the films
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: film
+          path: build/film

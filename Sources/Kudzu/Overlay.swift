@@ -74,6 +74,8 @@ final class OverlayView: NSView {
     var onPointer: (() -> Void)?
     var groundMenu: (() -> NSMenu)?
     var onFind: (Find) -> Bool = { _ in false }
+    /// For testing: what a click was on.
+    var onPress: ((Backdrop.Target) -> Void)?
     private var pointer: CGPoint?, menuPoint: CGPoint?
     private var partyUntil: Date?
 
@@ -221,7 +223,9 @@ final class OverlayView: NSView {
     override func mouseDown(with event: NSEvent) {
         let p = convert(event.locationInWindow, from: nil)
         pointer = p
+        let hit = backdrop?.target(at: p)
         backdrop?.press(at: p, visitors: visitors, again: event.clickCount > 1)
+        if let hit { onPress?(hit) }
     }
     override func menu(for event: NSEvent) -> NSMenu? { menuPoint = convert(event.locationInWindow, from: nil); return groundMenu?() }
 
@@ -245,6 +249,19 @@ final class OverlayView: NSView {
     private func moved(_ event: NSEvent) {
         passed(convert(event.locationInWindow, from: nil))
         if event.type == .mouseMoved { onPointer?() }
+    }
+
+    /// For testing: where to click on what stands on the ground, from the top left of the main display.
+    var standing: [String] {
+        guard let b = backdrop else { return [] }
+        func spot(_ name: String, _ f: CGRect) -> String { "\(name) \(Int(f.midX + screenFrame.minX)) \(Int(mainHeight - f.midY - screenFrame.minY))" }
+        var all: [String] = (b.residents?.list ?? []).filter { !$0.layer.isHidden }.map { spot("animal", $0.layer.frame) }
+        all += b.sprouts.filter { !$0.1.isHidden }.map { spot("plant", $0.1.frame) }
+        all += b.relics.filter { !$0.1.isHidden }.map { spot("relic", $0.1.frame) }
+        all += (b.residents?.food ?? []).map { spot("food", $0.layer.frame) }
+        if let l = b.sleeper, !l.isHidden { all.append(spot("sleeper", l.frame)) }
+        if let v = b.visit { all.append(spot("find", v.layer.frame)) }
+        return all
     }
 
     // MARK: Animation
