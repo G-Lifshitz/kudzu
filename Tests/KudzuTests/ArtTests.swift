@@ -213,25 +213,6 @@ final class ArtTests: XCTestCase {
         XCTAssertGreaterThan(try cover(ground(.jungle, [CGRect(x: 300, y: 100, width: 64, height: 64)]), pt(332, 10)), 0.95)
     }
 
-    func testThePortalStandsWhereItsMonstersHaveRoom() throws {
-        for width in [1024.0, 1920] {
-            let b = Backdrop(.blocks, .botanical, size: CGSize(width: width, height: 700), floor: 40, pixelsPerPoint: 1)
-            func open(_ icons: [CGRect]) throws -> Bool {
-                b.show(icons.enumerated().map { BackdropIcon(id: "\($0)", frame: $1, shape: .stack) }) { $0 }
-                return try !XCTUnwrap((b.game as? PortalWatch)?.dispenser).isHidden
-            }
-            let disk = CGRect(x: 428, y: 88, width: 64, height: 64), file = CGRect(x: 268, y: 88, width: 64, height: 64)
-            XCTAssertTrue(try open([])); let usual = b.props[0].1.position.x
-            XCTAssertLessThan(usual, 300)
-            XCTAssertTrue(try open([file]), "\(width): one icon near it")
-            XCTAssertTrue(try open([disk, file]), "\(width): two")
-            XCTAssertGreaterThan(b.props[0].1.position.x, width / 2, "it went to the other side")
-            // With no room anywhere it still stands there, and nothing comes out.
-            let row = stride(from: 320.0, to: width - 320, by: 100).map { CGRect(x: $0, y: 88, width: 64, height: 64) }
-            XCTAssertFalse(try open(row)); XCTAssertFalse(b.props[0].1.isHidden); XCTAssertEqual(b.props[0].1.position.x, usual)
-        }
-    }
-
     func testOnlyTheGroundTakesClicks() throws {
         for scene in Scene.allCases {
             let b = ground(scene, [CGRect(x: 600, y: 90, width: 64, height: 64)])

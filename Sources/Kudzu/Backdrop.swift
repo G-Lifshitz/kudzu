@@ -41,8 +41,6 @@ final class Backdrop {
     var extras: [(x: Double, down: Double, layer: CALayer)] = [], webs: [CALayer] = [], snores: [CALayer] = []
     var sleeper: CALayer?
     private(set) var residents: Residents?
-    /// What goes on in a Games scenery.
-    private(set) var game: GameStage?
     /// See BackdropFinds.swift. `onFind` says whether it's a new one.
     var visit: Visit?, onFind: (Find) -> Bool = { _ in false }
     lazy var crumbs = BackdropPainter.crumbs(scene, style)
@@ -54,7 +52,7 @@ final class Backdrop {
         back.zPosition = -1; front.zPosition = 0.5
         for p in effects.contains(.props) ? BackdropPainter.props(scene) : [] {
             let l = CALayer()
-            l.contents = lit(PixelArt.draw(width: p.width, height: p.height, origin: 0, style: style, scale: pixelsPerPoint, colors: PixelArt.colors(scene)) { p.draw($0, style) })
+            l.contents = lit(PixelArt.draw(width: p.width, height: p.height, origin: 0, style: style, scale: pixelsPerPoint) { p.draw($0, style) })
             l.transform = posture(props.count)
             l.anchorPoint = CGPoint(x: 0.5, y: 0)   // sways from the root
             back.addSublayer(l); props.append((p, l))
@@ -62,9 +60,6 @@ final class Backdrop {
         back.addSublayer(ground); back.addSublayer(planted); front.addSublayer(toppings)
         dressForWorld()
         if effects.contains(.residents) { residents = Residents(self) }
-        if scene == .bombsite, effects.contains(.shootout) { game = Shootout(self) }
-        if scene == .lawn, effects.contains(.zombies) { game = LawnWatch(self) }
-        if scene == .blocks, effects.contains(.monsters), !props.isEmpty { game = PortalWatch(self) }
     }
 
     /// `place` turns a global frame into one on this display.
@@ -106,7 +101,6 @@ final class Backdrop {
         showSprouts(); showRelics()
         placeWorld()
         residents?.place()
-        game?.place()
         placeVisit()
         // Smoke, snores and whatever rolls by belong to things that aren't there any more.
         if isMoving, was != standing { setMoving(false); setMoving(true) }
@@ -157,13 +151,10 @@ final class Backdrop {
     private func placeProps(avoiding frames: [CGRect]) {
         var taken = frames.map { $0.insetBy(dx: -30, dy: -44) }
         for (p, layer) in props {
-            let free = p.spots.map { q -> CGRect in
+            let spot = p.spots.map { q -> CGRect in
                 let x = size.width * q
                 return CGRect(x: x - p.width / 2, y: surface(x, highest: true) - 9, width: p.width, height: p.height)
-            }.filter { spot in !taken.contains { $0.intersects(spot) } }
-            // The portal goes where its monsters can come out, if there's such a place.
-            let roomy = layer === props.first?.1 && game is PortalWatch ? free.first { PortalWatch.way(from: Double($0.midX), in: self) != nil } : nil
-            let spot = roomy ?? free.first
+            }.first { spot in !taken.contains { $0.intersects(spot) } }
             layer.isHidden = spot == nil
             if let spot { layer.bounds = CGRect(origin: .zero, size: spot.size); layer.position = pt(spot.midX, spot.minY); taken.append(spot) }
         }
@@ -173,7 +164,6 @@ final class Backdrop {
 
     func setMoving(_ on: Bool) {
         residents?.setMoving(on && !world.hot)
-        game?.setMoving(on && !world.hot)
         liven(on)
         guard on != (moving != nil) else { return }
         guard on else { moving?.removeFromSuperlayer(); moving = nil; rollerLayer = nil; snores = []; owl.sublayers?.forEach { $0.removeFromSuperlayer() }; return }
@@ -186,12 +176,12 @@ final class Backdrop {
         all.add(fade, forKey: "fade")
         addCreatures(to: all)
         if !world.hot { switch scene {
-        case .jungle, .forest, .spring, .summer, .autumn, .blocks, .lawn: if effects.contains(.fireflies), world.light == .dusk || isNight { all.addSublayer(fireflies()) }
+        case .jungle, .forest, .spring, .summer, .autumn: if effects.contains(.fireflies), world.light == .dusk || isNight { all.addSublayer(fireflies()) }
         case .ocean where effects.contains(.fish):
             for (i, kind) in OceanPainter.Fish.allCases.enumerated() { all.addSublayer(fish(kind, i)) }
         default: break
         } }
-        if !world.hot, effects.contains(.roller), Effect.roller.name(in: scene) != nil { all.addSublayer(roller()) }
+        if !world.hot, effects.contains(.roller), scene == .desert || scene == .summer { all.addSublayer(roller()) }
         front.insertSublayer(all, at: 0)
         moving = all
     }
@@ -232,7 +222,7 @@ final class Backdrop {
         e.emitterShape = .rectangle
         e.emitterPosition = CGPoint(x: size.width / 2, y: floor + size.height * 0.2)
         e.emitterSize = CGSize(width: size.width, height: size.height * 0.4)
-        c.contents = BackdropPainter.firefly(scene == .blocks ? .pixel : style)
+        c.contents = BackdropPainter.firefly(style)
         c.scale = 0.5; c.scaleRange = 0.2
         c.velocity = 12; c.velocityRange = 8; c.emissionRange = 2 * .pi
         // Each one fades in, then slowly out.
