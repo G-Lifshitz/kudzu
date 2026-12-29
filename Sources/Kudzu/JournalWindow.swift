@@ -31,6 +31,12 @@ struct JournalPage: View {
                 Text(settings.effects.contains(.finds) ? "Now and then something rare turns up on the ground. Click it to add it here." : "Rare finds are switched off in Settings, under Interaction.")
                     .font(.callout).foregroundStyle(.secondary)
             }
+            Section("Old files") {
+                LabeledContent("Dealt with", value: "\(journal.cleared)")
+                if journal.cleared > 0 { LabeledContent("Oldest", value: "\(journal.oldest) days without a touch") }
+                Text(settings.effects.contains(.relics) ? "Open, move or delete an overgrown file and it leaves something on the ground: a pile of stones, or something bigger after one, three and twelve months." : "This is switched off in Settings, under General.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
             ForEach(scenes, id: \.self) { scene in
                 Section(scene.title) {
                     HStack(alignment: .top, spacing: 12) { ForEach(Find.all(in: scene), id: \.self, content: entry) }.padding(.vertical, 4)

@@ -69,6 +69,21 @@ Now and then something rare turns up on the ground and twinkles for a minute or 
 to add it to your **Journal**, in the 🌿 menu, with the date you found it. Every scenery has
 three of its own, 24 in all. The Journal shows only the outlines of the ones you're missing.
 
+## Leave your mark
+
+Deal with an overgrown file, and it leaves something on the ground near where it was. The older
+the file, the bigger the thing:
+
+| Ignored for | It leaves |
+|---|---|
+| a week | a pile of stones |
+| a month | a carved standing stone |
+| three months | whatever suits the place: a longhorn's skull, a rusty anchor, an axe in a stump, a sword in a rock |
+| a year | a ruined gate |
+
+Click one to hear how old the file was. That's all it remembers: no names. The Journal counts
+every file you've dealt with. Right-click the ground to clear them away, or to put them back.
+
 ## Show it off
 
 **Share a Picture…** in the 🌿 menu makes a picture of your desktop to copy, share or save, with a
@@ -194,6 +209,8 @@ All of them are under **Preview** in the 🌿 menu.
   twice a second, and never sees what's in them or what they're called.
 - **Rare finds** come every half hour or so, only where no window covers the ground, and more
   often ones you haven't got. The journal is kept in the app's own preferences.
+- **What old files leave** is kept there too, as a place, an age and a number to draw it from.
+  Renaming a file isn't dealing with it.
 - **Shared pictures** are drawn from scratch, so the app never records your screen and doesn't
   need permission to. The code that draws them is never given a file's name.
 - **The state of the Mac** needs no permission. macOS announces most changes, and one check

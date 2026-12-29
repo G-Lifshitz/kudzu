@@ -13,10 +13,15 @@ final class Garden {
     private var all: [String: [[Double]]]
     /// What was last cleared, in case that was a mistake.
     private var cleared: [Scene: [Sprout]] = [:]
+    /// What cleared files left behind. The same in every scenery.
+    private(set) var relics: [Relic] { didSet { store?.set(relics.map(\.saved), forKey: relicKey) } }
+    private let relicKey: String
+    private var removedRelics: [Relic] = []
 
     /// No store means it's forgotten on quitting. `before` is what an earlier version called the display.
     init(store: UserDefaults? = nil, display: String = "", before: String = "") {
-        self.store = store; key = "garden \(display)"
+        self.store = store; key = "garden \(display)"; relicKey = "relics \(display)"
+        relics = (store?.array(forKey: relicKey) as? [[Double]] ?? []).compactMap(Relic.init(saved:))
         all = (store?.dictionary(forKey: key) ?? store?.dictionary(forKey: "garden \(before)")) as? [String: [[Double]]] ?? [:]
     }
 
@@ -26,6 +31,11 @@ final class Garden {
     }
     func canRestore(_ scene: Scene) -> Bool { self[scene].isEmpty && cleared[scene] != nil }
     func restore(_ scene: Scene) { if canRestore(scene) { self[scene] = cleared.removeValue(forKey: scene) ?? [] } }
+
+    func add(_ relic: Relic) { relics = Relic.adding(relic, to: relics) }
+    func removeRelics() { if !relics.isEmpty { removedRelics = relics; relics = [] } }
+    var canRestoreRelics: Bool { relics.isEmpty && !removedRelics.isEmpty }
+    func restoreRelics() { if canRestoreRelics { relics = removedRelics; removedRelics = [] } }
 
     subscript(scene: Scene) -> [Sprout] {
         get {

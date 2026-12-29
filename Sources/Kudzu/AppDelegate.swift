@@ -44,7 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var stacksGroupedBy: String?
     /// The plant each placed file last had (its own or its stack's), so it can
     /// bloom once the file is dealt with. nil means it was still loading.
-    private var lastSeen: [String: (stage: Stage, plant: PlantItem?)] = [:]
+    private var lastSeen: [String: (file: DesktopFile, plant: PlantItem?, icon: CGRect)] = [:]
 
     private var activeSource = "none"
     private var lastError: Error?
@@ -241,12 +241,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// A file that was overgrown and is now gone, or freshly touched, blooms.
     private func detectBlooms(newFiles: [String: DesktopFile]) {
-        let handled = lastSeen.filter { name, _ in newFiles[name].map { $0.stage == .fresh } ?? true }
-        for name in handled.keys { lastSeen[name] = nil }
+        let done = DesktopFile.dealtWith(before: lastSeen.mapValues(\.file), now: newFiles)
+        let handled = lastSeen.filter { done.contains($0.key) }
+        lastSeen = lastSeen.filter { newFiles[$0.key].map { $0.stage > .fresh } ?? false }
         // Several files leaving one stack are still one bloom.
         var bloomed: Set<String> = []
-        for plant in handled.values.filter({ $0.stage > .fresh }).compactMap(\.plant) where bloomed.insert(plant.id).inserted {
+        for plant in handled.values.compactMap(\.plant) where bloomed.insert(plant.id).inserted {
             bloom(plant)
+        }
+        // Made-up ages leave nothing.
+        guard !scanner.demoAges, effects.contains(.relics) else { return }
+        for old in handled.values.sorted(by: { $0.file.daysIgnored < $1.file.daysIgnored }) {
+            journal.clear(days: old.file.daysIgnored)
+            _ = windows.contains { $0.overlayView.leave(days: old.file.daysIgnored, from: old.icon) }
         }
     }
 
@@ -263,7 +270,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         items = effects.contains(.growth) ? placements.compactMap(plantItem) : []
         for p in placements {
             let item = items.first { $0.id == p.id }
-            for file in members(of: p) { lastSeen[file.name] = (file.stage, item) }
+            for file in members(of: p) { lastSeen[file.name] = (file, item, p.frame) }
         }
         let ids = Set(placements.map(\.id))
         plants = plants.filter { ids.contains($0.key) }
@@ -558,6 +565,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !view.canFeed { feed.action = nil }
         menu.addItem(feed)
         menu.addItem(clear)
+        if effects.contains(.relics) {
+            let left = windows.contains(where: \.overlayView.hasRelics), back = !left && windows.contains(where: \.overlayView.canRestoreRelics)
+            let relics = back ? item("Put Old Stones Back", #selector(restoreRelics)) : item("Remove Old Stones", #selector(removeRelics))
+            if !left, !back { relics.action = nil }
+            menu.addItem(relics)
+        }
         menu.addItem(.separator())
         let visit = item("Show \(scene.visitor)", #selector(callSquirrel))
         if !canVisit { visit.action = nil }
@@ -570,6 +583,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func feedAnimals(_ sender: NSMenuItem) { (sender.representedObject as? OverlayView)?.feed() }
 
     @objc private func restoreGarden() { windows.forEach { $0.overlayView.restoreGarden() } }
+
+    @objc private func removeRelics() { windows.forEach { $0.overlayView.removeRelics() } }
+
+    @objc private func restoreRelics() { windows.forEach { $0.overlayView.restoreRelics() } }
 
     @objc private func clearGarden() { windows.forEach { $0.overlayView.clearGarden() } }
 

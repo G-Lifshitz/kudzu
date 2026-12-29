@@ -27,7 +27,7 @@ final class Backdrop {
     var isMoving: Bool { moving != nil }
 
     // For playing with the ground, see BackdropTouch.swift.
-    var sprouts: [(Garden.Sprout, CALayer)] = []
+    var sprouts: [(Garden.Sprout, CALayer)] = [], relics: [(Relic, CALayer)] = []
     private(set) var iconFrames: [CGRect] = []
     private(set) var rollerLayer: CALayer?
     var visitor: CALayer?
@@ -89,7 +89,7 @@ final class Backdrop {
         guard now != iconFrames || !placed else { return }
         iconFrames = now; placed = true
         placeProps(avoiding: iconFrames)
-        showSprouts()
+        showSprouts(); showRelics()
         placeWorld()
         residents?.place()
         placeVisit()

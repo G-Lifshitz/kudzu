@@ -15,7 +15,7 @@ final class EffectsTests: XCTestCase {
     private let icon = BackdropIcon(id: "a", frame: CGRect(x: 900, y: 500, width: 64, height: 64), shape: .stack)
 
     private func backdrop(_ scene: Scene, _ world: World, _ effects: Effects) -> Backdrop {
-        let garden = Garden(); garden[scene] = [.init(x: 0.25, down: 20, seed: 7)]
+        let garden = Garden(); garden[scene] = [.init(x: 0.25, down: 20, seed: 7)]; garden.add(Relic(x: 0.7, down: 2, days: 400, seed: 5))
         let b = Backdrop(scene, .botanical, size: CGSize(width: 1200, height: 700), floor: 40, pixelsPerPoint: 1, garden: garden, world: world, effects: effects)
         b.show([icon]) { $0 }
         return b
@@ -48,7 +48,7 @@ final class EffectsTests: XCTestCase {
     func testEachSwitchTakesSomethingAway() throws {
         let night = World(light: .night)
         let still: [(Effect, Scene, World)] = [
-            (.hills, .forest, World()), (.props, .forest, World()), (.residents, .forest, World()), (.toppings, .snow, World()), (.volcano, .jungle, World()), (.plant, .forest, World()),
+            (.hills, .forest, World()), (.props, .forest, World()), (.residents, .forest, World()), (.toppings, .snow, World()), (.volcano, .jungle, World()), (.plant, .forest, World()), (.relics, .forest, World()),
             (.light, .forest, night), (.sunset, .forest, World(light: .dusk)), (.sunset, .ocean, World(light: .dawn)), (.darkness, .forest, night), (.moon, .forest, night), (.owl, .forest, night), (.sleeper, .forest, night), (.glow, .forest, night),
             (.battery, .forest, World(thirsty: true)), (.heat, .snow, World(hot: true)), (.disk, .forest, World(crowded: true)), (.webs, .forest, World(webs: 3))]
         for (e, scene, world) in still {
@@ -63,7 +63,7 @@ final class EffectsTests: XCTestCase {
     }
 
     func testClicksGoToFinderWhenTheyWouldDoNothing() {
-        let p = pt(560, 45), all = backdrop(.forest, World(), .all), noPlanting = backdrop(.forest, World(), Effects.all.subtracting([.plant])), looking = backdrop(.forest, World(), Effects.all.subtracting([.plant, .shake]))
+        let p = pt(560, 45), all = backdrop(.forest, World(), .all), noPlanting = backdrop(.forest, World(), Effects.all.subtracting([.plant])), looking = backdrop(.forest, World(), Effects.all.subtracting([.plant, .shake, .relics]))
         XCTAssertEqual(all.target(at: p), .ground)
         XCTAssertNil(noPlanting.target(at: p))
         for x in stride(from: 0.0, to: 1200, by: 20) { for y in stride(from: 0.0, to: 400, by: 20) { XCTAssertNil(looking.target(at: pt(x, y))) } }

@@ -30,6 +30,15 @@ struct DesktopFile {
     let daysIgnored: Int
 
     var stage: Stage { Stage(idle: Double(daysIgnored) * 86_400) }
+
+    /// The overgrown files that are gone or fresh now. One that only got another name is neither.
+    static func dealtWith(before: [String: DesktopFile], now: [String: DesktopFile]) -> Set<String> {
+        var new = now.values.filter { before[$0.name] == nil && $0.stage > .fresh }, done = Set<String>()
+        for old in before.values where old.stage > .fresh && now[old.name].map({ $0.stage == .fresh }) ?? true {
+            if now[old.name] == nil, let i = new.firstIndex(where: { $0.lastTouched == old.lastTouched }) { new.remove(at: i) } else { done.insert(old.name) }
+        }
+        return done
+    }
 }
 
 /// Reads ~/Desktop and works out how long each item has been ignored.
