@@ -140,6 +140,7 @@ func choose(_ path: [String]) -> Bool {
         let f = frame(e), x = f.minX + 30
         if i > 0 { glide(to: CGPoint(x: x, y: at.y)) }
         glide(to: CGPoint(x: x, y: f.midY)); wait(1)
+        if i == path.count - 1, get(e, "AXEnabled") as? Bool == false { look("menu with \(name) greyed out"); key(53); key(53); key(53); return false }
         if i == path.count - 1 { look("menu"); click(CGPoint(x: x, y: f.midY)) }
         here = e
     }
