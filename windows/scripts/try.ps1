@@ -31,14 +31,14 @@ switch ($What) {
     Tell-Kudzu 2; Start-Sleep 3; Shoot "all-old"
     Tell-Kudzu 1; Start-Sleep 2; Shoot "hidden"
     Tell-Kudzu 1; Start-Sleep 2; Tell-Kudzu 2; Start-Sleep 2; Shoot "shown-again"
-    $tray = [Desk]::FindWindowW("KudzuMain", $null)
+    $tray = [Desk]::FindWindowW("KudzuMain", [NullString]::Value)
     $null = [Desk]::PostMessageW($tray, 0x8001, [IntPtr]((600 -shl 16) -bor 900), [IntPtr]0x7B); Start-Sleep 1; Shoot "menu"; [Desk]::Keys(0x1B); Start-Sleep 1
     Stop-Kudzu; Start-Sleep 1; Shoot "after"
 }
 "layers" {
     foreach ($layer in "child", "owned", "bottom") {
         Say "=== $layer"
-        Start-Kudzu --layer $layer; Start-Sleep 4; Shoot "$layer-1-start"
+        Start-Kudzu --layer $layer; Start-Sleep 4; Shoot "$layer-1-start"; Say ([Desk]::Windows())
         $pad = Start-Process notepad -PassThru; Start-Sleep 3; Shoot "$layer-2-window"
         [Desk]::Keys(0x5B, 0x44); Start-Sleep 2; Shoot "$layer-3-win-d"; Say ([Desk]::Windows())
         [Desk]::Click(600, 500, 1, $false); Start-Sleep 1; Shoot "$layer-4-desktop-clicked"

@@ -53,7 +53,7 @@ foreach ($name in "Foundation", "CoreGraphics") {
 }
 Run swiftc @flags -parse-as-library -static -emit-library -module-name KudzuArt -I $obj -o "$obj\KudzuArt.lib" @swift
 
-$libraries = @("$obj\KudzuArt.lib", "$obj\Foundation.lib", "user32.lib", "gdi32.lib", "shell32.lib", "ole32.lib", "oleaut32.lib", "shlwapi.lib", "advapi32.lib", "dwmapi.lib", "uuid.lib")
+$libraries = @("$obj\KudzuArt.lib", "$obj\Foundation.lib", "user32.lib", "gdi32.lib", "shell32.lib", "ole32.lib", "oleaut32.lib", "shlwapi.lib", "advapi32.lib", "dwmapi.lib", "shcore.lib", "uuid.lib")
 $runtime = Join-Path $env:SDKROOT "usr\lib\swift_static\windows"
 $paths = @("/LIBPATH:$runtime", "/LIBPATH:$runtime\$(if ($arch -eq 'arm64') { 'aarch64' } else { 'x86_64' })")
 

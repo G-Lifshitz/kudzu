@@ -1,4 +1,5 @@
 #include "Desktop.h"
+#include <shellscalingapi.h>
 
 HWND findDesktopView() {
     // In the shell's own window, or in a window next to it on some versions of Windows.
@@ -41,7 +42,15 @@ std::optional<DesktopView> readDesktop() {
     FOLDERVIEWMODE mode;
     int points = 48, count = 0;
     folder->GetViewModeAndIconSize(&mode, &points);
-    out.iconSize = MulDiv(points, GetDpiForWindow(out.view), 96);
+    // The view's own idea of its scale stays as it was when Explorer started; the display's is what it draws by.
+    UINT dpi = 96, same;
+    GetDpiForMonitor(MonitorFromWindow(out.view, MONITOR_DEFAULTTOPRIMARY), MDT_EFFECTIVE_DPI, &dpi, &same);
+    out.iconSize = MulDiv(points, dpi, 96);
+    if (noting()) {
+        POINT spacing{};
+        folder->GetSpacing(&spacing);
+        note(L"icon size %d, display %u dpi, view %u dpi, spacing %d,%d", points, dpi, GetDpiForWindow(out.view), spacing.x, spacing.y);
+    }
     if (FAILED(folder->ItemCount(SVGIO_ALLVIEW, &count))) return std::nullopt;
     if (out.hidden) return out;
 

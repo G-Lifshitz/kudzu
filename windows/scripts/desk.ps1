@@ -160,7 +160,8 @@ function Clear-Desk {
     Get-Process | Where-Object { $_.Name -match "OOBE|^WWAHost$|FirstLogonAnim" } | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep 1
     [Desk]::Clear(); Start-Sleep 1; [Desk]::Clear()
-    [Desk]::Aim(1000, 400)
+    [Desk]::Keys(0x1B); Start-Sleep 1   # the Start menu
+    [Desk]::Click(1000, 600, 1, $false)
 }
 
 # Made up, one for every stage: name and days since anyone cared.
@@ -184,7 +185,7 @@ function New-Files {
 
 $script:app = $null
 function Start-Kudzu { $script:app = Start-Process $script:Exe -PassThru -ArgumentList (@("--log", (Join-Path $script:Out "log.txt")) + $args); $null = $script:app.Handle }
-function Tell-Kudzu($what) { $null = [Desk]::PostMessageW([Desk]::FindWindowW("KudzuMain", $null), 0x111, [IntPtr]$what, [IntPtr]0) }
+function Tell-Kudzu($what) { $null = [Desk]::PostMessageW([Desk]::FindWindowW("KudzuMain", [NullString]::Value), 0x111, [IntPtr]$what, [IntPtr]0) }
 function Stop-Kudzu { Tell-Kudzu 3; if (!$script:app.WaitForExit(5000)) { Say "It didn't quit"; $script:app.Kill() } else { Say "Quit with $($script:app.ExitCode)" } }
 
 # Where Kudzu saw an icon, from its own notes.

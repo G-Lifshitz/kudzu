@@ -2,6 +2,7 @@
 #include "Garden.h"
 #include <cstdarg>
 #include <cstdio>
+#include <share.h>
 
 static FILE* notes;
 static CRITICAL_SECTION notesLock;
@@ -76,8 +77,15 @@ static void menu(POINT at) {
 
 /// Explorer says when icons are moved, shown or hidden, without anything of ours running inside it.
 static void CALLBACK explorerEvent(HWINEVENTHOOK, DWORD event, HWND window, LONG object, LONG child, DWORD, DWORD) {
-    if (event == EVENT_OBJECT_LOCATIONCHANGE && window != list) return;
-    if (object == OBJID_CURSOR) return;
+    // Only what can move, add or hide an icon. Merely asking Explorer about its icons makes it report other
+    // things, and answering those with another look would never end.
+    switch (event) {
+    case EVENT_SYSTEM_CAPTUREEND: case EVENT_SYSTEM_DRAGDROPEND: break;
+    case EVENT_OBJECT_SHOW: case EVENT_OBJECT_HIDE: case EVENT_OBJECT_REORDER: case EVENT_OBJECT_LOCATIONCHANGE:
+        if (window == list && (object == OBJID_WINDOW || object == OBJID_CLIENT)) break;
+        return;
+    default: return;
+    }
     note(L"event %04X object %d child %d", event, object, child);
     lookSoon();
 }
@@ -174,7 +182,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     PWSTR* args = CommandLineToArgvW(GetCommandLineW(), &count);
     for (int i = 1; i < count; i++) {
         std::wstring a = args[i], next = i + 1 < count ? args[i + 1] : L"";
-        if (a == L"--log") _wfopen_s(&notes, next.c_str(), L"w, ccs=UTF-8");
+        if (a == L"--log") notes = _wfsopen(next.c_str(), L"w, ccs=UTF-8", _SH_DENYNO);
         if (a == L"--old") pretendOld = true;
         if (a == L"--layer") layer = next == L"owned" ? Layer::owned : next == L"bottom" ? Layer::bottom : Layer::child;
     }
