@@ -234,26 +234,19 @@ for (name, drop) in [("to the ground.txt", ground), ("to the middle.txt", CGPoin
 for n in ["to the ground.txt"] { try? files.removeItem(at: desktop.appendingPathComponent(n)) }
 
 // 4. A screenshot's thumbnail. It leaves by itself after a few seconds, so no picture of it is taken first.
-func thumbnail() -> CGRect? {
-    (CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? [])
-        .filter { ($0[kCGWindowOwnerName as String] as? String ?? "").lowercased().hasPrefix("screen") }   // "Screenshot", or "screencaptureui"
-        .compactMap { ($0[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) } }
-        .first { $0.width > 60 && $0.width < 500 && $0.midX > screen.midX }
-}
+/// macOS saves the screenshot when the thumbnail leaves. Until then there's something to drag.
+func saved() -> Int { ((try? files.contentsOfDirectory(atPath: home.appendingPathComponent("Pictures/Shots").path)) ?? []).filter { !$0.hasPrefix(".") }.count }
 let before = Set((try? files.contentsOfDirectory(atPath: desktop.path)) ?? [])
-var held = false, tries = 0, thumb: CGRect?
+var held = false, tries = 0
 // Only one that had gone before the mouse got there is tried again, never a drag that failed.
 while !held, tries < 3 {
-    tries += 1; glide(to: CGPoint(x: screen.maxX - 90, y: screen.maxY - 200)); key(20, [.maskCommand, .maskShift])
-    guard until(8, { thumbnail() != nil }) else { continue }
-    wait(0.8); thumb = thumbnail()
-    if let t = thumb { held = drag(CGPoint(x: t.midX, y: t.midY), to: CGPoint(x: 150, y: 560), still: { thumbnail() != nil }) }
+    tries += 1; let had = saved()
+    glide(to: CGPoint(x: screen.maxX - 90, y: screen.maxY - 200)); key(20, [.maskCommand, .maskShift]); wait(2)
+    held = drag(CGPoint(x: screen.maxX - 90, y: screen.maxY - 70), to: CGPoint(x: 150, y: 560), still: { saved() == had })
     if !held { wait(6) }
 }
 let landed = held && until(8) { !Set((try? files.contentsOfDirectory(atPath: desktop.path)) ?? []).subtracting(before).filter { $0.hasSuffix(".png") }.isEmpty }
-let shots = run("/bin/ls", [home.appendingPathComponent("Pictures/Shots").path])
-note("Drag a screenshot's thumbnail", landed, "try \(tries), at \(thumb.map { "\($0)" } ?? "nowhere")" + (landed ? "" : ", held \(held), in the screenshots folder: \(shots)")); look("after thumbnail")
-if !held { look("no thumbnail"); print("On screen:", Set((CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []).compactMap { $0[kCGWindowOwnerName as String] as? String })) }
+note("Drag a screenshot's thumbnail", landed, "try \(tries), held \(held), \(saved()) in the screenshots folder"); look("after thumbnail")
 
 // 5. Out of a Dock stack.
 if let dock = app("com.apple.dock"), let tile = find(dock, called("Stacked")) {
@@ -314,8 +307,6 @@ func used() -> Double {   // seconds of processor time so far
     let t = run("/bin/ps", ["-axo", "time,comm"]).components(separatedBy: "\n").first { $0.hasSuffix("MacOS/Kudzu") } ?? ""
     return t.split(separator: " ").first.map { $0.split(separator: ":").reduce(0) { $0 * 60 + (Double($1) ?? 0) } } ?? 0
 }
-// The games need clear ground to happen on, and these screens are small.
-script("tell application \"Finder\" to set desktop position of item \"low.txt\" of desktop to {300, 330}"); wait(2)
 var busiest = 0.0
 for name in ["Bomb Site", "Blocks", "Zombie Lawn"] {
     guard choose(["Scenery", name]) else { note("\(name) in the real app", false, "not in the menu"); continue }
