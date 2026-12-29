@@ -405,7 +405,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Made-up ages are nothing to brag about.
     private var caption: String {
-        scanner.demoAges || !effects.contains(.growth) ? "My desktop, left to nature" : Postcard.caption(ages: files.values.map(\.daysIgnored))
+        // Only what's in the picture counts.
+        let shown = placements.flatMap(members(of:)).map(\.daysIgnored)
+        return scanner.demoAges || !effects.contains(.growth) || shown.count < files.count ? "My desktop, left to nature" : Postcard.caption(ages: shown)
     }
 
     private func postcard(_ w: OverlayWindow) -> ShareModel.Display? {
