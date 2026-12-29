@@ -50,6 +50,15 @@ private final class LiveStage {
 
     /// Where a spot on the desktop is in the video.
     func place(_ p: CGPoint, middle: Double) -> CGPoint { pt(SocialClips.w / 2 + (p.x - middle) * zoom, SocialClips.h - p.y * zoom) }
+
+    private var looks: [PerchPainter.Pose: CGImage] = [:]
+    /// The animal that lives here, on its feet at `x`. It looks left unless it's `turned`.
+    func animal(_ b: Brush, _ pose: PerchPainter.Pose, x: Double, up: Double = 0, middle: Double, turned: Bool = false) {
+        if looks[pose] == nil { looks[pose] = PerchPainter.runner(back.scene, pose, style: .botanical, scale: zoom * SocialClips.scale) }
+        guard let a = looks[pose], let look = turned ? a.mirrored : a else { return }
+        let s = PerchPainter.runnerSize, p = place(pt(x, back.surface(x) - 14 + up), middle: middle)
+        b.draw(look, x: p.x - s.width * zoom / 2, y: p.y - s.height * zoom, width: s.width * zoom, height: s.height * zoom)
+    }
 }
 
 /// The three Games sceneries. KUDZU_CLIPS=folder swift test --filter SocialClips
@@ -75,6 +84,28 @@ extension SocialClips {
             Self.hook(b, t < 3.2 ? "I ignored one folder.\nNow there's a bomb." : t < 6.5 ? "You can click it\nto defuse it." : t < 7.4 ? "" : t < 9 ? "I was slow." : "Everyone's fine.\nThe folder isn't.")
             if t > 4.4, t < 8.4 { let goal = live.place(pt(x, live.back.surface(x) + 6), middle: middle), p = Self.glide((t - 4.4) / 2.5, pt(500, 900), pt(goal.x + 46, goal.y + 30)); Self.pointer(b, p.x, p.y) }
             Self.card(b, (t - 11) / 1, icon, "Free for Mac")
+        }
+    }
+
+    func testBlocks() throws {
+        let s = try folder(.blocks, "Misc"), live = try LiveStage(.blocks, width: 700, zoom: 1.8), icon = try appIcon()
+        let door = Double(try XCTUnwrap(live.back.props.first).1.position.x)
+        // Where the second one stops, and when it has seen enough of the dog.
+        let stop = door + 153, fright = 5.69, dog = stop + 46, there = 4.95
+        try film("8 blocks", 14.5) { b, t in
+            let first = t < 7, at = first ? t + 0.5 : t - 7 + 3
+            if first { live.play("grumble", 1) { $0 < 7.95 } } else { live.play("seenOff", 2) }
+            let middle = first ? Self.slide(t, at: 2.2, for: 2, door + 82, door + 216) : Self.slide(at, at: fright, for: 1.2, door + 130, door + 84)
+            live.draw(b, at, middle: middle)
+            if !first {
+                let speed = PerchPainter.gait(.blocks).speed * 1.25, left = max(0, there - at) * speed, stride = PerchPainter.gait(.blocks).stride, q = left / stride, barking = at - there, part = barking / 0.42
+                if left > 0 { live.animal(b, PerchPainter.pose(.blocks, strides: q), x: dog + left, up: sin((q - q.rounded(.down)) * .pi) * PerchPainter.gait(.blocks).hop, middle: middle) }
+                else if part < 4 { live.animal(b, part - part.rounded(.down) < 0.5 ? .eat : .stop, x: dog, up: 7 * sin((part - part.rounded(.down)) * .pi), middle: middle) }
+                else { live.animal(b, .stop, x: dog, middle: middle) }
+            }
+            s.files(b, days: [400])
+            Self.hook(b, t < 3.2 ? "I ignored one folder.\nIt has a portal now." : first ? "The dispenser\ndoesn't like visitors." : "Neither does the dog.")
+            Self.card(b, (t - 12.2) / 1, icon, "Free for Mac")
         }
     }
 }
