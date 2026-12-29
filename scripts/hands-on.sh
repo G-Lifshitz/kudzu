@@ -39,11 +39,16 @@ defaults write com.apple.screencapture show-thumbnail -bool true
 mkdir -p "$HOME/Pictures/Shots" "$HOME/Stacked"
 defaults write com.apple.screencapture location "$HOME/Pictures/Shots"
 echo stacked > "$HOME/Stacked/from the dock.txt"
-defaults write com.apple.dock persistent-others -array "<dict><key>tile-data</key><dict><key>arrangement</key><integer>1</integer><key>displayas</key><integer>0</integer><key>showas</key><integer>2</integer><key>file-data</key><dict><key>_CFURLString</key><string>file://$HOME/Stacked/</string><key>_CFURLStringType</key><integer>15</integer></dict></dict><key>tile-type</key><string>directory-tile</string></dict>"
+defaults write com.apple.dock persistent-others -array "<dict><key>tile-data</key><dict><key>arrangement</key><integer>1</integer><key>displayas</key><integer>0</integer><key>showas</key><integer>2</integer><key>file-type</key><integer>2</integer><key>file-label</key><string>Stacked</string><key>file-data</key><dict><key>_CFURLString</key><string>file://$HOME/Stacked/</string><key>_CFURLStringType</key><integer>15</integer></dict></dict><key>tile-type</key><string>directory-tile</string></dict>"
 killall Finder Dock SystemUIServer || true
 sleep 6
 
 defaults write $ID setupDone -bool true
 open --stdout "$OUT/kudzu.log" --stderr "$OUT/kudzu-errors.log" /Applications/Kudzu.app --args --debug
 sleep 8
+# For the last step, a password of its own to unlock the screen with. The Mac is thrown away afterwards.
+WORD=$(uuidgen); export WORD
+sudo dscl . -passwd "/Users/$USER" "$WORD" || unset WORD
+defaults write com.apple.screensaver askForPassword -int 1
+defaults write com.apple.screensaver askForPasswordDelay -int 0
 ./build/hands-on-driver "$OUT"

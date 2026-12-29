@@ -158,6 +158,11 @@ if let p = icon("low.txt") {
     look("opened low file")
 } else { note("Open a file near the bottom", false, "the app doesn't know where it is") }
 run("/usr/bin/killall", ["TextEdit"]); wait(1)
+let left = standing("relic"); look("what it left")
+if let p = left.first {
+    let had = presses("relic"); click(CGPoint(x: p.x, y: p.y + 20)); wait(0.6); look("relic clicked")
+    note("The old file leaves something, and clicking it works", left.count == 1 && presses("relic") > had, "\(left)")
+} else { note("The old file leaves something, and clicking it works", false, "nothing there") }
 
 // 2. A disk near the bottom.
 run("/usr/bin/hdiutil", ["create", "-size", "10m", "-fs", "HFS+", "-volname", "Spare", "/tmp/spare.dmg"])
@@ -224,15 +229,22 @@ plants = standing("plant"); look("picked")
 note("Click the plant to pick it", plants.isEmpty && presses("sprout") > 0, "\(plants)")
 
 // 7. The ground's own menu.
-for x in [70.0, 160, 250] { click(CGPoint(x: x, y: ground.y)); wait(1) }
+for x in [60.0, 130, 200] { click(CGPoint(x: x, y: ground.y)); wait(1) }
 let planted = standing("plant").count
 func pick(_ words: String) { click(CGPoint(x: 200, y: screen.maxY - 14), .right); wait(1); look("right-click"); type(words); wait(0.5); key(36); wait(1.5) }
 pick("Remove"); let removed = standing("plant").count; look("removed")
 note("Right-click: remove all plants", planted == 3 && removed == 0, "\(planted) then \(removed)")
 pick("Put"); let back = standing("plant").count; look("put back")
 note("Right-click: put plants back", back == planted && back > 0, "\(back)")
-pick("Feed"); look("fed"); wait(1); look("eating")
-note("Right-click: feed", nil, "see the pictures")
+// It's evening on some of these Macs, and the animals are asleep.
+if let p = standing("sleeper").first {
+    let had = presses("sleeper"); click(p); wait(1); look("woken")
+    note("Wake the sleeping animal", presses("sleeper") > had, "\(p)")
+} else { note("Wake the sleeping animal", nil, "it isn't night") }
+_ = choose(["Preview", "Time of Day", "Day"]); wait(2); look("day")
+let lines = log().count
+pick("Feed"); look("fed"); nudge(); look("eating")
+note("Right-click: feed", log().dropFirst(lines).contains("food "), "")
 
 // 8 and 9. An animal, and a rare find.
 func tap(_ what: String, _ named: String) -> (Bool, String) {
@@ -250,13 +262,36 @@ let found = tap("find", "find"); look("rare find clicked")
 note("Preview > Rare Find, then click it", offered && found.0, "menu \(offered), \(found.1)")
 
 // 10. A window as large as it gets.
-script("tell application \"TextEdit\"\nactivate\nmake new document\nset bounds of front window to {0, 0, \(Int(screen.width)), \(Int(screen.height))}\nend tell"); wait(3)
+try? Data("x".utf8).write(to: bag.appendingPathComponent("large.txt"))
+run("/usr/bin/open", ["-a", "TextEdit", bag.appendingPathComponent("large.txt").path]); wait(4)
+if let w = app("com.apple.TextEdit").flatMap({ get($0, "AXFocusedWindow") }) {
+    let e = w as! AXUIElement
+    var p = CGPoint.zero, z = screen.size
+    AXUIElementSetAttributeValue(e, "AXPosition" as CFString, AXValueCreate(.cgPoint, &p)!)
+    AXUIElementSetAttributeValue(e, "AXSize" as CFString, AXValueCreate(.cgSize, &z)!)
+    wait(6); print("Window:", frame(e))
+}
 look("maximised")
 let bar = NSScreen.main.map { $0.frame.maxY - $0.visibleFrame.maxY } ?? 24
 let covering = (CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []).filter { $0[kCGWindowOwnerName as String] as? String == "Kudzu" }
     .compactMap { w in (w[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) }.map { ($0, w[kCGWindowLayer as String] as? Int ?? 0) } }
 print("Kudzu's windows:", covering)
 note("A maximised window leaves the menu bar clear", !covering.contains { $0.1 > 0 && $0.1 != 25 && $0.0.minY < bar - 1 && $0.0.width > 200 }, "menu bar \(bar)")
+
+// 11. Lock the screen, wait, and unlock it.
+script("tell application \"Finder\" to close windows"); run("/usr/bin/killall", ["TextEdit"]); wait(1)
+run("/usr/bin/open", [bag.path]); wait(7); look("before locking")
+func locked() -> Bool { (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false }
+if let word = ProcessInfo.processInfo.environment["WORD"] {
+    key(12, [.maskCommand, .maskControl])
+    if until(8, locked) {
+        wait(4); look("locked"); key(53); wait(1); type(word); key(36)
+        let open = until(12) { !locked() }
+        wait(8); look("unlocked")
+        note("Lock the screen and unlock it", open ? standing("relic").count + standing("animal").count > 0 : nil, open ? "" : "couldn't type the password there")
+    } else { note("Lock the screen and unlock it", nil, "it wouldn't lock") }
+} else { note("Lock the screen and unlock it", nil, "no password to unlock it with") }
+print("Kudzu so far:", run("/bin/ps", ["-axo", "etime,time,rss,comm"]).components(separatedBy: "\n").filter { $0.contains("Kudzu") })
 
 let failed = results.filter { $0.0 == "FAIL" }.count
 let table = "| | What | Details |\n|---|---|---|\n" + results.map { "| \($0.0) | \($0.1) | \($0.2.replacingOccurrences(of: "\n", with: " ")) |" }.joined(separator: "\n") + "\n"
