@@ -86,8 +86,8 @@ Picture iconPicture(IShellItem2* item, int size) {
     if (!item || FAILED(item->QueryInterface(IID_PPV_ARGS(&maker)))) return out;
     HBITMAP bitmap = nullptr;
     // A preview if Explorer has made one already, or else the plain icon.
-    int small = size * 78 / 84;
-    bool preview = SUCCEEDED(maker->GetImage({small, small}, SIIGBF_RESIZETOFIT | SIIGBF_THUMBNAILONLY | SIIGBF_INCACHEONLY, &bitmap));
+    int within = size * 78 / 84;
+    bool preview = SUCCEEDED(maker->GetImage({within, within}, SIIGBF_RESIZETOFIT | SIIGBF_THUMBNAILONLY | SIIGBF_INCACHEONLY, &bitmap));
     if (!preview && FAILED(maker->GetImage({size, size}, SIIGBF_RESIZETOFIT | SIIGBF_ICONONLY, &bitmap))) return out;
     BITMAP b{};
     GetObjectW(bitmap, sizeof b, &b);
