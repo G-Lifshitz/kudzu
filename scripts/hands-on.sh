@@ -39,6 +39,10 @@ defaults write com.apple.screencapture show-thumbnail -bool true
 mkdir -p "$HOME/Pictures/Shots" "$HOME/Stacked"
 defaults write com.apple.screencapture location "$HOME/Pictures/Shots"
 echo stacked > "$HOME/Stacked/from the dock.txt"
+# Some of these Macs have small screens, and a full Dock would cover all of the ground.
+defaults write com.apple.dock persistent-apps -array
+defaults write com.apple.dock show-recents -bool false
+defaults write com.apple.dock tilesize -int 32
 defaults write com.apple.dock persistent-others -array "<dict><key>tile-data</key><dict><key>arrangement</key><integer>1</integer><key>displayas</key><integer>0</integer><key>showas</key><integer>2</integer><key>file-type</key><integer>2</integer><key>file-label</key><string>Stacked</string><key>file-data</key><dict><key>_CFURLString</key><string>file://$HOME/Stacked/</string><key>_CFURLStringType</key><integer>15</integer></dict></dict><key>tile-type</key><string>directory-tile</string></dict>"
 killall Finder Dock SystemUIServer || true
 sleep 6
