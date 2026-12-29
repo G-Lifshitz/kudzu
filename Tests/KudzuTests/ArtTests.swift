@@ -182,6 +182,37 @@ final class ArtTests: XCTestCase {
         return b
     }
 
+    /// How much of the ground is drawn at a point, from 0 to 1.
+    private func cover(_ b: Backdrop, _ p: CGPoint) throws -> Double {
+        let image = b.ground.contents as! CGImage, f = b.ground.frame
+        let spot = CGRect(x: Double(p.x) * Double(image.width) / f.width, y: (f.maxY - p.y) * Double(image.height) / f.height, width: 1, height: 1)
+        let out = try XCTUnwrap(Brush(size: 1, scale: 1)), part = try XCTUnwrap(image.cropping(to: spot))
+        out.ctx.draw(part, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return Double(out.ctx.data!.assumingMemoryBound(to: UInt8.self)[3]) / 255
+    }
+
+    func testAFileDroppedOnTheGroundIsNotBuried() throws {
+        for scene in Scene.allCases {
+            for style in ArtStyle.allCases {
+                // As low as Finder lets it go: beside the Dock, with its name off the screen.
+                let low = CGRect(x: 300, y: 0, width: 64, height: 64), b = ground(scene, [low], style: style)
+                XCTAssertEqual(try cover(b, pt(332, 30)), 0, accuracy: 0.02, "\(scene) \(style): the icon")
+                XCTAssertEqual(try cover(b, pt(303, 4)), 0, accuracy: 0.02, "\(scene) \(style): all of it")
+                XCTAssertGreaterThan(try cover(b, pt(700, 10)), 0.95, "\(scene) \(style): the rest is still there")
+                b.show([]) { $0 }
+                XCTAssertGreaterThan(try cover(b, pt(332, 10)), 0.95, "\(scene) \(style): it closes again")
+            }
+        }
+        // Lower than Finder puts them by itself, but with the name still clear of the ground.
+        for scene in Scene.allCases {
+            let b = ground(scene, [CGRect(x: 300, y: 60, width: 64, height: 64)])
+            let near = ground(scene, [CGRect(x: 300, y: ceil(b.surface(332)) + 24, width: 64, height: 64)])
+            XCTAssertGreaterThan(try cover(near, pt(332, 10)), 0.95, "\(scene)")
+        }
+        // An ordinary low icon has its name above the ground, and needs no hole.
+        XCTAssertGreaterThan(try cover(ground(.jungle, [CGRect(x: 300, y: 100, width: 64, height: 64)]), pt(332, 10)), 0.95)
+    }
+
     func testOnlyTheGroundTakesClicks() throws {
         for scene in Scene.allCases {
             let b = ground(scene, [CGRect(x: 600, y: 90, width: 64, height: 64)])
