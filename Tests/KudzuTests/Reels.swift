@@ -115,4 +115,18 @@ extension SocialClips {
             Self.card(b, (t - 11.8) / 1, icon, "Free for Mac")
         }
     }
+
+    func testInsteadOfWorking() throws {
+        try reels()
+        let tv = try Channels(), icon = try appIcon()
+        let list: [(Channels.Show, Double, String)] = [(.bomb, 0, "things i watched\ninstead of working"), (.bomb, 1.9, "3. a bomb nobody\ndefused"), (.dog, 4, "2. a dog doing\nsecurity"), (.mower, 7.4, "1. a mower with\nno brakes")]
+        try film("12 instead of working", 13) { b, t in
+            guard let i = list.lastIndex(where: { $0.1 <= t }) else { return }
+            let from = i < 2 ? 0 : list[i].1
+            tv.draw(b, list[i].0, i < 2 ? t - 0.9 : t - from)
+            Self.window(b, "To do", "☐  work\n☐  the other work\n☐  the work from last week", caret: false, height: 170)
+            Self.say(b, list[i].2, t - list[i].1, whole: i == 0)
+            Self.card(b, (t - 10.7) / 1, icon, "Free for Mac")
+        }
+    }
 }
