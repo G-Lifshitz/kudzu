@@ -288,7 +288,8 @@ if let p = standing("sleeper").first {
     let had = presses("sleeper"); click(p); wait(1); look("woken")
     note("Wake the sleeping animal", presses("sleeper") > had, "\(p)")
 } else { note("Wake the sleeping animal", nil, "it isn't night") }
-_ = choose(["Preview", "Time of Day", "Day"]); wait(2); look("day")
+let sunny = choose(["Preview", "Time of Day", "Day"]) && until(6) { nudge(); return (log().components(separatedBy: "\n").last { $0.hasPrefix("Scenery: ") } ?? "").contains("light: Kudzu.World.Light.day") }
+look("day"); note("Preview > Time of Day > Day", sunny)
 let lines = log().count
 pick("Feed"); look("fed"); nudge(); look("eating")
 note("Right-click: feed", log().dropFirst(lines).contains("food "), "")
