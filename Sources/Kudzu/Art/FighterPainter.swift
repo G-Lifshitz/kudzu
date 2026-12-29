@@ -137,13 +137,16 @@ enum FighterPainter {
 
     // MARK: Bang
 
-    /// 34 wide, 30 high, on (0,0): a tin kettle of a thing with a lamp on top. The lamp is at (0, 25).
+    /// 34 wide, 30 high, on (0,0): taped-up packs with a keypad, a clock and a lamp on top. The lamp is at (0, 25).
     static func bomb(_ b: Brush, _ style: ArtStyle) {
-        b.solid(BombsitePainter.box(-13, -7, 26, 7, round: 2), BombsitePainter.wood, style)
-        b.solid(BombsitePainter.box(-10, -19, 20, 14, round: 5), BombsitePainter.rust, style)
-        b.fill(BombsitePainter.box(-10, -14.6, 20, 4), .hex(0xE2B72E)); for x in [-8.0, -2, 4] { b.fill(shape { p in p.move(to: pt(x, -10.6)); p.addLine(to: pt(x + 2.6, -14.6)); p.addLine(to: pt(x + 5, -14.6)); p.addLine(to: pt(x + 2.4, -10.6)); p.closeSubpath() }, ink) }
-        b.stroke(shape { p in p.move(to: pt(-8, -17)); p.addCurve(to: pt(-13, -5), control1: pt(-18, -20), control2: pt(-18, -8)); p.move(to: pt(8, -17)); p.addCurve(to: pt(13, -5), control1: pt(17, -22), control2: pt(19, -7)) }, .hex(0x3F6394), 1.5)
-        b.solid(BombsitePainter.box(-3, -22, 6, 4), gun, style); b.circle(0, -24, 3.2, .hex(0x5A1D16))
+        for x in [-14.0, -4.6, 4.8] { b.solid(BombsitePainter.box(x, -13, 9.2, 13, round: 2), BombsitePainter.sack, style) }
+        b.fill(BombsitePainter.box(-14.4, -4.4, 28.8, 2.4), .hex(0x3D474F))
+        b.stroke(shape { p in p.move(to: pt(-8, -17)); p.addCurve(to: pt(-12, -8), control1: pt(-15, -20), control2: pt(-16, -12)); p.move(to: pt(8, -17)); p.addCurve(to: pt(12, -8), control1: pt(15, -20), control2: pt(16, -12)) }, .hex(0xB5432A), 1.5)
+        b.solid(BombsitePainter.box(-9, -21, 18, 15, round: 2), gun, style)
+        b.fill(BombsitePainter.box(-7, -19.4, 14, 5, round: 0.8), ink)
+        for x in [-5.6, -2.6, 1.0, 4.0] { b.fill(BombsitePainter.box(x, -18.4, 1.7, 3), .hex(0xF0A04A)) }   // four figures, too small to read
+        for row in 0..<2 { for col in 0..<4 { b.fill(BombsitePainter.box(-6.6 + Double(col) * 3.5, -13 + Double(row) * 3, 2.5, 2), .hex(0xB9C2C8)) } }
+        b.fill(BombsitePainter.box(-1.6, -23, 3.2, 3), gun.dark); b.circle(0, -24, 3.2, .hex(0x5A1D16))
     }
 
     /// The lamp when it's lit, 24 square.
