@@ -18,9 +18,14 @@ func wait(_ s: Double) { RunLoop.current.run(until: Date().addingTimeInterval(s)
 
 struct Case: Hashable {
     let scenery: String   // the saved name
-    /// How the desktop is, and after an @ how many times a second slow things are redrawn (0 is up to macOS).
+    /// How the desktop is. After an @ comes how many times a second slow things are redrawn (0 is up to macOS),
+    /// "-main" is the app as it is on the main branch, and "only-" leaves nothing moving but one feature.
     let kind: String
-    var way: String { String(kind.prefix { $0 != "@" }) }
+    var way: String { String(kind.prefix { $0 != "@" && $0 != "+" }).replacingOccurrences(of: "-main", with: "") }
+    /// After a + comes a way of drawing to try out.
+    var attempt: String? { kind.contains("+") ? String(kind.drop { $0 != "+" }.dropFirst()) : nil }
+    var isMain: Bool { kind.hasSuffix("-main") }
+    var only: String? { kind.hasPrefix("only-") ? String(kind.dropFirst(5)) : nil }
     var redraws: String? { kind.contains("@") ? String(kind.drop { $0 != "@" }.dropFirst()) : nil }
     var name: String { "\(scenery), \(kind)" }
 }
@@ -31,13 +36,23 @@ var cases = wanted.flatMap { k in sceneries.map { Case(scenery: $0, kind: k) } }
 cases += (env["EXTRA"] ?? "jungle:still,snow:maximised,snow:covered").split(separator: ",").map { let p = $0.split(separator: ":"); return Case(scenery: String(p[0]), kind: String(p[1])) }
 
 let windowEffects = ["settle", "land", "run", "hop"]
+/// Everything that moves by itself, and what only comes out at night.
+let restless = ["drift", "butterflies", "fish", "roller", "residents", "fireflies", "owl", "glow", "sleeper"] + windowEffects
+let nightly = ["fireflies", "owl", "glow", "sleeper", "moon", "darkness"]
 func arguments(_ c: Case) -> [String] {
     // A test Mac always seems busy, and then the scenery calms down. The others come and go by chance.
     var off = ["heat", "disk", "webs", "party", "finds"]
-    if c.way != "windows" { off += windowEffects }
-    return ["--debug", "-scenery", c.scenery, "-light", c.way == "night" ? "night" : "day", "-thirsty", c.way == "still" ? "YES" : "NO",
-            "-effectsOff", "(" + off.joined(separator: ",") + ")", "-pretendOld", "YES", "-squirrelSeconds", "100000", "-settleSeconds", "2"]
-        + (c.redraws.map { ["-redraws", $0] } ?? [])
+    if let only = c.only { off += restless.filter { $0 != only } } else if !["windows", "work"].contains(c.way) { off += windowEffects }
+    let night = c.way == "night" || c.only.map(nightly.contains) ?? false
+    let options: [String: String] = [
+        "scenery": c.scenery, "light": night ? "night" : "day", "thirsty": c.way == "still" ? "YES" : "NO",
+        "motion": c.way == "work" ? "whenFree" : "always", "patience": "2",
+        "effectsOff": "(" + off.joined(separator: ",") + ")", "pretendOld": "YES", "squirrelSeconds": "100000", "settleSeconds": "2"]
+    var list = ["--debug"]
+    for (key, value) in options { list += ["-" + key, value] }
+    if let redraws = c.redraws { list += ["-redraws", redraws] }
+    if let attempt = c.attempt { list += ["-attempt", attempt] }
+    return list
 }
 
 // MARK: The clock of every process
@@ -100,7 +115,7 @@ func quit() {
     while !kudzu().isEmpty { wait(0.2) }
 }
 let app = NSApplication.shared
-app.setActivationPolicy(.accessory)
+app.setActivationPolicy(.regular)   // an app someone works in
 app.finishLaunching()
 let screen = NSScreen.screens[0], whole = screen.frame, free = screen.visibleFrame
 func window(_ f: CGRect, _ style: NSWindow.StyleMask = [.titled]) -> NSWindow {
@@ -116,6 +131,8 @@ let maximised = window(free), covering = window(whole, [.borderless])
 maximised.setFrame(free, display: false)
 covering.level = .statusBar + 1
 covering.backgroundColor = .gray
+let full = window(free, [.titled, .resizable])
+full.collectionBehavior = .fullScreenPrimary
 
 // MARK: Measuring
 
@@ -138,7 +155,7 @@ func lookInside(_ s: Sample) {
 
 func launch(_ c: Case) {
     try? FileManager.default.removeItem(at: log)
-    run("/usr/bin/open", ["-n", "-g", "--stdout", log.path, "/Applications/Kudzu.app", "--args"] + arguments(c))
+    run("/usr/bin/open", ["-n", "-g", "--stdout", log.path, c.isMain ? "/Applications/Before/Kudzu.app" : "/Applications/Kudzu.app", "--args"] + arguments(c))
 }
 func photograph(_ c: Case) {
     launch(c); wait(warmUp)
@@ -149,6 +166,8 @@ func photograph(_ c: Case) {
 func measure(_ c: Case?, round: Int) {
     if c?.way == "maximised" { maximised.orderFrontRegardless() }
     if c?.way == "covered" { covering.orderFrontRegardless() }
+    if c?.way == "fullscreen" { full.makeKeyAndOrderFront(nil); full.toggleFullScreen(nil); wait(3) }
+    app.activate(ignoringOtherApps: true)
     if let c { launch(c) }
     wait(warmUp)
     let from = Date(), a = used(), g = drawn(), m = machine()
@@ -163,6 +182,7 @@ func measure(_ c: Case?, round: Int) {
     let line = "\(ISO8601DateFormatter().string(from: from)),\(round),\(c?.scenery ?? "none"),\(c?.kind ?? "none"),\(s.moving)," + [s.server, s.gpu, s.app, s.finder, s.all, s.memory].map { String(format: "%.2f", $0) }.joined(separator: ",") + "\n"
     save(line); print(line, terminator: ""); fflush(stdout)
     lookInside(s)
+    if c?.way == "fullscreen" { full.toggleFullScreen(nil); wait(3); full.orderOut(nil) }
     quit(); maximised.orderOut(nil); covering.orderOut(nil)
 }
 

@@ -5,7 +5,7 @@ name: Measure
 on:
   workflow_dispatch:
   push:
-    branches: [battery]
+    branches: [battery, rest-when-unseen]
 
 permissions:
   contents: read
@@ -25,10 +25,10 @@ jobs:
         env:
           ROUNDS: 3
           SECONDS_EACH: 20
-          # day@0 is by day with macOS redrawing as often as it likes, the way it was before Pace.swift.
-          SCENERIES: jungle,spring,summer,autumn,snow
-          KINDS: day@0,day
-          EXTRA: snow:day@20,snow:windows,jungle:night
+          SCENERIES: snow
+          KINDS: day,windows-main,windows,work,maximised-main,maximised,fullscreen-main,fullscreen
+          EXTRA: "summer:maximised-main,summer:maximised,autumn:windows-main,autumn:work,forest:night-main,forest:night,\
+            snow:day+flat,snow:day+open,snow:day@20,forest:night+flat,forest:night+stars,forest:night+open"
         run: ./scripts/measure.sh
       - name: Keep the numbers
         if: always()

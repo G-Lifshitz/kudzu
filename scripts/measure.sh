@@ -16,6 +16,12 @@ ID=app.desktopjungle.DesktopJungle
 swiftc -O scripts/measure.swift -o build/measure-driver
 KEEP_PERMISSIONS=1 ./scripts/build-app.sh | tail -2
 ditto build/Kudzu.app /Applications/Kudzu.app
+# The app as it is on main, to compare with on the same Mac.
+if [[ "${KINDS:-}${EXTRA:-}" == *-main* ]]; then
+  git fetch -q --depth 1 origin main && git worktree add -q build/before FETCH_HEAD
+  (cd build/before && KEEP_PERMISSIONS=1 ./scripts/build-app.sh | tail -2)
+  mkdir -p /Applications/Before; ditto build/before/build/Kudzu.app /Applications/Before/Kudzu.app
+fi
 
 # What someone would allow in System Settings.
 allow() { # database, permission
