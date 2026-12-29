@@ -89,6 +89,11 @@ enum ZombiePainter {
         if sniff { b.stroke(shape { p in p.move(to: pt(-6.4, 4)); p.addQuadCurve(to: pt(0, 4), control: pt(-3, 7)) }, ink, 1) }
         else { b.oval(-3.2, 4.8, 3.8, hurt ? 2.8 : 1.8, .hex(0x4A3E35)); b.fill(BombsitePainter.box(-5.2, 3, 1.8, 2), white); b.fill(BombsitePainter.box(-1.8, 4.8, 1.8, 1.8), white) }
         if style != .pixel { b.stroke(shape { p in p.move(to: pt(-0.6, -9)); p.addLine(to: pt(3.4, -6.4)); for q in [0.25, 0.75] { let x = -0.6 + 4 * q, y = -9 + 2.6 * q; p.move(to: pt(x + 0.8, y - 1.2)); p.addLine(to: pt(x - 0.8, y + 1.2)) } }, .hex(0x4A3E35), 0.7) }
+        hat(b, who, style)
+    }
+
+    /// Where it sits on a head at (0,0).
+    static func hat(_ b: Brush, _ who: Neighbour, _ style: ArtStyle) {
         switch who {
         case .sleeper:   // a nightcap
             let cap = clothes(.sleeper)

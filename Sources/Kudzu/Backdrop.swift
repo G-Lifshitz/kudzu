@@ -61,6 +61,7 @@ final class Backdrop {
         dressForWorld()
         if effects.contains(.residents) { residents = Residents(self) }
         if scene == .bombsite, effects.contains(.shootout) { game = Shootout(self) }
+        if scene == .lawn, effects.contains(.zombies) { game = LawnWatch(self) }
         if scene == .blocks, effects.contains(.monsters), !props.isEmpty { game = PortalWatch(self) }
     }
 
