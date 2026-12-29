@@ -100,6 +100,36 @@ final class EffectsTests: XCTestCase {
         XCTAssertEqual(s.effects, .all, "and brings it back")
     }
 
+    /// Development builds had more sceneries than the free version. Whoever picked one, or found
+    /// and planted things there, starts in the usual scenery with everything else as it was.
+    func testWhatIsNoLongerThereIsIgnored() throws {
+        let name = "app.kudzu.tests.removed-sceneries", store = try XCTUnwrap(UserDefaults(suiteName: name))
+        store.removePersistentDomain(forName: name)
+        defer { store.removePersistentDomain(forName: name) }
+        let day = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        for gone in ["bombsite", "blocks", "lawn"] {
+            store.set(gone, forKey: "scenery")
+            store.set(["bomb", "zombies", "owl"], forKey: "effectsOff"); store.set(true, forKey: "knowsSunset")
+            store.set(["pigeon": day, "gnome": day, "frog": day], forKey: "finds")
+            store.set([gone: [[0.5, 4, 7]], "forest": [[0.25, 20, 7]]], forKey: "garden a")
+
+            let s = Settings(store: store)
+            XCTAssertEqual(s.scenery, .jungle, gone)
+            XCTAssertEqual(s.effects, Effects.all.subtracting([.owl]), gone)
+            s.switches[.owl] = true
+            XCTAssertEqual(Settings(store: store).effects, .all, gone)
+
+            let journal = Journal(store: store)
+            XCTAssertEqual(journal.found, [.frog: day], gone)
+            XCTAssertTrue(journal.add(.toucan)); XCTAssertEqual(Set(Journal(store: store).found.keys), [.frog, .toucan], gone)
+
+            let garden = Garden(store: store, display: "a")
+            XCTAssertEqual(garden[.forest].count, 1, gone); XCTAssertTrue(garden[.jungle].isEmpty, gone)
+            garden[.jungle] = [.init(x: 0.1, down: 2, seed: 3)]
+            XCTAssertEqual(Garden(store: store, display: "a")[.forest].count, 1, gone)
+        }
+    }
+
     func testTheSkyGoesWithTheGround() {
         func skies(_ light: World.Light, _ effects: Effects) -> Int { (backdrop(.jungle, World(light: light), effects).back.sublayers ?? []).filter { $0 is CAGradientLayer }.count }
         var s = Switches()
