@@ -130,7 +130,7 @@ func choose(_ path: [String]) -> Bool {
 var results: [(String, String, String)] = []
 func note(_ what: String, _ ok: Bool?, _ why: String = "") {
     let mark = ok.map { $0 ? "pass" : "FAIL" } ?? "not tried"
-    results.append((mark, what, why)); print("[\(mark)] \(what) \(why)"); fflush(stdout)
+    results.append((mark, what, why)); print("[\(mark)] \(Int(Date().timeIntervalSince(began)))s \(what) \(why)"); fflush(stdout)
 }
 
 /// Not under the Dock, which is in the middle.
@@ -150,6 +150,7 @@ func put(_ name: String, days: Double, at p: CGPoint) {
     var time = timespec(tv_sec: Int(date.timeIntervalSince1970), tv_nsec: 0)
     setattrlist(u.path, &list, &time, MemoryLayout<timespec>.size, 0)
 }
+let began = Date()
 look("before")
 put("low.txt", days: 200, at: CGPoint(x: 300, y: low))
 put("old.txt", days: 90, at: CGPoint(x: 300, y: 200))
