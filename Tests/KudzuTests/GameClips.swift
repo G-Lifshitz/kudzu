@@ -108,4 +108,18 @@ extension SocialClips {
             Self.card(b, (t - 12.2) / 1, icon, "Free for Mac")
         }
     }
+
+    func testZombieLawn() throws {
+        let s = try folder(.lawn, "Unsorted"), live = try LiveStage(.lawn, width: 760, zoom: 1.75), icon = try appIcon()
+        let game = try XCTUnwrap(live.back.game as? LawnWatch), house = Double(try XCTUnwrap(game.mower).position.x), far = Double(game.graves[0].position.x)
+        try film("9 zombie lawn", 14.2) { b, t in
+            // Out of the ground, then the plants, then the mower.
+            let part = t < 2.8 ? 0 : t < 7.4 ? 1 : 2
+            if part < 2 { live.play("horde", 1) } else { live.play("mow", 2) }
+            live.draw(b, [t + 2.6, t - 2.8 + 8.8, t - 7.4 + 8.3][part], middle: [min(far - 40, 760 - Self.w / 2 / 1.75), house + 196, Self.slide(t, at: 9.2, for: 1.3, house + 110, house + 230)][part])
+            s.files(b, days: [400])
+            Self.hook(b, ["I ignored one folder.\nNow there are zombies.", "The plants are\nhandling it.", "The mower doesn't\nstop for anyone."][part])
+            Self.card(b, (t - 11.8) / 1, icon, "Free for Mac")
+        }
+    }
 }
