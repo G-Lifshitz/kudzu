@@ -1,0 +1,86 @@
+/* The top is a desktop with a sky; everything after it is under the ground. */
+:root { --soil: #12201a; --text: #dfe9dc; --soft: #a9bcaa; --leaf: #9fd98c; --cell: 290px; --rows: 7; }
+body[data-scene=jungle] { --sky: #1f5447; --low: #8cc48b; --earth: #173d2b; }
+body[data-scene=forest] { --sky: #2c5a6b; --low: #b9cdb9; --earth: #33301d; }
+body[data-scene=desert] { --sky: #246a94; --low: #f3d9ab; --earth: #d09a5a; }
+body[data-scene=ocean]  { --sky: #135685; --low: #5fbccb; --earth: #c2a56c; }
+body[data-scene=snow]   { --sky: #3a5c86; --low: #b5cde3; --earth: #c3daf0; }
+body[data-scene=spring] { --sky: #236f9b; --low: #cfeadb; --earth: #3f8f4e; }
+body[data-scene=summer] { --sky: #166c9e; --low: #bfe8ee; --earth: #ddaa62; }
+body[data-scene=autumn] { --sky: #46627a; --low: #f0cf9c; --earth: #7a3b17; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { --sheet: url(art/folders-jungle.webp); --bloom: url(art/bloom-jungle.webp); margin: 0; background: var(--soil); color: var(--text); font: 18px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1, h2, nav strong, .button, .stages b, dt, .age, .caption b { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+h1, h2 { text-wrap: balance; letter-spacing: -.015em; }
+a { color: var(--leaf); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
+
+.desktop { position: relative; min-height: clamp(720px, 100svh, 1100px); display: flex; flex-direction: column; overflow: hidden; color: #fff;
+  background: linear-gradient(var(--sky) 0, var(--sky) 38%, var(--low)); }
+.desktop a:not(.button) { color: inherit; }
+nav { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1360px; margin: 0 auto; padding: 18px clamp(20px, 5vw, 64px); }
+nav strong { font-size: 22px; }
+.top { flex: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) auto; gap: 24px; align-items: center; padding: 0 clamp(20px, 5vw, 64px); width: 100%; max-width: 1360px; margin: 0 auto; }
+h1 { font-size: clamp(40px, 5.6vw, 76px); line-height: 1.02; margin: 0 0 20px; font-weight: 800; }
+.pitch p { max-width: 34em; margin: 0 0 24px; font-size: 19px; }
+.get { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; }
+.get span { font-size: 15px; line-height: 1.4; }
+.button { display: inline-block; padding: 13px 24px; border-radius: 14px; background: #fff; color: #16382b; font-weight: 700; font-size: 18px; text-decoration: none; }
+.button:hover { background: #e7f7df; }
+
+/* One picture per scenery: four folders across, one age per row. Another has the blooms. */
+.pic { display: block; width: var(--cell); height: var(--cell); background-image: var(--sheet); background-size: 400% calc(var(--rows) * 100%);
+  background-position: calc(var(--col) * 100% / 3) calc(var(--row) * 100% / (var(--rows) - 1)); }
+.pic.open { --rows: 8; background-image: var(--bloom); }
+.files { display: grid; grid-template-columns: repeat(2, 180px); gap: 30px 18px; }
+.file { position: relative; height: 172px; padding: 0; border: 0; background: none; color: inherit; font: 600 14px/1.25 system-ui, sans-serif; cursor: pointer; text-shadow: 0 1px 3px rgb(0 0 0 / .55); }
+.file .pic { position: absolute; left: 50%; top: 62px; transform: translate(-50%, -50%); pointer-events: none; }
+.file span { position: absolute; left: 0; right: 0; top: 128px; }
+.file small { display: block; font-weight: 400; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.controls { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: end; justify-content: space-between; width: 100%; max-width: 1360px; margin: 12px auto 0; padding: 0 clamp(20px, 5vw, 64px) 6px; }
+.age { flex: 1 1 320px; max-width: 520px; font-weight: 700; font-size: 20px; }
+.age span { display: inline-block; padding: 4px 12px; border-radius: 10px; background: rgb(10 25 20 / .62); font-variant-numeric: tabular-nums; }
+.age input { display: block; width: 100%; height: 32px; margin: 4px 0 0; accent-color: #16382b; cursor: pointer; }
+.scenes { display: flex; flex-wrap: wrap; gap: 6px; }
+.scenes button { padding: 7px 13px; border: 0; border-radius: 10px; font: 600 15px/1.2 system-ui, sans-serif; color: #fff; background: rgb(10 25 20 / .62); cursor: pointer; }
+.scenes button:hover { background: rgb(10 25 20 / .8); }
+.scenes button[aria-pressed=true] { background: #fff; color: #16382b; }
+.ground { display: block; width: max(100%, 1300px); height: auto; margin-top: clamp(-40px, -2vw, -10px); }
+
+main::before { content: ""; display: block; height: 150px; background: linear-gradient(var(--earth), var(--soil)); }
+section { max-width: 1040px; margin: 0 auto; padding: 44px clamp(20px, 5vw, 40px); }
+h2 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.12; margin: 0 0 18px; color: #fff; font-weight: 750; }
+section p { max-width: 40em; }
+.stages { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; --cell: 210px; }
+.stages li { color: var(--soft); line-height: 1.4; }
+.stages .pic { margin: -20px 0 -24px -46px; }
+.stages b { display: block; font-size: 21px; color: #fff; }
+.split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 40px; align-items: center; }
+.clip { width: 100%; height: auto; border-radius: 12px; }
+.world { margin: 0 0 22px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+.world div { padding: 14px 0; border-top: 1px solid #2b4035; }
+dt { font-weight: 700; font-size: 20px; color: #fff; }
+dd { margin: 2px 0 0; color: var(--soft); }
+section .caption { display: flex; justify-content: space-between; gap: 24px; max-width: none; padding: 14px 20px; border-radius: 10px; background: #070f0b; color: #fff; font-weight: 500; }
+.caption b { color: var(--leaf); }
+.steps { padding-left: 1.3em; max-width: 40em; }
+.steps li { margin: 8px 0; padding-left: 6px; }
+section .get { margin-top: 28px; }
+footer { display: flex; flex-wrap: wrap; gap: 10px 28px; max-width: 1040px; margin: 24px auto 0; padding: 28px clamp(20px, 5vw, 40px) 48px; }
+
+@media (max-width: 860px) {
+  :root { --cell: 184px; }
+  .top { grid-template-columns: 1fr; gap: 28px; }
+  .files { grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .file { height: 124px; font-size: 12px; } .file .pic { top: 44px; } .file span { top: 86px; }
+  .stages { grid-template-columns: 1fr 1fr; } .split, .world { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  :root { --cell: 138px; }
+  .stages { --cell: 170px; } .stages .pic { margin-left: -36px; }
+  section .caption { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

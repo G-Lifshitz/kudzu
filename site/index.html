@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kudzu: the files you ignore get overgrown</title>
+<meta name="description" content="A free Mac menu bar app that lets nature reclaim your messy desktop. Files you never open gather moss and vines. Open one and it bursts into flowers.">
+<link rel="canonical" href="https://g-lifshitz.github.io/kudzu/">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kudzu: the files you ignore get overgrown">
+<meta property="og:description" content="A free Mac app that lets nature reclaim your messy desktop.">
+<meta property="og:url" content="https://g-lifshitz.github.io/kudzu/">
+<meta property="og:image" content="https://g-lifshitz.github.io/kudzu/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="art/folders-jungle.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-scene="jungle">
+
+<header class="desktop">
+  <nav>
+    <strong>Kudzu</strong>
+    <a href="https://github.com/G-Lifshitz/kudzu">Code on GitHub</a>
+  </nav>
+
+  <div class="top">
+    <div class="pitch">
+      <h1>The files you ignore get overgrown.</h1>
+      <p>Kudzu is a free Mac app that lets nature take over your messy desktop. Leave a file alone and vines move in. Open it and it bursts into flowers.</p>
+      <p class="get">
+        <a class="button" href="https://github.com/G-Lifshitz/kudzu/releases/latest/download/Kudzu.dmg">Download for Mac</a>
+        <span>Free, macOS 13 or later.<br><a href="#install">Read this before you open it</a></span>
+      </p>
+    </div>
+
+    <div class="files" id="files" role="group" aria-label="A made-up desktop. Click a folder to open it."></div>
+  </div>
+
+  <div class="controls">
+    <label class="age"><span>Ignored for <output id="days">0 days</output></span>
+      <input id="age" type="range" min="0" max="130" value="0"></label>
+    <div class="scenes" id="scenes" role="group" aria-label="Scenery"></div>
+  </div>
+
+  <img class="ground" id="ground" src="art/ground-jungle.webp" width="2700" height="345" alt="">
+</header>
+
+<main>
+  <section>
+    <h2>It takes about three months to lose a file</h2>
+    <ol class="stages">
+      <li><i class="pic" style="--row:2;--col:0"></i><b>A week</b> It gathers dust.</li>
+      <li><i class="pic" style="--row:4;--col:1"></i><b>A month</b> Moss creeps in.</li>
+      <li><i class="pic" style="--row:6;--col:2"></i><b>Three months</b> It's swallowed whole, and something lives in it now.</li>
+      <li><i class="pic open" style="--row:1;--col:3"></i><b>You open it</b> It blooms and comes up clean. Moving or deleting it works too.</li>
+    </ol>
+    <p>Kudzu only draws on top of your desktop. You click straight through the plants, and your files are never changed.</p>
+  </section>
+
+  <section class="split">
+    <div>
+      <h2>Things live there</h2>
+      <p>Monkeys, penguins, crabs or squirrels stroll along the bottom of your screen and run across the tops of your windows. Snow and leaves settle on windows that keep still, and slide off when you move them.</p>
+      <p>Plant something. Shake a tree. Kick the ball. Feed whoever turns up. Now and then something rare twinkles in the grass: there are 24 to find.</p>
+    </div>
+    <img class="clip" src="assets/demo.gif" width="720" height="440" loading="lazy" alt="Four folders are slowly overgrown by jungle, a monkey runs along the top of a window, one folder is opened and bursts into flowers, and the desktop changes into other sceneries.">
+  </section>
+
+  <section>
+    <h2>Your Mac changes the world</h2>
+    <dl class="world">
+      <div><dt>Night falls</dt><dd>Stars come out with the real phase of the moon. An owl watches. The animals sleep.</dd></div>
+      <div><dt>The battery runs low</dt><dd>Everything wilts, until you plug in.</dd></div>
+      <div><dt>Your Mac works hard</dt><dd>The jungle's volcano wakes. In winter, the snowman slumps.</dd></div>
+      <div><dt>The disk fills up</dt><dd>So does the undergrowth.</dd></div>
+      <div><dt>You're away for a while</dt><dd>You catch the animals having a party.</dd></div>
+      <div><dt>No restart for days</dt><dd>Cobwebs in the corners.</dd></div>
+    </dl>
+    <p>Not a fan of the volcano, or the owl, or any of it? Every single thing has its own switch.</p>
+  </section>
+
+  <section>
+    <h2>Show people how bad it's got</h2>
+    <p>Kudzu can make a picture of your overgrown desktop to share. File names and previews are never in it.</p>
+    <p class="caption"><span>41 of 73 files on my desktop are overgrown. The oldest has been ignored for 3 years.</span><b>Kudzu</b></p>
+  </section>
+
+  <section>
+    <h2>What it can see</h2>
+    <p>Kudzu asks for two permissions: your Desktop folder, to see how long files have been ignored, and Accessibility, to see where each icon is. It has no network code, so nothing leaves your Mac. All of it is <a href="https://github.com/G-Lifshitz/kudzu">open source</a> if you'd like to check.</p>
+  </section>
+
+  <section id="install">
+    <h2>Opening it the first time</h2>
+    <p>macOS will block Kudzu at first, because it isn't registered with Apple. That costs $99 a year, and Kudzu is free. You only do this once:</p>
+    <ol class="steps">
+      <li>Open the download and drag Kudzu into Applications.</li>
+      <li>Open Kudzu, and close the warning.</li>
+      <li>Go to <b>System Settings &gt; Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li>
+      <li>Look for 🌿 in the menu bar.</li>
+    </ol>
+    <p>Would you rather not? <a href="https://github.com/G-Lifshitz/kudzu#install">Build it yourself</a> and there's no warning.</p>
+    <p class="get"><a class="button" href="https://github.com/G-Lifshitz/kudzu/releases/latest/download/Kudzu.dmg">Download for Mac</a>
+      <span>Apple silicon and Intel.</span></p>
+  </section>
+</main>
+
+<footer>
+  <a href="https://github.com/G-Lifshitz/kudzu/issues/22">Vote for the next scenery</a>
+  <a href="https://github.com/G-Lifshitz/kudzu/issues">Report a problem</a>
+  <a href="https://github.com/G-Lifshitz/kudzu/blob/main/LICENSE">MIT license</a>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
