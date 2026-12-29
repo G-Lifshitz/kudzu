@@ -3,7 +3,7 @@ import XCTest
 @testable import Kudzu
 
 /// A Games scenery while something goes on in it, seen through a camera. Never on a screen.
-private final class LiveStage {
+final class LiveStage {
     let back: Backdrop
     private let off: OffScreen, holder = CALayer(), zoom: Double
     private var from = 0.0, scene = 0
@@ -59,6 +59,15 @@ private final class LiveStage {
         let s = PerchPainter.runnerSize, p = place(pt(x, back.surface(x) - 14 + up), middle: middle)
         b.draw(look, x: p.x - s.width * zoom / 2, y: p.y - s.height * zoom, width: s.width * zoom, height: s.height * zoom)
     }
+
+    /// The dog runs up from the right, is at `stop` when it's `there`, and barks four times.
+    func dog(_ b: Brush, _ t: Double, stop: Double, there: Double, middle: Double) {
+        let gait = PerchPainter.gait(.blocks), left = max(0, there - t) * gait.speed * 1.25, q = left / gait.stride, bark = (t - there) / 0.42
+        if left > 0 { return animal(b, PerchPainter.pose(.blocks, strides: q), x: stop + left, up: sin((q - q.rounded(.down)) * .pi) * gait.hop, middle: middle) }
+        guard bark < 4 else { return animal(b, .stop, x: stop, middle: middle) }
+        let part = bark - bark.rounded(.down)
+        animal(b, part < 0.5 ? .eat : .stop, x: stop, up: 7 * sin(part * .pi), middle: middle)
+    }
 }
 
 /// The three Games sceneries. KUDZU_CLIPS=folder swift test --filter SocialClips
@@ -68,7 +77,7 @@ extension SocialClips {
         return try Stage(scene, [.init(name: name, x: 270, y: 300, size: 180)])
     }
     /// From one number to another, starting at `at`.
-    private static func slide(_ t: Double, at: Double, for long: Double, _ from: Double, _ to: Double) -> Double { glide((t - at) / long, pt(from, 0), pt(to, 0)).x }
+    static func slide(_ t: Double, at: Double, for long: Double, _ from: Double, _ to: Double) -> Double { glide((t - at) / long, pt(from, 0), pt(to, 0)).x }
 
     func testBombSite() throws {
         let s = try folder(.bombsite, "Old Projects"), live = try LiveStage(.bombsite, width: 900, zoom: 2.2), icon = try appIcon()
@@ -97,12 +106,7 @@ extension SocialClips {
             if first { live.play("grumble", 1) { $0 < 7.95 } } else { live.play("seenOff", 2) }
             let middle = first ? Self.slide(t, at: 2.2, for: 2, door + 82, door + 216) : Self.slide(at, at: fright, for: 1.2, door + 130, door + 84)
             live.draw(b, at, middle: middle)
-            if !first {
-                let speed = PerchPainter.gait(.blocks).speed * 1.25, left = max(0, there - at) * speed, stride = PerchPainter.gait(.blocks).stride, q = left / stride, barking = at - there, part = barking / 0.42
-                if left > 0 { live.animal(b, PerchPainter.pose(.blocks, strides: q), x: dog + left, up: sin((q - q.rounded(.down)) * .pi) * PerchPainter.gait(.blocks).hop, middle: middle) }
-                else if part < 4 { live.animal(b, part - part.rounded(.down) < 0.5 ? .eat : .stop, x: dog, up: 7 * sin((part - part.rounded(.down)) * .pi), middle: middle) }
-                else { live.animal(b, .stop, x: dog, middle: middle) }
-            }
+            if !first { live.dog(b, at, stop: dog, there: there, middle: middle) }
             s.files(b, days: [400])
             Self.hook(b, t < 3.2 ? "I ignored one folder.\nIt has a portal now." : first ? "The dispenser\ndoesn't like visitors." : "Neither does the dog.")
             Self.card(b, (t - 12.2) / 1, icon, "Free for Mac")
