@@ -24,7 +24,10 @@ jobs:
       - name: Measure
         env:
           ROUNDS: 2
-          KINDS: day
+          SCENERIES: forest,ocean,snow,desert,bombsite
+          KINDS: day@0,day@30,day@20,day@15
+          EXTRA: snow:maximised@0,snow:maximised@30
+          PICTURES: 'no'
           SECONDS_EACH: 20
         run: ./scripts/measure.sh
       - name: Keep the numbers
