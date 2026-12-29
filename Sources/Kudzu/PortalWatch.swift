@@ -52,11 +52,9 @@ final class PortalWatch: GameStage {
         guard let home, let portal, !portal.isHidden else { return }
         swirl.frame = CGRect(x: 24, y: portal.bounds.height - 22 - size.height, width: size.width, height: size.height)
         door = Double(portal.position.x)
-        way = door < home.size.width / 2 ? 1 : -1
-        guard let span = home.spans().min(by: { gap($0) < gap($1) }), gap(span) < 40 else { return }
-        let far: Double = way > 0 ? span.upperBound : span.lowerBound, room = (far - door) * way
-        guard room >= 210 else { return }
-        open = true
+        guard let found = Self.way(from: door, in: home) else { return }
+        way = found.way; open = true
+        let room = found.room
         end = door + way * min(room - 14, 340)
         // Not on top of whoever sleeps there.
         if let s = home.sleeper.map({ Double($0.position.x) }), abs(end - s) < 64 { end = abs(s - door) > 270 ? s - way * 64 : s + way * 64 }
@@ -64,7 +62,16 @@ final class PortalWatch: GameStage {
         // It looks at the portal.
         dispenser?.transform = CATransform3DMakeScale(way, 1, 1)
     }
-    private func gap(_ s: ClosedRange<Double>) -> Double { s.contains(door) ? 0 : min(abs(s.lowerBound - door), abs(s.upperBound - door)) }
+
+    /// Which way they'd go from a portal at `door`, and how far there's clear ground. nil if that isn't enough.
+    static func way(from door: Double, in home: Backdrop) -> (way: Double, room: Double)? {
+        func gap(_ s: ClosedRange<Double>) -> Double { s.contains(door) ? 0 : min(abs(s.lowerBound - door), abs(s.upperBound - door)) }
+        guard let span = home.spans().min(by: { gap($0) < gap($1) }), gap(span) < 40 else { return nil }
+        let way: Double = door < Double(home.size.width) / 2 ? 1 : -1
+        let far: Double = way > 0 ? span.upperBound : span.lowerBound
+        let room: Double = (far - door) * way
+        return room >= 210 ? (way, room) : nil
+    }
 
     override func settle() {
         clocks.forEach { $0.cancel() }; clocks = []

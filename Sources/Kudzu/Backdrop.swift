@@ -157,10 +157,13 @@ final class Backdrop {
     private func placeProps(avoiding frames: [CGRect]) {
         var taken = frames.map { $0.insetBy(dx: -30, dy: -44) }
         for (p, layer) in props {
-            let spot = p.spots.map { q -> CGRect in
+            let free = p.spots.map { q -> CGRect in
                 let x = size.width * q
                 return CGRect(x: x - p.width / 2, y: surface(x, highest: true) - 9, width: p.width, height: p.height)
-            }.first { spot in !taken.contains { $0.intersects(spot) } }
+            }.filter { spot in !taken.contains { $0.intersects(spot) } }
+            // The portal goes where its monsters can come out, if there's such a place.
+            let roomy = layer === props.first?.1 && game is PortalWatch ? free.first { PortalWatch.way(from: Double($0.midX), in: self) != nil } : nil
+            let spot = roomy ?? free.first
             layer.isHidden = spot == nil
             if let spot { layer.bounds = CGRect(origin: .zero, size: spot.size); layer.position = pt(spot.midX, spot.minY); taken.append(spot) }
         }
