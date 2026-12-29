@@ -102,7 +102,8 @@ fireflies, the piles on your windows, all of it.
 
 ## Install
 
-You need macOS 13 or later, on Apple silicon or Intel.
+You need macOS 13 or later. It's made for Apple silicon and Intel, but nobody has tried it on an
+Intel Mac yet. If you do, [tell us how it went](https://github.com/G-Lifshitz/kudzu/issues).
 
 1. **[Download the latest release](https://github.com/G-Lifshitz/kudzu/releases/latest)**
    (the `.dmg` file), open it and drag the app into Applications.
