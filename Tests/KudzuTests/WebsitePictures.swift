@@ -6,7 +6,7 @@ import XCTest
 final class WebsitePictures: XCTestCase {
     /// The ages site/script.js steps through, and how far along a bloom is in its own picture.
     static let days = [0, 8, 20, 30, 45, 90, 130], blooms = [0.1, 0.22, 0.34, 0.46, 0.58, 0.7, 0.82, 0.94]
-    static let scenes: [Scene] = [.jungle, .forest, .desert, .ocean, .snow, .spring, .summer, .autumn]
+    static let scenes: [Scene] = [.jungle, .forest, .desert, .ocean, .snow, .spring, .summer, .autumn, .bombsite, .blocks, .lawn]
 
     private func save(_ b: Brush, _ name: String) throws {
         guard let path = ProcessInfo.processInfo.environment["KUDZU_SITE"] else { throw XCTSkip("no KUDZU_SITE") }

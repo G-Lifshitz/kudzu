@@ -1,6 +1,6 @@
 // Rows of the pictures in art/, made by Tests/KudzuTests/WebsitePictures.swift.
 const ages = [0, 8, 20, 30, 45, 90, 130], blooms = 8
-const scenes = { jungle: 'Jungle', forest: 'Forest', desert: 'Desert', ocean: 'Ocean', snow: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn' }
+const scenes = { jungle: 'Jungle', forest: 'Forest', desert: 'Desert', ocean: 'Ocean', snow: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn', bombsite: 'Bomb Site', blocks: 'Blocks', lawn: 'Zombie Lawn' }
 const age = document.getElementById('age'), days = document.getElementById('days'), ground = document.getElementById('ground')
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 let playing

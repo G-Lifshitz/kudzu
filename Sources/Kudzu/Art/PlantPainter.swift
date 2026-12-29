@@ -63,7 +63,7 @@ enum PlantPainter {
         }
         guard let small = Brush(size: box, origin: padding, scale: 1 / block) else { return nil }
         paint(small, plant, growth, style, scene, moment, bloom: bloom, fade: fade)
-        PixelArt.snap(small.ctx, to: scene == .jungle ? PixelArt.palette : PixelArt.wide)
+        PixelArt.snap(small.ctx, to: scene == .jungle ? PixelArt.palette : PixelArt.colors(scene))
         guard let snapped = small.image else { return nil }
         out.ctx.interpolationQuality = .none
         out.draw(snapped, x: -padding, y: -padding, size: box)
@@ -83,6 +83,9 @@ enum PlantPainter {
             case .autumn: SeasonPainter.autumn(b, plant, growth, style)
             case .forest: ForestPainter.growth(b, plant, growth, style)
             case .jungle: greenery(b, plant, growth, style)
+            case .bombsite: BombsitePainter.growth(b, plant, growth, style)
+            case .blocks: BlocksPainter.growth(b, plant, growth, style)
+            case .lawn: LawnPainter.growth(b, plant, growth, style)
             }
             b.ctx.setAlpha(1)
         }
@@ -90,6 +93,9 @@ enum PlantPainter {
             switch scene {
             case .ocean: OceanPainter.burst(b, plant, bloom, style)
             case .snow: SeasonPainter.flurry(b, plant, bloom, style)
+            case .bombsite: BombsitePainter.burst(b, plant, bloom, style)
+            case .blocks: BlocksPainter.burst(b, plant, bloom, style)
+            case .lawn: LawnPainter.burst(b, plant, bloom, style)
             default: flowers(b, plant, bloom, lush: growth.wild > 0.2, style)
             }
         }
@@ -341,6 +347,13 @@ enum PixelArt {
         0xBEEBFF, 0xE2513B, 0xF8A8C4, 0xE3F1FC, 0xB9D6EE, 0x24303C,
     ].map { ($0 >> 16 & 255, $0 >> 8 & 255, $0 & 255) }
 
+    /// With steel, dust, slate and copper as well.
+    static let games: [(Int, Int, Int)] = wide + [
+        0x3D474F, 0x76828C, 0xB9C2C8, 0x24365E, 0x3F6394, 0xDDBB87, 0xAD9263, 0x6C5837, 0x636B40, 0x929A66, 0x583819, 0xE2B72E,
+        0x3A3F4C, 0x565E6E, 0x7F8999, 0x2F6B63, 0x4B9384, 0x8CC9AE, 0xB5653A, 0x7A3C28, 0xE39A55, 0x4A4152, 0x6D6178, 0xD9F27A, 0x857361, 0xC0AE97, 0x4A3E35, 0x967149,
+    ].map { ($0 >> 16 & 255, $0 >> 8 & 255, $0 & 255) }
+    static func colors(_ scene: Scene) -> [(Int, Int, Int)] { scene.isGame ? games : wide }
+
     static func snap(_ ctx: CGContext, to palette: [(Int, Int, Int)] = palette) {
         guard let data = ctx.data else { return }
         let w = ctx.width, h = ctx.height, px = data.assumingMemoryBound(to: UInt8.self)
@@ -366,12 +379,12 @@ enum PixelArt {
     }
 
     /// Pixel art is drawn small, snapped to its palette and enlarged.
-    static func draw(width: Double, height: Double, origin: Double, style: ArtStyle, scale: Double, _ body: (Brush) -> Void) -> CGImage? {
+    static func draw(width: Double, height: Double, origin: Double, style: ArtStyle, scale: Double, colors: [(Int, Int, Int)] = wide, _ body: (Brush) -> Void) -> CGImage? {
         guard let out = Brush(width: width, height: height, origin: origin, scale: scale) else { return nil }
         guard style == .pixel else { body(out); return out.image }
         guard let small = Brush(width: width, height: height, origin: origin, scale: 1 / PlantPainter.block) else { return nil }
         body(small)
-        snap(small.ctx, to: wide)
+        snap(small.ctx, to: colors)
         guard let image = small.image else { return nil }
         out.ctx.interpolationQuality = .none
         out.draw(image, x: -origin, y: -origin, width: Double(image.width) * PlantPainter.block, height: Double(image.height) * PlantPainter.block)
