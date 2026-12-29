@@ -19,7 +19,7 @@ final class WelcomeModel: ObservableObject {
     private let onPreview: (Bool) -> Void, onPlays: (Bool) -> Void
 
     init(folder: URL, isTrusted: @escaping () -> Bool = AXIsProcessTrusted,
-         onAccessChange: @escaping () -> Void, onPreview: @escaping (Bool) -> Void, plays: Bool = true, onPlays: @escaping (Bool) -> Void = { _ in }) {
+         onAccessChange: @escaping () -> Void, onPreview: @escaping (Bool) -> Void, plays: Bool = true, onPlays: @escaping (Bool) -> Void = { _ in }, asked: Bool = true) {
         self.folder = folder
         self.isTrusted = isTrusted
         accessibility = isTrusted()
@@ -27,9 +27,11 @@ final class WelcomeModel: ObservableObject {
         self.onPreview = onPreview
         self.plays = plays; self.onPlays = onPlays
         // Already set up, so reading the desktop won't surprise anyone with a question.
-        if accessibility { askForDesktop() }
+        if accessibility, asked { askForDesktop() }
     }
 
+    /// Whether macOS has had its answer about the Desktop folder.
+    var hasAskedForDesktop: Bool { desktop == .granted || desktop == .denied }
     var ready: Bool { desktop == .granted && accessibility }
 
     /// macOS asks the first time the folder is read, and that read waits for the answer.

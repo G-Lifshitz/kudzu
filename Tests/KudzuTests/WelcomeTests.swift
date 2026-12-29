@@ -55,6 +55,13 @@ final class WelcomeTests: XCTestCase {
         try rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: path))
     }
 
+    func testFinishingLaterAsksForNothing() {
+        let model = WelcomeModel(folder: URL(fileURLWithPath: NSTemporaryDirectory()), isTrusted: { true }, onAccessChange: { XCTFail("not asked yet") }, onPreview: { _ in }, asked: false)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+        XCTAssertEqual(model.desktop, .unknown)
+        XCTAssertFalse(model.hasAskedForDesktop)
+    }
+
     func testPermissionGivenWhileOpenIsNoticed() {
         var trusted = false, changes = 0
         let model = WelcomeModel(folder: URL(fileURLWithPath: NSTemporaryDirectory()), isTrusted: { trusted },

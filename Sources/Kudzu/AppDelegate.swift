@@ -81,8 +81,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         // For testing: open … --args -pretendOld YES -squirrelSeconds 10
         scanner.demoAges = UserDefaults.standard.bool(forKey: "pretendOld")
-        if AXIsProcessTrusted() || UserDefaults.standard.bool(forKey: Self.setupKey) { start() }
-        if !UserDefaults.standard.bool(forKey: Self.setupKey) { showWelcome() }
+        // Starting reads the Desktop, and macOS asks about that. Not before the welcome window has.
+        if UserDefaults.standard.bool(forKey: Self.setupKey) { start() } else { showWelcome() }
         DispatchQueue.main.async { OldCopies.offerToRemove() }
     }
 
@@ -125,13 +125,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     var switches = self.settings.switches
                     for e in [Effect.plant, .shake] { switches[e] = on }
                     self.settings.switches = switches
-                })
+                },
+                asked: started)
             welcome = WelcomeWindow(model: model) { [weak self] in
                 guard let self else { return }
                 self.welcome = nil
                 UserDefaults.standard.set(true, forKey: Self.setupKey)
                 if model.preview { self.setDemo(false) }
                 self.start()
+                // Finishing later means nothing is asked now, and the window is back next time.
+                guard model.hasAskedForDesktop else { return }
+                UserDefaults.standard.set(true, forKey: Self.setupKey)
                 self.refresh()
             }
         }
