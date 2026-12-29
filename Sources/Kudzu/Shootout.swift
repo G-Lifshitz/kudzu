@@ -12,8 +12,8 @@ final class Shootout: GameStage {
         /// Knocked out, and not back yet.
         fileprivate(set) var out = false
         fileprivate var part = GamePart()
-        /// The scarves are on the left, so they look right.
-        var facesRight: Bool { team == .scarves }
+        /// The masks are on the left, so they look right.
+        var facesRight: Bool { team == .masks }
         fileprivate init(_ team: Team) { self.team = team }
     }
 
@@ -47,7 +47,7 @@ final class Shootout: GameStage {
             let picture = PixelArt.draw(width: 72, height: 24, origin: 0, style: style, scale: scale, colors: PixelArt.games) { b in b.ctx.translateBy(x: 36, y: 17); FighterPainter.mark(b, style) }
             mark = addPiece(picture, CGSize(width: 72, height: 24), z: 1)
         }
-        for t in [Team.scarves, .scarves, .helmets, .helmets] {
+        for t in [Team.masks, .masks, .helmets, .helmets] {
             let f = Fighter(t)
             for l in [f.layer, f.body] { l.anchorPoint = CGPoint(x: 0.5, y: 0); l.bounds = CGRect(origin: .zero, size: FighterPainter.size) }
             f.body.position = pt(FighterPainter.size.width / 2, 0); f.layer.zPosition = 10
@@ -174,10 +174,10 @@ final class Shootout: GameStage {
 
     override func act() -> Double? {
         guard arena != nil else { return nil }
-        if home?.effects.contains(.bomb) == true, Date() >= bombAt, let carrier = up(.scarves).first, !up(.helmets).isEmpty { return plant(carrier) }
+        if home?.effects.contains(.bomb) == true, Date() >= bombAt, let carrier = up(.masks).first, !up(.helmets).isEmpty { return plant(carrier) }
         // Whoever was knocked out comes back in from the side.
         if let f = present.first(where: \.out), Bool.random() || up(f.team).isEmpty { return comeBack(f) }
-        guard let a = up(Bool.random() ? .scarves : .helmets).randomElement(), let b = up(a.team == .scarves ? .helmets : .scarves).randomElement() else {
+        guard let a = up(Bool.random() ? .masks : .helmets).randomElement(), let b = up(a.team == .masks ? .helmets : .masks).randomElement() else {
             return present.first(where: \.out).flatMap(comeBack)
         }
         switch Double.random(in: 0..<1) {
@@ -388,7 +388,7 @@ final class Shootout: GameStage {
         fighters.forEach { $0.out = false }
         var long: Double?
         still {
-            let a = up(.scarves).last, b = up(.helmets).first
+            let a = up(.masks).last, b = up(.helmets).first
             guard let a, let b else { return }
             switch scene {
             case "exchange": long = exchange(a, b)
