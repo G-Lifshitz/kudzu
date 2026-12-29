@@ -7,9 +7,11 @@ extension Backdrop {
         let taken: [Double] = garden.relics.map { $0.x * Double(size.width) }
         let trees: [Double] = props.filter { !$0.1.isHidden }.map { Double($0.1.frame.midX) } + standingPieces + garden.removedRelics.map { $0.x * Double(size.width) }
         guard effects.contains(.relics), let spot = Self.spot(near: x, in: spans(), taken: taken, behind: trees) else { return }
-        garden.add(Relic(x: spot / size.width, down: Double(seed % 9), days: days, seed: seed))
+        let new = Relic(x: spot / size.width, down: Double(seed % 9), days: days, seed: seed)
+        garden.add(new)
         showRelics()
-        guard !calm, let l = relics.last?.1, !l.isHidden else { return }
+        // On full ground a plain one may not have been kept.
+        guard !calm, let (last, l) = relics.last, last == new, !l.isHidden else { return }
         // Pushed up out of the ground.
         let rise = CABasicAnimation(keyPath: "position.y")
         rise.fromValue = l.position.y - l.bounds.height; rise.toValue = l.position.y

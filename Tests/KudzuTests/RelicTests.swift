@@ -71,6 +71,17 @@ final class RelicTests: XCTestCase {
         XCTAssertEqual(b.relics.count, Relic.most); XCTAssertTrue(b.relics.allSatisfy { $0.0.rank == .gate })
     }
 
+    func testOnlyNewOnesRise() {
+        let g = Garden()
+        for i in 0..<Relic.most { g.add(Relic(x: 0.04 * Double(i), down: 0, days: 100, seed: UInt32(i + 1))) }
+        let b = ground(g), was = g.relics
+        func rising() -> Int { b.relics.filter { $0.1.animation(forKey: "rise") != nil }.count }
+        b.leave(days: 8, near: 500)
+        XCTAssertEqual(g.relics, was, "no room for a plain one"); XCTAssertEqual(rising(), 0)
+        b.leave(days: 400, near: 500)
+        XCTAssertEqual(g.relics.last?.days, 400); XCTAssertEqual(rising(), b.calm ? 0 : 1)
+    }
+
     func testClickingOneTellsAndTakesNothing() throws {
         let b = ground(Garden()), words = b.front.sublayers?.count ?? 0
         b.leave(days: 203, near: 300)
