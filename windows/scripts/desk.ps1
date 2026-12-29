@@ -89,7 +89,7 @@ public static class Desk {
         for (int i = 1; i <= 20; i++) { SetCursorPos(x + (tx - x) * i / 20, y + (ty - y) * i / 20); System.Threading.Thread.Sleep(25); }
         mouse_event(4, 0, 0, 0, UIntPtr.Zero);
     }
-    public static void Point(int x, int y) { SetCursorPos(x, y); }
+    public static void Aim(int x, int y) { SetCursorPos(x, y); }
     public static void Keys(params byte[] keys) {
         foreach (var k in keys) keybd_event(k, 0, 0, UIntPtr.Zero);
         Array.Reverse(keys);
@@ -160,7 +160,7 @@ function Clear-Desk {
     Get-Process | Where-Object { $_.Name -match "OOBE|^WWAHost$|FirstLogonAnim" } | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep 1
     [Desk]::Clear(); Start-Sleep 1; [Desk]::Clear()
-    [Desk]::Point(1000, 400)
+    [Desk]::Aim(1000, 400)
 }
 
 # Made up, one for every stage: name and days since anyone cared.

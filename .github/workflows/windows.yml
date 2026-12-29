@@ -25,10 +25,18 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+      # The program is only kept once its tests have passed, so nothing changed means nothing to build.
+      - uses: actions/cache@v4
+        id: built
+        with:
+          path: windows/build/*.exe
+          key: exe-${{ matrix.os }}-${{ hashFiles('windows/App/**', 'windows/Art/**', 'windows/Canvas/**', 'windows/Shims/**', 'windows/Tests/**', 'windows/scripts/build.ps1', 'windows/scripts/install-swift.ps1', 'Sources/Kudzu/**') }}
       - name: Install Swift
+        if: steps.built.outputs.cache-hit != 'true'
         shell: pwsh
         run: windows/scripts/install-swift.ps1
       - name: Build and test
+        if: steps.built.outputs.cache-hit != 'true'
         shell: pwsh
         run: windows/scripts/build.ps1 -Test
       - uses: actions/upload-artifact@v4
