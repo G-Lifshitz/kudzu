@@ -27,6 +27,7 @@ enum FighterPainter {
         let legs = team == .scarves ? CGColor.hex(0x5B4A35) : .hex(0x26314A), boot = CGColor.hex(0x1D1815)
         func leg(_ from: CGPoint, _ knee: CGPoint, _ foot: CGPoint) {
             b.stroke(shape { p in p.move(to: from); p.addQuadCurve(to: foot, control: knee) }, legs, 4.6)
+            if team == .helmets { b.circle((from.x + foot.x) / 2 + (knee.x - (from.x + foot.x) / 2) * 0.55, (from.y + foot.y) / 2 + (knee.y - (from.y + foot.y) / 2) * 0.55, 2, .hex(0x76828C)) }
             b.stroke(shape { p in p.move(to: pt(foot.x + 1, foot.y)); p.addLine(to: pt(foot.x - 2.4, foot.y)) }, boot, 3.6)
         }
         func arm(_ from: CGPoint, _ hand: CGPoint) {
@@ -38,6 +39,14 @@ enum FighterPainter {
             // A pack on the back and a belt.
             b.solid(BombsitePainter.box(x + 4.6, y - h + 1.5, 5, h * 0.62, round: 1.8), (coat.main, coat.dark, coat.dark), style)
             b.fill(BombsitePainter.box(x - 6, y - 3.4, 12, 2), ink)
+            if team == .helmets {   // a squad with everything: pouches, and a radio with its aerial up
+                for px in [-5.0, -1.2, 2.6] { b.fill(BombsitePainter.box(x + px, y - h * 0.52, 3, 3.8, round: 0.8), coat.dark) }
+                b.stroke(shape { p in p.move(to: pt(x + 8, y - h + 2)); p.addLine(to: pt(x + 9.4, y - h - 8)) }, ink, 0.9)
+            } else {   // a crew with whatever they found: a strap, a patch, a rolled-up blanket
+                b.stroke(shape { p in p.move(to: pt(x - 5, y - h + 2)); p.addLine(to: pt(x + 5, y - 4)) }, .hex(0x583819), 1.8)
+                b.fill(BombsitePainter.box(x - 4.6, y - 8, 3.6, 3.2), .hex(0x636B40))
+                b.solid(BombsitePainter.box(x + 3.6, y - h - 1.4, 7.4, 4, round: 2), BombsitePainter.sack, style)
+            }
         }
         switch pose {
         case .aim, .shoot:
