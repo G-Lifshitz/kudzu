@@ -26,8 +26,9 @@ jobs:
           ROUNDS: 3
           SECONDS_EACH: 20
           # day@0 is by day with macOS redrawing as often as it likes, the way it was before Pace.swift.
-          KINDS: day@0,day,windows,night
-          EXTRA: jungle:still,snow:maximised,snow:covered
+          SCENERIES: jungle,spring,summer,autumn,snow
+          KINDS: day@0,day
+          EXTRA: snow:day@20,snow:windows,jungle:night
         run: ./scripts/measure.sh
       - name: Keep the numbers
         if: always()
