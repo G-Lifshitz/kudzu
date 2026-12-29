@@ -37,6 +37,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var items: [PlantItem] = []
 
     private var files: [String: DesktopFile] = [:]
+    /// macOS won't let the app read the Desktop folder.
+    private var refused = false
     private var placements: [IconPlacement] = []
     private var stackMembers: [String: [DesktopFile]] = [:]
     private var stacksGroupedBy: String?
@@ -167,6 +169,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Don't drop a change that arrives while a check is running.
         guard !locating else { refreshAgain = true; return }
 
+        refused = newFiles == nil
         let newFiles = scanner.scan()
         stacksGroupedBy = desktopStackGrouping()
 
@@ -387,7 +390,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Sharing
 
-    private var canShare: Bool { enabled && started && located }
+    private var canShare: Bool { enabled && started && located && !refused }
 
     /// Always a new picture, of how things are now.
     @objc private func sharePicture() {
@@ -434,7 +437,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         // Only when something's wrong.
-        if !AXIsProcessTrusted() {
+        if !AXIsProcessTrusted() || refused || !started {
             menu.addItem(item("Finish Setup…", #selector(showWelcome)))
             menu.addItem(.separator())
         } else if let lastError {
