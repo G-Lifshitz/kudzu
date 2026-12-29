@@ -198,4 +198,25 @@ extension GamePictures {
         try save(b, "film-dog")
         stage.setMoving(false)
     }
+
+    /// What a desktop costs this process while it plays: KUDZU_COST=blocks. macOS draws it elsewhere, so that part isn't counted.
+    func testCost() throws {
+        guard let scene = ProcessInfo.processInfo.environment["KUDZU_COST"].flatMap(Scene.init) else { throw XCTSkip("no KUDZU_COST") }
+        func used() -> (cpu: Double, memory: Double) {
+            var u = rusage(); getrusage(RUSAGE_SELF, &u)
+            var info = task_vm_info_data_t(), n = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+            _ = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(n)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &n) } }
+            let user = Double(u.ru_utime.tv_sec) + Double(u.ru_utime.tv_usec) / 1e6, system = Double(u.ru_stime.tv_sec) + Double(u.ru_stime.tv_usec) / 1e6
+            return (user + system, Double(info.phys_footprint) / 1e6)
+        }
+        RunLoop.main.run(until: Date().addingTimeInterval(1))
+        let empty = used(), stage = Backdrop(scene, .botanical, size: CGSize(width: 1512, height: 982), floor: 70, pixelsPerPoint: 2)
+        stage.show([]) { $0 }; stage.setMoving(true)
+        RunLoop.main.run(until: Date().addingTimeInterval(2))
+        let from = used(), seconds = 40.0
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+        let to = used()
+        print("COST \(scene): \(((to.cpu - from.cpu) / seconds * 10000).rounded() / 100)% CPU, \((to.memory - empty.memory).rounded()) MB more, \((from.cpu - empty.cpu).rounded()) s to set up")
+        stage.setMoving(false)
+    }
 }
