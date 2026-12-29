@@ -1,29 +1,51 @@
 name: Website
 
+# The website describes the app people can download, so it changes when a release comes out.
 on:
-  push:
-    branches: [main]
-    paths: [site/**, assets/**, .github/workflows/site.yml]
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: The release to publish the website of. Empty means the branch as it is now.
+        required: false
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: site
-  cancel-in-progress: true
+permissions: {}
 
 jobs:
+  # Only main may publish to github-pages, and a release runs from its tag. So this starts the
+  # workflow again from main, and that run publishes the website as it was in the release.
+  hand-over:
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run site.yml --repo "$REPO" --ref main -f tag="$TAG"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+
   publish:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: site
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
       - run: cp -R assets site/assets
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

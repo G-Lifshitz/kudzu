@@ -83,8 +83,9 @@ final class Journal: ObservableObject {
         return true
     }
 
-    func clear(days: Int) {
-        oldest = max(oldest, days); cleared += 1
+    /// How old each file was.
+    func clear(days: [Int]) {
+        oldest = max(oldest, days.max() ?? 0); cleared += days.count
         store?.set(cleared, forKey: "cleared"); store?.set(oldest, forKey: "clearedOldest")
     }
 

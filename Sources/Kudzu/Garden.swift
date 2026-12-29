@@ -15,13 +15,15 @@ final class Garden {
     private var cleared: [Scene: [Sprout]] = [:]
     /// What cleared files left behind. The same in every scenery.
     private(set) var relics: [Relic] { didSet { store?.set(relics.map(\.saved), forKey: relicKey) } }
-    private let relicKey: String
-    private var removedRelics: [Relic] = []
+    /// The ones that were taken away, until they're put back. Kept as well.
+    private(set) var removedRelics: [Relic] { didSet { store?.set(removedRelics.map(\.saved), forKey: removedKey) } }
+    private let relicKey: String, removedKey: String
 
     /// No store means it's forgotten on quitting. `before` is what an earlier version called the display.
     init(store: UserDefaults? = nil, display: String = "", before: String = "") {
-        self.store = store; key = "garden \(display)"; relicKey = "relics \(display)"
-        relics = (store?.array(forKey: relicKey) as? [[Double]] ?? []).compactMap(Relic.init(saved:))
+        self.store = store; key = "garden \(display)"; relicKey = "relics \(display)"; removedKey = "removed relics \(display)"
+        func saved(_ key: String) -> [Relic] { (store?.array(forKey: key) as? [[Double]] ?? []).compactMap(Relic.init(saved:)) }
+        relics = saved(relicKey); removedRelics = saved(removedKey)
         all = (store?.dictionary(forKey: key) ?? store?.dictionary(forKey: "garden \(before)")) as? [String: [[Double]]] ?? [:]
     }
 
@@ -32,10 +34,13 @@ final class Garden {
     func canRestore(_ scene: Scene) -> Bool { self[scene].isEmpty && cleared[scene] != nil }
     func restore(_ scene: Scene) { if canRestore(scene) { self[scene] = cleared.removeValue(forKey: scene) ?? [] } }
 
-    func add(_ relic: Relic) { relics = Relic.adding(relic, to: relics) }
-    func removeRelics() { if !relics.isEmpty { removedRelics = relics; relics = [] } }
-    var canRestoreRelics: Bool { relics.isEmpty && !removedRelics.isEmpty }
-    func restoreRelics() { if canRestoreRelics { relics = removedRelics; removedRelics = [] } }
+    func add(_ relic: Relic) { add([relic]) }
+    func add(_ new: [Relic]) { if !new.isEmpty { relics = Self.together(relics, new) } }
+    func removeRelics() { if !relics.isEmpty { removedRelics = Self.together(removedRelics, relics); relics = [] } }
+    var canRestoreRelics: Bool { !removedRelics.isEmpty }
+    /// Next to whatever has been left since.
+    func restoreRelics() { if canRestoreRelics { relics = Self.together(removedRelics, relics); removedRelics = [] } }
+    private static func together(_ old: [Relic], _ new: [Relic]) -> [Relic] { new.reduce(old) { Relic.adding($1, to: $0) } }
 
     subscript(scene: Scene) -> [Sprout] {
         get {

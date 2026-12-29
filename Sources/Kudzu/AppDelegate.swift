@@ -248,12 +248,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         for plant in handled.values.compactMap(\.plant) where bloomed.insert(plant.id).inserted {
             bloom(plant)
         }
+        guard effects.contains(.relics) else { return }
         // Made-up ages leave nothing.
-        guard !scanner.demoAges, effects.contains(.relics) else { return }
-        for old in handled.values.sorted(by: { $0.file.daysIgnored < $1.file.daysIgnored }) {
-            journal.clear(days: old.file.daysIgnored)
-            _ = windows.contains { $0.overlayView.leave(days: old.file.daysIgnored, from: old.icon) }
-        }
+        let left = handled.values.filter { !$0.file.madeUp }.map { (days: $0.file.daysIgnored, frame: $0.icon) }.sorted { $0.days < $1.days }
+        guard !left.isEmpty else { return }
+        journal.clear(days: left.map(\.days))
+        windows.forEach { $0.overlayView.leave(left) }
     }
 
     private func bloom(_ item: PlantItem) {
@@ -570,10 +570,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(feed)
         menu.addItem(clear)
         if effects.contains(.relics) {
-            let left = windows.contains(where: \.overlayView.hasRelics), back = !left && windows.contains(where: \.overlayView.canRestoreRelics)
-            let relics = back ? item("Put Old Stones Back", #selector(restoreRelics)) : item("Remove Old Stones", #selector(removeRelics))
-            if !left, !back { relics.action = nil }
-            menu.addItem(relics)
+            let left = windows.contains(where: \.overlayView.hasRelics), back = windows.contains(where: \.overlayView.canRestoreRelics)
+            // Both, once another file has left something since.
+            if left || !back { menu.addItem(item("Remove Old Stones", #selector(removeRelics))) }
+            if !left, !back { menu.items.last?.action = nil }
+            if back { menu.addItem(item("Put Old Stones Back", #selector(restoreRelics))) }
         }
         menu.addItem(.separator())
         let visit = item("Show \(scene.visitor)", #selector(callSquirrel))
@@ -597,8 +598,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func toggleEnabled() {
         enabled.toggle()
         if enabled {
-            // Whatever happened while hidden shouldn't bloom now.
-            lastSeen = [:]
+            // Whatever happened while hidden shouldn't bloom now. Nor may drawing remember the files
+            // as they were, so nothing grows until they've been checked again.
+            lastSeen = [:]; files = [:]; stackMembers = [:]
             windows.forEach { $0.orderFrontRegardless() }
             if started { monitor.start() }
         } else {

@@ -18,6 +18,27 @@ final class RelicTests: XCTestCase {
         XCTAssertEqual(DesktopFile.dealtWith(before: all(file("a", 45, touched: 5), file("b", 45, touched: 5)), now: all(file("c", 45, touched: 5))).count, 1)
     }
 
+    /// Leaving "All Files Old" while a check is still under way.
+    func testMadeUpAgesAreNotDealtWith() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), name = "app.kudzu.tests.madeup"
+        let store = try XCTUnwrap(UserDefaults(suiteName: name))
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder); store.removePersistentDomain(forName: name) }
+        for f in ["a", "b", "c", "d"] { try Data().write(to: folder.appendingPathComponent(f)) }
+        let scanner = DesktopScanner(folder: folder, defaults: store)
+        scanner.demoAges = true
+        let pretend = try XCTUnwrap(scanner.scan())
+        XCTAssertTrue(pretend.values.allSatisfy { $0.madeUp && $0.stage > .fresh })
+        scanner.demoAges = false
+        let real = try XCTUnwrap(scanner.scan())
+        XCTAssertTrue(real.values.allSatisfy { !$0.madeUp && $0.stage == .fresh })
+        XCTAssertEqual(DesktopFile.dealtWith(before: pretend, now: real), [])
+        // A file that's really gone still flowers, but its age is no reason for a relic.
+        try FileManager.default.removeItem(at: folder.appendingPathComponent("a"))
+        XCTAssertEqual(DesktopFile.dealtWith(before: pretend, now: try XCTUnwrap(scanner.scan())), ["a"])
+        XCTAssertEqual(pretend["a"]?.madeUp, true)
+    }
+
     func testOlderFilesLeaveGranderThings() {
         XCTAssertEqual([7, 29, 30, 89, 90, 364, 365, 4000].map { Relic.Rank(days: $0) }, [.cairn, .cairn, .standingStone, .standingStone, .remains, .remains, .gate, .gate])
         func relic(_ days: Int, _ seed: UInt32) -> Relic { Relic(x: 0.5, down: 0, days: days, seed: seed) }
@@ -48,6 +69,35 @@ final class RelicTests: XCTestCase {
         XCTAssertTrue(ground(Garden(store: store, display: "b")).relics.isEmpty)
         for _ in 0..<40 { b.leave(days: 400, near: 500) }
         XCTAssertEqual(b.relics.count, Relic.most); XCTAssertTrue(b.relics.allSatisfy { $0.0.rank == .gate })
+    }
+
+    func testOnlyNewOnesRise() {
+        let g = Garden()
+        for i in 0..<Relic.most { g.add(Relic(x: 0.04 * Double(i), down: 0, days: 100, seed: UInt32(i + 1))) }
+        let b = ground(g), was = g.relics
+        func rising() -> Int { b.relics.filter { $0.1.animation(forKey: "rise") != nil }.count }
+        b.leave(days: 8, near: 500)
+        XCTAssertEqual(g.relics, was, "no room for a plain one"); XCTAssertEqual(rising(), 0)
+        b.leave(days: 400, near: 500)
+        XCTAssertEqual(g.relics.last?.days, 400); XCTAssertEqual(rising(), b.calm ? 0 : 1)
+    }
+
+    /// A big clean-up: 300 files at once.
+    func testOnlyTheOnesThatStayAreDrawn() {
+        let g = Garden(), first = Relic(x: 0.3, down: 0, days: 500, seed: 1), plain = Relic(x: 0.6, down: 0, days: 9, seed: 2)
+        g.add([first, plain])
+        let b = ground(g)
+        var files: [(days: Int, x: Double, seed: UInt32)] = []
+        for i in 0..<300 { files.append((7 + i, Double(i % 12) * 100, UInt32(i + 10))) }
+        b.leave(files)
+        XCTAssertEqual(g.relics.count, Relic.most); XCTAssertEqual(b.relics.map(\.0), g.relics)
+        XCTAssertEqual(g.relics.first, first); XCTAssertFalse(g.relics.contains(plain))
+        let days: [Int] = g.relics.dropFirst().map { $0.days }
+        XCTAssertEqual(days, Array(307 - (Relic.most - 1)..<307), "the oldest files' stay")
+        // Nowhere to stand: nothing changes.
+        let row: [CGRect] = (0..<20).map { CGRect(x: Double($0) * 64, y: 44, width: 64, height: 64) }
+        let was = g.relics, full = ground(g, icons: row)
+        XCTAssertTrue(full.spans().isEmpty); full.leave(files); XCTAssertEqual(g.relics, was)
     }
 
     func testClickingOneTellsAndTakesNothing() throws {
@@ -83,11 +133,44 @@ final class RelicTests: XCTestCase {
         g.restoreRelics(); XCTAssertEqual(g.relics, was); XCTAssertFalse(g.canRestoreRelics)
     }
 
+    func testRemovedOnesCanComeBackLater() throws {
+        let name = "app.kudzu.tests.removed", store = try XCTUnwrap(UserDefaults(suiteName: name))
+        store.removePersistentDomain(forName: name)
+        defer { store.removePersistentDomain(forName: name) }
+        func again() -> Garden { Garden(store: store, display: "a") }
+        // Saved by a version that didn't keep removed ones.
+        let old = [Relic(x: 0.5, down: 1, days: 40, seed: 3), Relic(x: 0.2, down: 4, days: 400, seed: 8)]
+        store.set(old.map(\.saved), forKey: "relics a")
+        XCTAssertEqual(again().relics, old); XCTAssertFalse(again().canRestoreRelics)
+
+        // Quitting, or a display that comes and goes: both read it from the start again.
+        again().removeRelics()
+        XCTAssertTrue(again().relics.isEmpty); XCTAssertTrue(again().canRestoreRelics)
+        XCTAssertFalse(Garden(store: store, display: "b").canRestoreRelics)
+
+        // Another file leaves one, and not where the others will be.
+        let b = ground(again())
+        b.leave(days: 100, near: 600)
+        let new = try XCTUnwrap(b.garden.relics.first)
+        XCTAssertGreaterThanOrEqual(abs(new.x * 1200 - 600), 60)
+        XCTAssertTrue(again().canRestoreRelics)
+        again().restoreRelics()
+        XCTAssertEqual(again().relics, old + [new]); XCTAssertFalse(again().canRestoreRelics)
+
+        // Removing twice forgets neither.
+        let g = again(), extra = Relic(x: 0.8, down: 0, days: 9, seed: 5)
+        g.removeRelics(); g.add(extra); g.removeRelics()
+        XCTAssertEqual(again().removedRelics, old + [new, extra])
+        for i in 0..<30 { g.add(Relic(x: 0.1, down: 0, days: 100, seed: UInt32(i + 100))) }
+        g.restoreRelics()
+        XCTAssertEqual(g.relics.count, Relic.most); XCTAssertEqual(g.relics.filter { $0.rank == .gate }.count, 1, "the best ones stay")
+    }
+
     func testTheJournalKeepsCount() throws {
         let name = "app.kudzu.tests.cleared", store = try XCTUnwrap(UserDefaults(suiteName: name))
         store.removePersistentDomain(forName: name)
         defer { store.removePersistentDomain(forName: name) }
-        let j = Journal(store: store); j.clear(days: 40); j.clear(days: 300); j.clear(days: 9)
+        let j = Journal(store: store); j.clear(days: [40]); j.clear(days: [300, 9])
         XCTAssertEqual(Journal(store: store).cleared, 3); XCTAssertEqual(Journal(store: store).oldest, 300)
     }
 
