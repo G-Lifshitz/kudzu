@@ -11,7 +11,7 @@ final class WelcomeTests: XCTestCase {
     func testDesktopAccessIsReported() {
         var changes = 0
         func model(_ path: String) -> WelcomeModel {
-            WelcomeModel(folder: URL(fileURLWithPath: path), onAccessChange: { changes += 1 }, onPreview: { _ in })
+            WelcomeModel(folder: URL(fileURLWithPath: path), onAccessChange: { changes += 1 }, onPreview: { _ in }, asked: false)
         }
         let good = model(NSTemporaryDirectory())
         good.askForDesktop(); wait { good.desktop == .granted }
