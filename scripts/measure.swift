@@ -18,7 +18,10 @@ func wait(_ s: Double) { RunLoop.current.run(until: Date().addingTimeInterval(s)
 
 struct Case: Hashable {
     let scenery: String   // the saved name
-    var kind: String
+    /// How the desktop is, and after an @ how many times a second slow things are redrawn (0 is up to macOS).
+    let kind: String
+    var way: String { String(kind.prefix { $0 != "@" }) }
+    var redraws: String? { kind.contains("@") ? String(kind.drop { $0 != "@" }.dropFirst()) : nil }
     var name: String { "\(scenery), \(kind)" }
 }
 let sceneries = ["jungle", "forest", "desert", "ocean", "snow", "spring", "summer", "autumn", "bombsite", "blocks", "lawn"]
@@ -31,9 +34,10 @@ let windowEffects = ["settle", "land", "run", "hop"]
 func arguments(_ c: Case) -> [String] {
     // A test Mac always seems busy, and then the scenery calms down. The others come and go by chance.
     var off = ["heat", "disk", "webs", "party", "finds"]
-    if c.kind != "windows" { off += windowEffects }
-    return ["--debug", "-scenery", c.scenery, "-light", c.kind == "night" ? "night" : "day", "-thirsty", c.kind == "still" ? "YES" : "NO",
+    if c.way != "windows" { off += windowEffects }
+    return ["--debug", "-scenery", c.scenery, "-light", c.way == "night" ? "night" : "day", "-thirsty", c.way == "still" ? "YES" : "NO",
             "-effectsOff", "(" + off.joined(separator: ",") + ")", "-pretendOld", "YES", "-squirrelSeconds", "100000", "-settleSeconds", "2"]
+        + (c.redraws.map { ["-redraws", $0] } ?? [])
 }
 
 // MARK: The clock of every process
@@ -124,8 +128,8 @@ func save(_ s: String) {
 save("time,round,scenery,kind,moving,WindowServer %,WindowServer GPU %,Kudzu %,Finder %,whole Mac %,Kudzu MB\n")
 
 func measure(_ c: Case?, round: Int) {
-    if c?.kind == "maximised" { maximised.orderFrontRegardless() }
-    if c?.kind == "covered" { covering.orderFrontRegardless() }
+    if c?.way == "maximised" { maximised.orderFrontRegardless() }
+    if c?.way == "covered" { covering.orderFrontRegardless() }
     if let c {
         try? FileManager.default.removeItem(at: log)
         run("/usr/bin/open", ["-n", "-g", "--stdout", log.path, "/Applications/Kudzu.app", "--args"] + arguments(c))
