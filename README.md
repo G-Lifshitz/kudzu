@@ -232,9 +232,6 @@ swift test
 ./scripts/make-dmg.sh    # makes a disk image for Apple silicon and Intel
 ```
 
-Three game sceneries that were here for a while during development, Bomb Site, Blocks and Zombie Lawn,
-are not part of the free version. If you had picked one in a build of your own, Kudzu goes back to Jungle.
-
 Log what the app sees, and speed things up for testing (`-restless YES` keeps the animals busy, `-findSeconds 10` brings rare finds):
 
 ```sh
