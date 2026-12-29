@@ -56,18 +56,44 @@ final class DesktopScanner {
     /// When we saw each file being opened. macOS doesn't record this for web links
     /// and some other items. Kept in our preferences, not on the files.
     private var openedAt: [String: Date]
+    /// The number the disk knows each of those files by, which a new name doesn't change.
+    private var openedIDs: [String: Int]
     private let defaults: UserDefaults
-    private static let openedKey = "openedAt"
+    private static let openedKey = "openedAt", idsKey = "openedIDs"
 
     init(folder: URL = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask)[0], defaults: UserDefaults = .standard) {
         desktopURL = folder
         self.defaults = defaults
         openedAt = defaults.dictionary(forKey: Self.openedKey) as? [String: Date] ?? [:]
+        openedIDs = defaults.dictionary(forKey: Self.idsKey) as? [String: Int] ?? [:]
     }
 
     func recordOpened(_ name: String, at date: Date = Date()) {
         openedAt[name] = date
-        defaults.set(openedAt, forKey: Self.openedKey)
+        openedIDs[name] = fileID(name)
+        saveOpened()
+    }
+
+    private func saveOpened() { defaults.set(openedAt, forKey: Self.openedKey); defaults.set(openedIDs, forKey: Self.idsKey) }
+
+    private func fileID(_ name: String) -> Int? {
+        let known = try? FileManager.default.attributesOfItem(atPath: desktopURL.appendingPathComponent(name).path)
+        return (known?[.systemFileNumber] as? NSNumber)?.intValue
+    }
+
+    /// Matches what's remembered to what's there now: renamed files keep their date, and files that
+    /// left are forgotten, so a later one with the same name starts clean.
+    private func updateOpened(_ names: Set<String>) {
+        let datesBefore = openedAt, idsBefore = openedIDs, left = openedAt.keys.filter { !names.contains($0) }
+        if left.contains(where: { openedIDs[$0] != nil }) {
+            let new = names.filter { openedAt[$0] == nil }
+            let byID = Dictionary(new.compactMap { name in fileID(name).map { ($0, name) } }) { a, _ in a }
+            for old in left { if let name = openedIDs[old].flatMap({ byID[$0] }) { openedAt[name] = openedAt[old] } }
+        }
+        for old in left { openedAt[old] = nil }
+        // Some apps save by putting a new file in the old one's place, and earlier versions kept only names.
+        openedIDs = Dictionary(uniqueKeysWithValues: openedAt.keys.compactMap { name in fileID(name).map { (name, $0) } })
+        if openedAt != datesBefore || openedIDs != idsBefore { saveOpened() }
     }
 
     private let keys: Set<URLResourceKey> = [
@@ -80,6 +106,7 @@ final class DesktopScanner {
             at: desktopURL, includingPropertiesForKeys: Array(keys), options: [.skipsHiddenFiles]
         ) else { return nil }
 
+        updateOpened(Set(urls.map(\.lastPathComponent)))
         var result: [String: DesktopFile] = [:]
         for url in urls {
             let name = url.lastPathComponent
@@ -95,11 +122,6 @@ final class DesktopScanner {
             result[name] = DesktopFile(
                 name: name, type: values?.contentType, isScreenshot: isScreenshot,
                 lastTouched: touched, daysIgnored: days, madeUp: demoAges)
-        }
-        // Forget files that left, so a later file with the same name starts clean.
-        if openedAt.keys.contains(where: { result[$0] == nil }) {
-            openedAt = openedAt.filter { result[$0.key] != nil }
-            defaults.set(openedAt, forKey: Self.openedKey)
         }
         return result
     }
