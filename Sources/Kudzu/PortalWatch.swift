@@ -77,7 +77,7 @@ final class PortalWatch: GameStage {
         guard on else { return swirl.removeAnimation(forKey: "turn") }
         guard swirl.animation(forKey: "turn") == nil, turns.count > 1 else { return }
         let a = CAKeyframeAnimation(keyPath: "contents")
-        a.values = turns; a.calculationMode = .discrete; a.duration = Double(turns.count) * 0.45; a.repeatCount = .infinity
+        a.values = turns; a.calculationMode = .discrete; a.duration = Double(turns.count) * 0.45; a.repeatCount = .infinity; a.slowly()
         swirl.add(a, forKey: "turn")
     }
 
