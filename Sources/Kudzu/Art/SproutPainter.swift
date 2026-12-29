@@ -50,42 +50,11 @@ enum SproutPainter {
             case (.blocks, 1): BlocksPainter.tree(b, x, y, 60 * big, style, seed: Int(seed % 91))
             case (.blocks, 2): BlocksPainter.mushroom(b, x - 5, y, 27 * big, style); BlocksPainter.mushroom(b, x + 13, y, 15 * big, style)
             case (.blocks, _): BlocksPainter.crystals(b, x, y, 36 * big, style)
-            case (.lawn, 0): tomatoes(b, x, y, 58 * big, style)   // nothing like the trumpets, which do more than stand there
-            case (.lawn, 1):   // a cabbage, fit for a prize
-                for i in 0..<9 { let a = -.pi * (0.06 + Double(i) * 0.11); BackdropPainter.leafBlade(b, x, y - 6, (24 - abs(Double(i) - 4)) * big, a, style, tone: i % 3) }
-                b.solid(CGPath(ellipseIn: CGRect(x: x - 12 * big, y: y - 23 * big, width: 24 * big, height: 22 * big), transform: nil), (.hex(0xD9F27A), .hex(0x8CC84B), .hex(0x5FA845)), style)
-                b.stroke(shape { p in for d in [-7.0, 0, 7] { p.move(to: pt(x, y - 2)); p.addQuadCurve(to: pt(x + d * big, y - 19 * big), control: pt(x + d * big * 1.3, y - 9 * big)) } }, .hex(0xC4E06A), 1.2)
-            case (.lawn, 2): LawnPainter.bramble(b, x, y, 42 * big, style)
-            case (.lawn, _):   // carrots, nearly ready
-                for (dx, h) in [(-15.0, 24.0), (0, 33), (15, 26)] {
-                    for a in [-2.2, -1.57, -0.95] { BackdropPainter.leafBlade(b, x + dx, y - 5, h * big * (a == -1.57 ? 1 : 0.75), a, style, tone: 1) }
-                    b.solid(CGPath(ellipseIn: CGRect(x: x + dx - 4.6, y: y - 9, width: 9.2, height: 10), transform: nil), (.hex(0xFFB866), .hex(0xF08A3C), .hex(0xB8501F)), style); LawnPainter.molehill(b, x + dx, y + 2, 15, style)
-                }
             case (.autumn, 0): mushroom(-3, 20, 10); mushroom(8, 12, 7)
             case (.autumn, _):
                 BackdropPainter.pumpkin(b, x, y, 16 * big, style)
                 for d in [-17.0, 15] { BackdropPainter.leaf(b, x + d, y - 2, 11, r.next(-0.4, 0.4), Int(r.next(0, 4)), style) }
             }
-        }
-    }
-
-    /// Tomatoes tied to a cane.
-    private static func tomatoes(_ b: Brush, _ x: Double, _ y: Double, _ h: Double, _ style: ArtStyle) {
-        let red: Shades = (.hex(0xFF8A6B), .hex(0xE0452F), .hex(0x9E2A22)), unripe: Shades = (.hex(0xD9F27A), .hex(0x8CC84B), .hex(0x5FA845))
-        b.stroke(shape { p in p.move(to: pt(x + 2, y)); p.addLine(to: pt(x + 2, y - h)) }, .hex(0x967149), 3)
-        b.stroke(shape { p in p.move(to: pt(x - 2, y)); p.addCurve(to: pt(x, y - h * 0.9), control1: pt(x - 7, y - h * 0.3), control2: pt(x + 8, y - h * 0.6)) }, .hex(0x2F8F4E), 3)
-        for i in 0..<5 {
-            let up: Double = y - h * (0.2 + 0.17 * Double(i)), long: Double = h * (0.38 - 0.045 * Double(i))
-            for side in [-1.0, 1.0] {
-                let angle: Double = side < 0 ? -.pi + 0.35 : -0.35
-                BackdropPainter.leafBlade(b, x + side, up, long, angle, style, tone: (i + (side < 0 ? 0 : 1)) % 3)
-            }
-        }
-        let fruit: [(Double, Double, Double, Shades)] = [(-10, 0.24, 6.4, red), (10, 0.34, 6, red), (-8, 0.52, 5.4, red), (8, 0.64, 4.6, unripe), (-4, 0.78, 3.8, unripe)]
-        for (dx, up, r, color) in fruit {
-            let cy: Double = y - h * up
-            b.solid(CGPath(ellipseIn: CGRect(x: x + dx - r, y: cy - r, width: r * 2, height: r * 1.9), transform: nil), color, style)
-            b.stroke(shape { p in for d in [-3.0, 0, 3] { p.move(to: pt(x + dx, cy - r + 0.5)); p.addLine(to: pt(x + dx + d, cy - r + 2.6)) } }, .hex(0x1F6B45), 1.3)
         }
     }
 
@@ -97,7 +66,6 @@ enum SproutPainter {
             case .jungle: TropicPainter.banana(b, 12, 17, 18, 0, style)
             case .bombsite: BombsitePainter.tin(b, 12, 22, 17, style)
             case .blocks: BlocksPainter.bone(b, 12, 17, 20, style)
-            case .lawn: LawnPainter.worm(b, 12, 20, 18, style)
             case .forest, .autumn:
                 turned(0.5, 14.5) {
                     b.solid(shape { p in p.move(to: pt(-4.6, -1.5)); p.addCurve(to: pt(0, 8), control1: pt(-5, 4), control2: pt(-2, 6.5)); p.addCurve(to: pt(4.6, -1.5), control1: pt(2, 6.5), control2: pt(5, 4)); p.closeSubpath() }, (.hex(0xF0C060), .hex(0xD9A04A), .hex(0x9A6A3A)), style)
@@ -125,7 +93,6 @@ enum SproutPainter {
             case .jungle: TropicPainter.banana(b, 12, 11, 17, 0.3, style)
             case .bombsite: BombsitePainter.casing(b, 12, 12, 17, 0.4, style)
             case .blocks: BlocksPainter.gem(b, 12, 12, 12, style)
-            case .lawn: b.isolated { b.ctx.translateBy(x: 12, y: 12); b.ctx.scaleBy(x: 1.6, y: 1.6); LawnPainter.seed(b, style) }
             case .forest: ForestPainter.cone(b, 12, 12, 16, 0.3, style)
             case .desert: BackdropPainter.blossom(b, 12, 12, 7, 0, style)
             case .snow: b.solid(CGPath(ellipseIn: CGRect(x: 5, y: 5, width: 14, height: 14), transform: nil), (.hex(0xFFFFFF), .hex(0xFFFFFF), .hex(0xB9D6EE)), style)

@@ -62,12 +62,6 @@ enum PerchPainter {
                 places(120, from: 0.4) { x, q, _ in BlocksPainter.mushroom(b, x, 0, 11 * q, style) }
                 places(230, from: 0.55) { x, q, r in BlocksPainter.tree(b, x, 1, r.next(22, 28) * q, style, seed: Int(x)) }
                 places(290, from: 0.65) { x, q, _ in BlocksPainter.crystals(b, x, 1, 17 * q, style) }
-            case .lawn:
-                b.solid(layer(6, 2.5), LawnPainter.soil, style)
-                places(9) { x, q, r in LawnPainter.tuft(b, x, 0, r.next(5, 10) * q, style, tone: Int(x) % 3) }
-                places(170, from: 0.3) { x, q, r in LawnPainter.grave(b, x, 1, r.next(17, 23) * q, Int(x) % 3, style) }
-                places(150, from: 0.45) { x, q, r in ZombiePainter.hand(b, x, 1, r.next(16, 21) * q, lean: r.next(-0.3, 0.3), style, seed: Int(x)); LawnPainter.molehill(b, x, 1, 15 * q, style) }
-                places(260, from: 0.6) { x, q, _ in LawnPainter.fence(b, x, 1, 5, 17 * q, style) }
             case .ocean:
                 b.solid(layer(6, 2.5), OceanPainter.sand, style)
                 places(105, from: 0.1) { x, q, r in
@@ -125,7 +119,6 @@ enum PerchPainter {
         switch scene {
         case .bombsite: return (200, 8, 54, 0.07)
         case .blocks: return (190, 8, 50, 0.06)
-        case .lawn: return (120, 4, 30, 0.07)
         case .forest, .autumn: return (210, 9, 52, 0.09)
         case .jungle: return (190, 13, 62, 0.09)
         case .spring: return (170, 15, 58, 0.09)

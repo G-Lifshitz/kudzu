@@ -20,7 +20,7 @@ struct JournalPage: View {
     @ObservedObject var settings: Settings
     /// The one you're in comes first.
     private var scenes: [Scene] {
-        let now = settings.scenery.scene(), order: [Scene] = [.jungle, .forest, .desert, .ocean, .snow, .spring, .summer, .autumn, .bombsite, .blocks, .lawn]
+        let now = settings.scenery.scene(), order: [Scene] = [.jungle, .forest, .desert, .ocean, .snow, .spring, .summer, .autumn, .bombsite, .blocks]
         return [now] + order.filter { $0 != now }
     }
 

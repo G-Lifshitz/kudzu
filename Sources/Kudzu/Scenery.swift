@@ -5,15 +5,15 @@ enum Scenery: String, CaseIterable {
     case jungle, forest, desert, ocean
     case winter = "snow"
     case spring, summer, autumn, seasonal
-    case bombsite, blocks, lawn
+    case bombsite, blocks
 
     static let places: [Scenery] = [.jungle, .forest, .desert, .ocean]
     static let seasons: [Scenery] = [.winter, .spring, .summer, .autumn, .seasonal]
 
     /// Never picked by `seasonal`.
-    static let games: [Scenery] = [.bombsite, .blocks, .lawn]
+    static let games: [Scenery] = [.bombsite, .blocks]
 
-    var title: String { self == .seasonal ? "Automatic" : self == .bombsite ? "Bomb Site" : self == .lawn ? "Zombie Lawn" : "\(self)".capitalized }
+    var title: String { self == .seasonal ? "Automatic" : self == .bombsite ? "Bomb Site" : "\(self)".capitalized }
 
     func scene(on date: Date = Date(), south: Bool = Scenery.isSouthern) -> Scene {
         switch self {
@@ -27,7 +27,6 @@ enum Scenery: String, CaseIterable {
         case .autumn: return .autumn
         case .bombsite: return .bombsite
         case .blocks: return .blocks
-        case .lawn: return .lawn
         case .seasonal:
             let month = Calendar(identifier: .gregorian).component(.month, from: date)
             // December starts winter in the north and summer in the south.
@@ -45,11 +44,11 @@ enum Scenery: String, CaseIterable {
 
 /// What's drawn.
 enum Scene: String, CaseIterable {
-    case jungle, forest, desert, snow, ocean, spring, summer, autumn, bombsite, blocks, lawn
+    case jungle, forest, desert, snow, ocean, spring, summer, autumn, bombsite, blocks
 
-    var title: String { self == .snow ? "Winter" : self == .bombsite ? "Bomb Site" : self == .lawn ? "Zombie Lawn" : rawValue.capitalized }
+    var title: String { self == .snow ? "Winter" : self == .bombsite ? "Bomb Site" : rawValue.capitalized }
 
-    var isGame: Bool { [.bombsite, .blocks, .lawn].contains(self) }
+    var isGame: Bool { [.bombsite, .blocks].contains(self) }
 
     /// The animal that lives in files ignored for three months, and runs along windows.
     var visitor: String {
@@ -62,7 +61,6 @@ enum Scene: String, CaseIterable {
         case .forest, .autumn: return "Squirrel"
         case .bombsite: return "Cat"
         case .blocks: return "Dog"
-        case .lawn: return "Mole"
         }
     }
 

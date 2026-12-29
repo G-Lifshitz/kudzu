@@ -57,7 +57,6 @@ enum BackdropPainter {
         case .autumn: return (.hex(0x8A4B22), .hex(0xC98A3E), .hex(0x7A3B17))
         case .bombsite: return (.hex(0xA87C4C), .hex(0xD3AC76), .hex(0x7E5A37))
         case .blocks: return (.hex(0x2F6B63), .hex(0x4B9384), .hex(0x565E6E))
-        case .lawn: return (.hex(0x3E7D45), .hex(0x74B04C), .hex(0x4A3E35))
         }
     }
 
@@ -70,14 +69,6 @@ enum BackdropPainter {
         }
         switch scene {
         case .snow, .blocks: break   // blocks come with their own
-        case .lawn:
-            each(120) { x, y in LawnPainter.molehill(b, x, y + r.next(8, max(10, min(depth, 26))), r.next(12, 20), style) }
-            each(style == .pixel ? 10 : 5) { x, y in LawnPainter.tuft(b, x, y, r.next(4, 8), style, tone: Int(r.next(0, 3))) }
-            each(150) { x, y in   // a dandelion the mower missed
-                let h = r.next(10, 15)
-                b.stroke(shape { p in p.move(to: pt(x, y + 2)); p.addLine(to: pt(x + 1, y - h)) }, .hex(0x8CC84B), 1.3)
-                if r.chance(0.5) { b.circle(x + 1, y - h, 3, .hex(0xFFC933)) } else { b.circle(x + 1, y - h, 3.8, .hex(0xFFFFFF, style == .pixel ? 1 : 0.75)); b.circle(x + 1, y - h, 1.1, .hex(0x967149)) }
-            }
         case .jungle, .spring:
             let blades: [CGColor] = scene == .jungle ? [.hex(0x2F8F4E), .hex(0x1F6B45), .hex(0x5FA845)] : [.hex(0x8CC84B), .hex(0x5FA845), .hex(0xC4E06A)]
             each(style == .pixel ? 9 : 4.5) { x, y in
@@ -190,15 +181,6 @@ enum BackdropPainter {
             Prop(width: 150, height: 146, spots: [0.9, 0.76, 0.33]) { b, s in
                 BlocksPainter.tree(b, 58, 146, 140, s); BlocksPainter.tree(b, 118, 146, 84, s, seed: 2)
                 BlocksPainter.cube(b, 90, 146, 15, BlocksPainter.slate, s, seed: 6, flecks: BlocksPainter.copper.light); BlocksPainter.mushroom(b, 28, 146, 15, s)
-            }]
-        case .lawn: return [
-            Prop(width: 216, height: 172, spots: [0.1, 0.89, 0.27]) { b, s in LawnPainter.cottage(b, 104, 170, 196, 164, s); LawnPainter.tuft(b, 14, 170, 12, s); LawnPainter.tuft(b, 198, 170, 14, s, tone: 1) },
-            Prop(width: 170, height: 84, spots: [0.9, 0.75, 0.33]) { b, s in
-                for (x, h) in [(40.0, 58.0), (58, 70), (120, 62)] {   // hollyhocks behind it
-                    b.stroke(shape { p in p.move(to: pt(x, 82)); p.addQuadCurve(to: pt(x + 3, 82 - h), control: pt(x - 3, 82 - h / 2)) }, LawnPainter.leaf.main, 2.4)
-                    for i in 0..<5 { BackdropPainter.blossom(b, x + (i % 2 == 0 ? 3.4 : -3), 86 - h + Double(i) * 8, 6 - Double(4 - i) * 0.5, Int(x) % 3, s) }
-                }
-                LawnPainter.fence(b, 78, 82, 9, 42, s); LawnPainter.letterbox(b, 151, 82, 52, s)
             }]
         case .autumn: return [Prop(width: 100, height: 60, spots: [0.09, 0.9, 0.3]) { b, s in pumpkin(b, 40, 58, 25, s); pumpkin(b, 80, 59, 14, s) }]
         }
@@ -313,12 +295,6 @@ enum BackdropPainter {
             return [(0xEBCB95, 3.0, 20.0, 1.6), (0xFFF0D0, 2, 13, 1.6)].map { c, size, speed, rate in Drift(picture: bit { $0.circle(8, 8, 6, .hex(UInt32(c))) }, size: size, speed: speed, alpha: 0.6, rate: rate) }
         case .blocks:
             return [(BlocksPainter.copper, 9.0), ((.hex(0xF0B060), .hex(0xD9863F), .hex(0x9A4E28)), 7)].map { c, size in Drift(picture: bit { BlocksPainter.tile($0, 3, 3, 10, 10, c, style, texel: 5, rough: 0.8, shadow: false) }, size: size, speed: 32, alpha: 0.95, rate: 0.2) }
-        case .lawn:
-            let seed = bit { b in   // on its little umbrella
-                b.stroke(shape { p in p.move(to: pt(8, 14)); p.addLine(to: pt(8, 7)); for d in [-5.0, -2.6, 0, 2.6, 5] { p.move(to: pt(8, 7)); p.addLine(to: pt(8 + d, 2.4 + abs(d) * 0.4)) } }, .hex(0xFFFFFF), style == .pixel ? 2 : 1)
-                b.oval(8, 14, 1.1, 1.8, .hex(0x967149))
-            }
-            return [Drift(picture: seed, size: 13, speed: 17, alpha: 0.9, rate: 0.16), Drift(picture: seed, size: 8, speed: 11, alpha: 0.6, rate: 0.14)]
         case .forest:
             return [0x9A5A2A, 0x5FA845].map { c in Drift(picture: bit { ForestPainter.needle($0, 8, 8, 13, 0.9, .hex(UInt32(c)), style) }, size: 13, speed: 34, alpha: 0.95, rate: 0.3) }
         case .jungle, .desert, .summer: return []
@@ -338,7 +314,6 @@ enum BackdropPainter {
         case .snow: return dots([0xFFFFFF, 0xFFFFFF, 0xE3F1FC], 8)
         case .bombsite: return dots([0xEBCB95, 0xCDA068, 0x9C7447], 5.5)
         case .blocks: return dots([0x4B9384, 0x8CC9AE, 0x6C5837], 7, square: true)
-        case .lawn: return dots([0x967149, 0x6C5837, 0x8CC84B], 6)
         case .desert, .summer: return dots([0xF7DCA4, 0xEBC07C, 0xC98C4C], 5)
         case .jungle: return dots([0x5FA845, 0x2F8F4E, 0x8CC84B], 6)
         case .ocean, .spring, .autumn, .forest: return drifts(scene, style).compactMap { d in d.picture.map { ($0, d.size) } }
@@ -392,7 +367,7 @@ enum BackdropPainter {
     /// A plain sky, or water, for where there's no wallpaper.
     static func sky(_ b: Brush, _ scene: Scene, width: Double, height: Double) {
         let c: (UInt32, UInt32) = [.jungle: (0x2B6B5A, 0xA8D8A0), .forest: (0x5E93A8, 0xDCE8D2), .desert: (0x5DA9D6, 0xFBE3B5), .snow: (0x5B7FA8, 0xC4D9EC), .ocean: (0x1A6FA8, 0x6CC9D8),
-                                    .summer: (0x3FA9E0, 0xCDEFF5), .spring: (0x7CC4F0, 0xDDF3E6), .autumn: (0x8AA8C0, 0xF7D9A8), .bombsite: (0x5F8296, 0xE6CFA2), .blocks: (0x4A7F9E, 0xC9DDD2), .lawn: (0x54719A, 0xF0CFA6)][scene]!
+                                    .summer: (0x3FA9E0, 0xCDEFF5), .spring: (0x7CC4F0, 0xDDF3E6), .autumn: (0x8AA8C0, 0xF7D9A8), .bombsite: (0x5F8296, 0xE6CFA2), .blocks: (0x4A7F9E, 0xC9DDD2)][scene]!
         b.fill(CGPath(rect: CGRect(x: 0, y: 0, width: width, height: height), transform: nil), [(0, .hex(c.0)), (1, .hex(c.1))], from: .zero, to: pt(0, height))
     }
 

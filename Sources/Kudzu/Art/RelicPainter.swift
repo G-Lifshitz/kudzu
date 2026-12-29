@@ -22,13 +22,12 @@ enum RelicPainter {
         case .autumn: return (.hex(0xA39384), .hex(0x72645A), .hex(0x3D3431))
         case .bombsite: return (.hex(0xC9A878), .hex(0x967149), .hex(0x563C26))
         case .blocks: return (.hex(0x9AA2AE), .hex(0x6A7382), .hex(0x3A3F4C))
-        case .lawn: return (.hex(0xAEB6BC), .hex(0x7A8490), .hex(0x444B58))
         }
     }
     /// What has grown, or fallen, on top.
     private static func cover(_ scene: Scene) -> (CGColor, CGColor) {
         switch scene {
-        case .jungle, .forest, .spring, .lawn: return (.hex(0x5C8A3A), .hex(0x35602F))
+        case .jungle, .forest, .spring: return (.hex(0x5C8A3A), .hex(0x35602F))
         case .desert: return (.hex(0xE8C48A), .hex(0xC99A5E))
         case .ocean: return (.hex(0x3D9C82), .hex(0x1F6560))
         case .snow: return (.hex(0xFFFFFF), .hex(0xC4DBEE))
@@ -42,7 +41,7 @@ enum RelicPainter {
         switch scene {
         case .desert, .summer, .autumn, .bombsite: return .hex(0xFFB03B)
         case .ocean, .snow: return .hex(0x6FE3FF)
-        case .blocks, .lawn: return .hex(0xD9F27A)
+        case .blocks: return .hex(0xD9F27A)
         default: return .hex(0x7CF2B0)
         }
     }
@@ -277,14 +276,6 @@ enum RelicPainter {
             for x in [-24.0, 0, 21] { b.fill(BlocksPainter.rect(x, -35, 3, 20), rust.dark) }
             for x in [-20.0, 9] { BlocksPainter.tile(b, x, -16, 12, 12, (steel.main, steel.dark, ink), style, seed: 5, rough: 0.5); b.fill(BlocksPainter.rect(x + 4, -12, 4, 4), steel.light) }
             BlocksPainter.moss(b, -31, -40, 26, 6, style, seed: 3); tufts(b, scene, &r, 36)
-        case .lawn:   // a barrow somebody never emptied
-            b.stroke(shape { p in p.move(to: pt(-20, -20)); p.addLine(to: pt(40, -33)) }, wood.dark, 4.4); b.stroke(shape { p in p.move(to: pt(14, -18)); p.addLine(to: pt(18, 1)) }, wood.main, 4)
-            for (x, y, s) in [(-12.0, -31.0, 9.0), (2, -34, 11), (13, -31, 8)] { b.solid(CGPath(ellipseIn: CGRect(x: x - s, y: y - s * 0.7, width: s * 2, height: s * 1.5), transform: nil), LawnPainter.soil, style) }
-            for (i, x) in [-14.0, -4, 6, 15].enumerated() { let h = [18.0, 25, 20, 13][i]; b.stroke(shape { p in p.move(to: pt(x, -34)); p.addLine(to: pt(x + 1, -34 - h * 0.7)) }, LawnPainter.leaf.main, 1.8); BackdropPainter.leafBlade(b, x, -36, 9, i % 2 == 0 ? -0.5 : -2.6, style, tone: i % 3); BackdropPainter.blossom(b, x + 1, -35 - h * 0.7, 5.6, i % 3, style) }
-            solid(rust) { p in p.addLines(between: [pt(-30, -33), pt(25, -33), pt(15, -11), pt(-15, -11)]) }
-            b.stroke(shape { p in p.move(to: pt(-30, -33)); p.addLine(to: pt(25, -33)) }, rust.light, 2.4); crack(b, rust, [(4, -31), (1, -23), (5, -16)])
-            b.stroke(CGPath(ellipseIn: CGRect(x: -31, y: -17, width: 18, height: 18), transform: nil), ink, 4); b.circle(-22, -8, 3, steel.main)
-            grown(b, scene, &r, 4, -12, 16, 4); tufts(b, scene, &r, 32)
         case .summer:   // what's left of a boat
             for (x, tall) in [(24.0, 26.0), (12, 38), (-1, 47), (-14, 54)] {
                 b.stroke(shape { p in p.move(to: pt(x, 2)); p.addQuadCurve(to: pt(x - 7, -tall), control: pt(x + 10, -tall * 0.55)) }, wood.dark, 6)

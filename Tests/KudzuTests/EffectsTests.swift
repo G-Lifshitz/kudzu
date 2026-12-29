@@ -101,7 +101,7 @@ final class EffectsTests: XCTestCase {
     }
 
     func testDetailsAreListedOnlyWithWhatTheyBelongTo() {
-        for (scene, parent, details) in [(Scene.bombsite, Effect.shootout, [Effect.bomb]), (.blocks, .monsters, [.dispenser]), (.lawn, .zombies, [.sharpshooters, .mower])] {
+        for (scene, parent, details) in [(Scene.bombsite, Effect.shootout, [Effect.bomb]), (.blocks, .monsters, [.dispenser])] {
             var s = Switches()
             let all = Effect.byDay.filter { $0.name(in: scene) != nil }
             XCTAssertEqual(s.listed(Effect.byDay, in: scene), all)

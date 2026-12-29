@@ -61,7 +61,6 @@ final class Backdrop {
         dressForWorld()
         if effects.contains(.residents) { residents = Residents(self) }
         if scene == .bombsite, effects.contains(.shootout) { game = Shootout(self) }
-        if scene == .lawn, effects.contains(.zombies) { game = LawnWatch(self) }
         if scene == .blocks, effects.contains(.monsters), !props.isEmpty { game = PortalWatch(self) }
     }
 
@@ -157,7 +156,7 @@ final class Backdrop {
         all.add(fade, forKey: "fade")
         addCreatures(to: all)
         if !world.hot { switch scene {
-        case .jungle, .forest, .spring, .summer, .autumn, .blocks, .lawn: if effects.contains(.fireflies), world.light == .dusk || isNight { all.addSublayer(fireflies()) }
+        case .jungle, .forest, .spring, .summer, .autumn, .blocks: if effects.contains(.fireflies), world.light == .dusk || isNight { all.addSublayer(fireflies()) }
         case .ocean where effects.contains(.fish):
             for (i, kind) in OceanPainter.Fish.allCases.enumerated() { all.addSublayer(fish(kind, i)) }
         default: break
