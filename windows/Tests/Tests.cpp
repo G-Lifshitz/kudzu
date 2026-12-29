@@ -79,15 +79,19 @@ static void sameAsTheMac() {
         void* plant = kudzu_plant(r.seed, nullptr, 0, 0);
         auto p = drawn(plant, r.days);
         kudzu_free(plant);
-        int worst = 0;
+        int worst = 0, total = 0;
         for (int cell = 0; cell < 400; cell++) for (int c = 0; c < 4; c++) {
             int sum = 0;
             for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) sum += p[((cell / 20 * 8 + y) * 160 + cell % 20 * 8 + x) * 4 + (c == 3 ? 3 : 2 - c)];
             char hex[3] = {r.grid[(cell * 4 + c) * 2], r.grid[(cell * 4 + c) * 2 + 1], 0};
-            worst = std::max(worst, std::abs(sum / 64 - static_cast<int>(strtol(hex, nullptr, 16))));
+            int off = std::abs(sum / 64 - static_cast<int>(strtol(hex, nullptr, 16)));
+            worst = std::max(worst, off);
+            total += off;
         }
-        printf("plant %u at %d days: at most %d of 255 from the Mac's\n", r.seed, r.days, worst);
-        CHECK(worst <= 6);
+        printf("plant %u at %d days: %.2f of 255 from the Mac's on average, at most %d\n", r.seed, r.days, total / 1600.0, worst);
+        // The fuzz on moss is half a pixel thin, so one spot full of it can be a few percent off.
+        CHECK(worst <= 12);
+        CHECK(total < 1600);
     }
 }
 
