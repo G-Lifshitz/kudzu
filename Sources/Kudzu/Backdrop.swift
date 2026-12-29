@@ -23,6 +23,8 @@ final class Backdrop {
     private var toppingLayers: [String: CALayer] = [:]
     private var icons: [String: BackdropIcon] = [:]
     private var depth: Double?, placed = false
+    /// The ground without holes, and the icons it has holes for.
+    private var wholeGround: CGImage?, holes: [CGRect] = []
     private(set) var moving: CALayer?
     var isMoving: Bool { moving != nil }
 
@@ -88,8 +90,11 @@ final class Backdrop {
             depth = room
             let height = floor + room + BackdropPainter.headroom
             ground.frame = CGRect(x: 0, y: 0, width: size.width, height: height)
-            if effects.contains(.hills) { ground.contents = lit(BackdropPainter.ground(scene, width: size.width, height: height, depth: room, style: style, scale: pixelsPerPoint)) }
+            if effects.contains(.hills) { wholeGround = lit(BackdropPainter.ground(scene, width: size.width, height: height, depth: room, style: style, scale: pixelsPerPoint)) }
+            ground.contents = wholeGround; holes = []
         }
+        let buried = frames.values.filter { Double($0.minY) - 40 < floor + room - 0.5 }.sorted { $0.minX < $1.minX }
+        if buried != holes { holes = buried; ground.contents = groundWithHoles() }
         let now = Array(frames.values).sorted { ($0.minX, $0.minY) < ($1.minX, $1.minY) }
         guard now != iconFrames || !placed else { return }
         iconFrames = now; placed = true
@@ -101,6 +106,23 @@ final class Backdrop {
         placeVisit()
         // Smoke, snores and whatever rolls by belong to things that aren't there any more.
         if isMoving, was != standing { setMoving(false); setMoving(true) }
+    }
+
+    /// The ground can't go lower than the Dock, but an icon can be dropped there. It's
+    /// left out around those and their names, or nobody would find them again.
+    private func groundWithHoles() -> CGImage? {
+        guard !holes.isEmpty, let wholeGround, let b = Brush(width: Double(ground.frame.width), height: Double(ground.frame.height), scale: pixelsPerPoint) else { return wholeGround }
+        let height = Double(ground.frame.height)
+        b.draw(wholeGround, x: 0, y: 0, width: Double(ground.frame.width), height: height)
+        b.ctx.setBlendMode(.destinationOut)
+        if style != .pixel { b.ctx.setShadow(offset: .zero, blur: 7 * pixelsPerPoint, color: .rgb(0, 0, 0, 1)) }
+        for f in holes {
+            let top = height - Double(f.maxY) - 6, side = 16.0
+            // Past the bottom, so that only the top has corners.
+            let hole = CGRect(x: Double(f.minX) - side, y: top, width: Double(f.width) + side * 2, height: height - top + 30)
+            b.fill(CGPath(roundedRect: hole, cornerWidth: style == .pixel ? 0 : 14, cornerHeight: style == .pixel ? 0 : 14, transform: nil), .rgb(0, 0, 0, 1))
+        }
+        return b.image
     }
 
     /// Where the things are that something moving starts from.
