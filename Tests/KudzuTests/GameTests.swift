@@ -25,6 +25,7 @@ final class GameTests: XCTestCase {
     func testOnlyWhereItBelongs() {
         for scene in Scene.allCases { XCTAssertEqual(desktop(scene).game != nil, scene.isGame, "\(scene)") }
         XCTAssertNil(desktop(.bombsite, effects: Effects.all.subtracting([.shootout])).game)
+        XCTAssertNil(desktop(.blocks, effects: Effects.all.subtracting([.monsters])).game)
     }
 
     // MARK: Shootout
@@ -124,5 +125,99 @@ final class GameTests: XCTestCase {
         _ = with.act()
         XCTAssertNotNil(with.bombLayer)
         XCTAssertFalse(one === two)
+    }
+
+    // MARK: Portal
+
+    private func portal(_ width: Double = 1512, effects: Effects = Effects.all.subtracting([.roller, .drift]), light: World.Light = .day) throws -> (Backdrop, PortalWatch) {
+        let b = Backdrop(.blocks, .botanical, size: CGSize(width: width, height: 900), floor: 60, pixelsPerPoint: 1, world: World(light: light), effects: effects)
+        b.show([]) { $0 }
+        return (b, try XCTUnwrap(b.game as? PortalWatch))
+    }
+
+    func testPortalLeavesNothingBehind() throws {
+        let (b, game) = try portal()
+        b.setMoving(true)
+        let count = b.planted.sublayers?.count
+        for act in ["grumble", "gulper", "stilts", "wander", "gift", "seenOff"] {
+            let long = try XCTUnwrap(game.perform(act), act)
+            XCTAssertGreaterThan(long, 3, act); XCTAssertLessThan(long, 25, act)
+            XCTAssertNotNil(game.mob.animation(forKey: "ways"), act)
+            game.halt()
+            XCTAssertTrue(game.air.sublayers?.isEmpty ?? true, act)
+            XCTAssertNil(game.mob.animationKeys(), act); XCTAssertEqual(game.mob.opacity, 0, act)
+            XCTAssertEqual(b.planted.sublayers?.count, count, act)
+        }
+        b.setMoving(false)
+        XCTAssertNil(game.swirl.animation(forKey: "turn"), "it keeps still too")
+    }
+
+    /// The light in the portal creeps, it doesn't flicker.
+    func testSwirlIsSlow() throws {
+        let (b, game) = try portal()
+        b.setMoving(true)
+        let a = try XCTUnwrap(game.swirl.animation(forKey: "turn") as? CAKeyframeAnimation)
+        XCTAssertLessThanOrEqual(Double(a.values?.count ?? 0) / a.duration, 3)
+        b.setMoving(false)
+    }
+
+    func testDispenserHasItsOwnSwitch() throws {
+        let (one, with) = try portal(), (two, without) = try portal(effects: Effects.all.subtracting([.dispenser]))
+        XCTAssertNotNil(with.dispenser); XCTAssertNil(without.dispenser)
+        for _ in 0..<12 { without.halt(); XCTAssertNotNil(without.act(), "they still come out for a look") }
+        XCTAssertNotNil(one.game); XCTAssertNotNil(two.game)
+    }
+
+    /// Whichever side the portal is on, the dispenser faces it from the middle of the desktop.
+    func testDispenserKeepsItsDistance() throws {
+        for width in [1100.0, 1512, 2560] { for light in [World.Light.day, .night] {
+            let (b, game) = try portal(width, light: light), d = try XCTUnwrap(game.dispenser), door = try XCTUnwrap(b.props.first?.1)
+            XCTAssertFalse(d.isHidden)
+            XCTAssertGreaterThan(abs(d.position.x - door.position.x), 190, "\(width) \(light)")
+            if let s = b.sleeper { XCTAssertGreaterThan(abs(d.position.x - s.position.x), 60, "\(width) not on the sleeping dog") }
+        } }
+    }
+
+    func testStaysInWithoutRoom() throws {
+        let (b, game) = try portal(260)
+        XCTAssertNil(game.act()); XCTAssertEqual(game.dispenser?.isHidden, true); XCTAssertNotNil(b.game)
+    }
+
+    func testClickingThePortalCallsOne() throws {
+        let (b, game) = try portal()
+        let door = try XCTUnwrap(b.props.first?.1), p = pt(door.frame.minX + game.swirl.frame.midX, door.frame.minY + game.swirl.frame.midY)
+        XCTAssertNotEqual(b.target(at: p), .game, "while nothing moves it's only a stone")
+        b.setMoving(true)
+        XCTAssertEqual(b.target(at: p), .game)
+        XCTAssertNil(game.mob.animation(forKey: "ways"))
+        b.press(at: p)
+        XCTAssertNotNil(game.mob.animation(forKey: "ways"))
+        b.setMoving(false)
+    }
+
+    func testDogComesWhenItsNeeded() throws {
+        let (b, _) = try portal()
+        b.setMoving(true)
+        let dogs = try XCTUnwrap(b.residents), x = try XCTUnwrap(dogs.list.first?.x) - 120
+        XCTAssertTrue(dogs.canChase(x))
+        XCTAssertGreaterThan(try XCTUnwrap(dogs.chase(x)), 0)
+        XCTAssertTrue(dogs.list.contains { abs($0.x - x) < 50 })
+        b.setMoving(false)
+        XCTAssertFalse(dogs.canChase(x))
+    }
+
+    /// Every monster looks different, and none is cut off.
+    func testMonstersAreWhole() throws {
+        for style in ArtStyle.allCases {
+            var all = Set<Data>()
+            for m in BlocksPainter.Monster.allCases { for s in BlocksPainter.Stride.allCases {
+                let image = try XCTUnwrap(BlocksPainter.monster(m, s, style: style, scale: 1)), w = image.width, h = image.height, row = image.bytesPerRow
+                let data = try XCTUnwrap(image.dataProvider?.data as Data?)
+                all.insert(data)
+                func solid(_ x: Int, _ y: Int) -> Bool { data[y * row + x * 4 + 3] > 40 }
+                XCTAssertFalse((0..<w).contains { solid($0, 0) } || (0..<h).contains { solid(0, $0) || solid(w - 1, $0) }, "\(m) \(s) \(style)")
+            } }
+            XCTAssertEqual(all.count, 9, "\(style)")
+        }
     }
 }
