@@ -224,6 +224,12 @@ for (name, drop) in [("to the ground.txt", ground), ("to the middle.txt", CGPoin
     } else { note("Drag \(name.dropLast(4)) from a window over the ground", false, "couldn't find the file in the window") }
     look("dragged \(name.dropLast(4))")
     script("tell application \"Finder\" to close windows"); wait(1)
+    // It's no use there if nobody can see it.
+    if exists(name), let p = icon(name) {
+        glide(to: CGPoint(x: screen.midX, y: 300)); wait(0.5)
+        let seen = paper(at: p); look("\(name.dropLast(4)) seen")
+        note("The file dropped \(name.dropLast(4)) can be seen", seen > 0.4, String(format: "%.0f%% of it, icon at ", seen * 100) + "\(p)")
+    } else { note("The file dropped \(name.dropLast(4)) can be seen", false, "the app doesn't know where it is") }
 }
 for n in ["to the ground.txt"] { try? files.removeItem(at: desktop.appendingPathComponent(n)) }
 
