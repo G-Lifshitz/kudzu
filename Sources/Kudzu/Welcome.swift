@@ -91,11 +91,11 @@ struct WelcomeView: View {
             VStack(alignment: .leading, spacing: 16) {
                 step("folder", "Desktop folder", desktopText, granted: model.desktop == .granted) {
                     Button(model.desktop == .denied ? "Open Settings…" : "Allow…", action: model.askForDesktop)
-                        .disabled(model.desktop == .asking)
+                        .disabled(model.desktop == .asking).accessibilityLabel(model.desktop == .denied ? "Open Settings for the Desktop folder" : "Allow Desktop folder")
                 }
                 Divider()
                 step("accessibility", "Accessibility", "To see where each icon is, so plants grow in the right place.", granted: model.accessibility) {
-                    Button("Allow…", action: model.askForAccessibility)
+                    Button("Allow…", action: model.askForAccessibility).accessibilityLabel("Allow Accessibility")
                 }
                 Divider()
                 row("power", "Open at login", LoginItem.isInstalled ? "So it's always there." : "Move the app to your Applications folder first.") {
