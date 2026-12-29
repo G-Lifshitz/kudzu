@@ -24,7 +24,7 @@ cmd /c "`"$vs\VC\Auxiliary\Build\vcvarsall.bat`" $arch >nul && set" | ForEach-Ob
 }
 
 # The quick part first, so that mistakes show soon.
-$cpp = @("/nologo", "/std:c++20", "/O1", "/GL", "/W4", "/WX", "/wd4458", "/EHsc", "/MD", "/utf-8", "/permissive-", "/DUNICODE", "/D_UNICODE", "/D_WIN32_WINNT=0x0A00")
+$cpp = @("/nologo", "/std:c++20", "/O1", "/GL", "/W4", "/WX", "/wd4458", "/EHsc", "/MT", "/utf-8", "/permissive-", "/DUNICODE", "/D_UNICODE", "/D_WIN32_WINNT=0x0A00")
 Push-Location "$here\App"
 Run rc /nologo /fo "$obj\Kudzu.res" Kudzu.rc
 Run cl @cpp /c "/Fo$obj\" main.cpp Garden.cpp Desktop.cpp Sheet.cpp Ages.cpp
@@ -65,6 +65,10 @@ $found | Out-Host
 $swiftrt = @($found | Where-Object { $_ -match "swiftrtT" }) + @($found) | Select-Object -First 1
 if (!$swiftrt) { Get-ChildItem $runtime -Recurse | ForEach-Object FullName | Out-Host; throw "No swiftrt.obj" }
 
+# Everything of Visual C++'s own goes into the program, and the part that comes with every Windows 10 and 11 doesn't.
+# Otherwise people would have to install a runtime first.
+$paths += "/NODEFAULTLIB:msvcrt.lib", "/NODEFAULTLIB:msvcprt.lib", "/NODEFAULTLIB:vcruntime.lib", "/NODEFAULTLIB:libucrt.lib", "/DEFAULTLIB:libcmt.lib", "/DEFAULTLIB:libcpmt.lib", "/DEFAULTLIB:libvcruntime.lib", "/DEFAULTLIB:ucrt.lib", "/IGNORE:4217,4286"
+
 $objects = "main", "Garden", "Desktop", "Sheet", "Ages" | ForEach-Object { "$obj\$_.obj" }
 Run link /nologo /LTCG /OPT:REF /OPT:ICF @paths @objects "$obj\Kudzu.res" $swiftrt @libraries /SUBSYSTEM:WINDOWS /MANIFEST:NO "/OUT:$out\Kudzu.exe"
 if ($Test) {
@@ -72,4 +76,6 @@ if ($Test) {
     Run "$out\KudzuTests.exe"
 }
 Get-ChildItem $out -File | Format-Table Name, Length
-Run dumpbin /nologo /dependents "$out\Kudzu.exe"
+$needs = dumpbin /nologo /dependents "$out\Kudzu.exe" | Where-Object { $_ -match "^\s+\S+\.dll$" } | ForEach-Object Trim
+"Needs: $($needs -join ', ')"
+if ($needs -match "VCRUNTIME|MSVCP|swift|Foundation") { throw "Kudzu.exe needs something that doesn't come with Windows" }

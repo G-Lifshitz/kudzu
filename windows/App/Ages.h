@@ -24,7 +24,10 @@ public:
 private:
     /// Shortcuts and programs by full path, in lower case.
     std::map<std::wstring, Moment> started;
-    std::wstring recent;
+    struct Link { Moment written; std::wstring target; };
+    /// Explorer's own shortcuts to the documents it opened, by file name.
+    std::map<std::wstring, Link> links;
+    std::map<std::wstring, Moment> documents;
 };
 
 std::wstring rot13(std::wstring s);

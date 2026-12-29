@@ -15,7 +15,7 @@ public:
         HWND host = nullptr, list = nullptr;
     };
 
-    /// Sends `message` to `owner` whenever `take` has something new.
+    /// Sends `message` to `owner` whenever `take` has something new, or with a 1 if there is no desktop to look at.
     Garden(HWND owner, UINT message);
     ~Garden();
     void look();

@@ -88,7 +88,7 @@ bool Garden::scan(bool show, bool old) {
         return true;
     }
     auto desktop = readDesktop();
-    if (!desktop) { note(L"no desktop"); return false; }
+    if (!desktop) { note(L"no desktop"); PostMessageW(owner, message, 1, 0); return false; }
     double asked = since(start);
     host = desktop->host; list = desktop->list;
     openings.refresh();

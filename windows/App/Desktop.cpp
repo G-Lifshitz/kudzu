@@ -51,6 +51,8 @@ std::optional<DesktopView> readDesktop() {
         folder->GetSpacing(&spacing);
         note(L"icon size %d, display %u dpi, view %u dpi, spacing %d,%d", points, dpi, GetDpiForWindow(out.view), spacing.x, spacing.y);
     }
+    // What Explorer gives as an icon's position is a little above where it draws it.
+    int down = MulDiv(5, GetDpiForWindow(out.view), 96);
     if (FAILED(folder->ItemCount(SVGIO_ALLVIEW, &count))) return std::nullopt;
     if (out.hidden) return out;
 
@@ -70,6 +72,7 @@ std::optional<DesktopView> readDesktop() {
         CoTaskMemFree(path);
         icon.name = PathFindFileNameW(icon.path.c_str());
         ClientToScreen(out.list, &at);
+        at.y += down;
         icon.frame = {at.x, at.y, at.x + out.iconSize, at.y + out.iconSize};
         icon.item = item;
         out.icons.push_back(std::move(icon));

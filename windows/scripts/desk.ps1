@@ -134,6 +134,9 @@ public static class Desk {
         var set = new byte[24]; Put(set, 0, -4); Put(set, 4, 24); Array.Copy(paths, 0, set, 8, 12); Put(set, 20, want);
         return want > most ? "not allowed, most is " + all[most - least] : "set " + DisplayConfigSetDeviceInfo(set) + ", was " + all[now - least];
     }
+    [DllImport("ntdll.dll")] static extern int NtSuspendProcess(IntPtr p);
+    [DllImport("ntdll.dll")] static extern int NtResumeProcess(IntPtr p);
+    public static void Freeze(IntPtr process, bool on) { if (on) NtSuspendProcess(process); else NtResumeProcess(process); }
     static IntPtr Open(string p, bool write) { return CreateFileW(p, write ? 0x180u : 0x80u, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero); }
     /// All four dates, the one Windows hides included.
     public static void Age(string path, double days) {
@@ -155,9 +158,14 @@ $public = [Environment]::GetFolderPath("CommonDesktopDirectory")
 function Say($text) { "[$((Get-Date).ToString('HH:mm:ss'))] $text" | Tee-Object -Append (Join-Path $script:Out "notes.txt") | Out-Host }
 function Shoot($name) { [Desk]::Picture((Join-Path $script:Out "$name.png")); Say "picture $name; plants: $([Desk]::Plants())" }
 
+function Set-Key($path, $name, $value) { New-Item -Force $path | Out-Null; Set-ItemProperty $path $name $value -Type DWord }
 function Clear-Desk {
-    # Windows 11 asks about privacy before it shows the desktop the first time.
+    # Windows 11 asks about privacy before it shows the desktop, and again whenever Explorer starts.
+    Set-Key "HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE" "DisablePrivacyExperience" 1
+    Set-Key "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\UserProfileEngagement" "ScoobeSystemSettingEnabled" 0
+    Set-Key "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers" "DisableAutoplay" 1
     Get-Process | Where-Object { $_.Name -match "OOBE|^WWAHost$|FirstLogonAnim" } | Stop-Process -Force -ErrorAction SilentlyContinue
+    Get-Process wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep 1
     [Desk]::Clear(); Start-Sleep 1; [Desk]::Clear()
     [Desk]::Keys(0x1B); Start-Sleep 1   # the Start menu
@@ -181,6 +189,12 @@ function New-Files {
     $shell = New-Object -ComObject WScript.Shell
     $s = $shell.CreateShortcut((Join-Path $desktop "Calculator.lnk")); $s.TargetPath = "$env:windir\System32\calc.exe"; $s.Save()
     [Desk]::Age((Join-Path $desktop "Calculator.lnk"), 70)
+}
+
+# An ordinary window to put in front of the desktop.
+function Start-Window($x, $y, $w, $h) {
+    $code = "Add-Type -A System.Windows.Forms; `$f = New-Object Windows.Forms.Form -Property @{ Text = 'An ordinary window'; StartPosition = 'Manual'; Left = $x; Top = $y; Width = $w; Height = $h }; [void]`$f.ShowDialog()"
+    Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile", "-EncodedCommand", ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code)))
 }
 
 $script:app = $null

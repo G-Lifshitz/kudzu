@@ -14,15 +14,14 @@ Sheet::~Sheet() {
     if (window && IsWindow(window)) DestroyWindow(window);
 }
 
-bool Sheet::make(HWND newHost, Layer layer) {
+bool Sheet::make(HWND newHost) {
     if (window && IsWindow(window)) DestroyWindow(window);
     shown.clear();
     frame = {};
     host = newHost;
-    bool child = layer == Layer::child;
     // Transparent to the mouse, never active, and not in the taskbar or Alt+Tab.
-    window = CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_NOPARENTNOTIFY, className, L"",
-                             child ? WS_CHILD : WS_POPUP, 0, 0, 0, 0, layer == Layer::bottom ? nullptr : host, nullptr, GetModuleHandleW(nullptr), nullptr);
+    window = CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, className, L"",
+                             WS_POPUP, 0, 0, 0, 0, host, nullptr, GetModuleHandleW(nullptr), nullptr);
     if (!window) note(L"no window: %u", GetLastError());
     return window != nullptr;
 }
@@ -43,8 +42,8 @@ static void lay(const PlantPicture& p, uint8_t* to, const RECT& frame, const REC
     }
 }
 
-void Sheet::show(const std::vector<PlantPicture>& plants, HWND newHost, Layer layer) {
-    if ((!window || !IsWindow(window) || newHost != host) && (plants.empty() || !make(newHost, layer))) return;
+void Sheet::show(const std::vector<PlantPicture>& plants, HWND newHost) {
+    if ((!window || !IsWindow(window) || newHost != host) && (plants.empty() || !make(newHost))) return;
     if (plants == shown) return;
 
     RECT all{}, dirty{};
@@ -69,7 +68,6 @@ void Sheet::show(const std::vector<PlantPicture>& plants, HWND newHost, Layer la
         for (auto& p : plants) lay(p, static_cast<uint8_t*>(bits), all, dirty);
         GdiFlush();
         POINT from{}, at{all.left, all.top};
-        if (layer == Layer::child) ScreenToClient(host, &at);
         SIZE size{width(all), height(all)};
         BLENDFUNCTION blend{AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
         RECT part = dirty;
@@ -81,7 +79,7 @@ void Sheet::show(const std::vector<PlantPicture>& plants, HWND newHost, Layer la
         u.pblend = &blend;
         u.dwFlags = ULW_ALPHA;
         u.prcDirty = same ? &part : nullptr;
-        if (!same) SetWindowPos(window, layer == Layer::child ? HWND_TOP : HWND_BOTTOM, at.x, at.y, size.cx, size.cy, SWP_NOACTIVATE | SWP_NOREDRAW);
+        if (!same) SetWindowPos(window, HWND_BOTTOM, at.x, at.y, size.cx, size.cy, SWP_NOACTIVATE | SWP_NOREDRAW);
         if (!UpdateLayeredWindowIndirect(window, &u)) note(L"picture refused: %u", GetLastError());
         if (!IsWindowVisible(window)) ShowWindow(window, SW_SHOWNOACTIVATE);
         SelectObject(dc, before);

@@ -27,7 +27,6 @@ enum : UINT_PTR { soonTimer = 1, slowTimer, retryTimer };
 static HWND mainWindow;
 static Garden* garden;
 static std::map<HMONITOR, Sheet> sheets;
-static Layer layer = Layer::child;
 static bool shown = true, pretendOld = false;
 static HWND host, list;
 static HWINEVENTHOOK hook;
@@ -51,6 +50,7 @@ static HICON makeLeaf(int side) {
     return made;
 }
 
+static bool trayed;
 static void tray(DWORD what) {
     NOTIFYICONDATAW n{sizeof n};
     n.hWnd = mainWindow;
@@ -61,7 +61,7 @@ static void tray(DWORD what) {
     n.uVersion = NOTIFYICON_VERSION_4;
     wcscpy_s(n.szTip, L"Kudzu");
     BOOL ok = Shell_NotifyIconW(what, &n);
-    if (what == NIM_ADD) { Shell_NotifyIconW(NIM_SETVERSION, &n); note(L"tray icon: %d", ok); }
+    if (what == NIM_ADD) { Shell_NotifyIconW(NIM_SETVERSION, &n); note(L"tray icon: %d", ok); trayed = ok; }
 }
 
 static void menu(POINT at) {
@@ -117,7 +117,7 @@ static void apply() {
     std::map<HMONITOR, std::vector<PlantPicture>> by;
     for (auto& p : scene->plants) { RECT f = p.frame(); by[MonitorFromRect(&f, MONITOR_DEFAULTTONEAREST)].push_back(p); }
     for (auto it = sheets.begin(); it != sheets.end();) it = by.contains(it->first) ? std::next(it) : sheets.erase(it);
-    if (host) for (auto& [monitor, plants] : by) sheets[monitor].show(plants, host, layer);
+    if (host) for (auto& [monitor, plants] : by) sheets[monitor].show(plants, host);
 }
 
 static LRESULT CALLBACK handle(HWND w, UINT message, WPARAM wp, LPARAM lp) {
@@ -130,12 +130,14 @@ static LRESULT CALLBACK handle(HWND w, UINT message, WPARAM wp, LPARAM lp) {
         tray(NIM_ADD);
         watchFiles();
         lookSoon(1000);
-        SetTimer(w, retryTimer, 2000, nullptr);
         return 0;
     }
     switch (message) {
     case sceneMessage:
+        // Explorer isn't ready yet, or is starting again.
+        if (wp) { SetTimer(w, retryTimer, 3000, nullptr); return 0; }
         KillTimer(w, retryTimer);
+        if (!trayed) tray(NIM_ADD);
         apply();
         return 0;
     case shellMessage: {
@@ -184,7 +186,6 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
         std::wstring a = args[i], next = i + 1 < count ? args[i + 1] : L"";
         if (a == L"--log") notes = _wfsopen(next.c_str(), L"w, ccs=UTF-8", _SH_DENYNO);
         if (a == L"--old") pretendOld = true;
-        if (a == L"--layer") layer = next == L"owned" ? Layer::owned : next == L"bottom" ? Layer::bottom : Layer::child;
     }
     LocalFree(args);
     CreateMutexW(nullptr, FALSE, L"Local\\KudzuIsRunning");

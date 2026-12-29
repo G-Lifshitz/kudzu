@@ -12,23 +12,20 @@ struct PlantPicture {
     RECT frame() const { return {at.x, at.y, at.x + side, at.y + side}; }
 };
 
-/// Where in the pile of windows the plants go.
-enum class Layer { child, owned, bottom };
-
 /// The see-through window with the plants of one display. It is only as big as the plants need, Windows keeps
 /// the finished picture, and nothing runs while they stay as they are.
+///
+/// It belongs to Explorer's desktop window, which keeps it right above the icons whatever the desktop does.
+/// That also ties our thread's input to Explorer's, so this thread must never keep anyone waiting.
 class Sheet {
 public:
     ~Sheet();
     /// Changes only what's different from before.
-    void show(const std::vector<PlantPicture>& plants, HWND host, Layer layer);
-    /// Whether Explorer is still showing the window.
-    bool lost(HWND host) const { return window && (!IsWindow(window) || host != this->host); }
-    HWND handle() const { return window; }
+    void show(const std::vector<PlantPicture>& plants, HWND host);
     static void prepare();
 private:
     HWND window = nullptr, host = nullptr;
     RECT frame{};
     std::vector<PlantPicture> shown;
-    bool make(HWND host, Layer layer);
+    bool make(HWND host);
 };

@@ -51,9 +51,32 @@ std::wstring lower(std::wstring s) {
 }
 
 void Openings::refresh() {
+    // Explorer keeps a shortcut to each document it opens and writes it again the next time.
     PWSTR folder = nullptr;
-    if (recent.empty() && SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Recent, KF_FLAG_DONT_VERIFY, nullptr, &folder))) recent = folder;
+    std::map<std::wstring, Link> now;
+    documents.clear();
+    if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Recent, KF_FLAG_DONT_VERIFY, nullptr, &folder))) {
+        WIN32_FIND_DATAW found;
+        HANDLE search = FindFirstFileExW((std::wstring(folder) + L"\\*.lnk").c_str(), FindExInfoBasic, &found, FindExSearchNameMatch, nullptr, 0);
+        for (BOOL more = search != INVALID_HANDLE_VALUE; more; more = FindNextFileW(search, &found)) {
+            Link link{moment(found.ftLastWriteTime), L""};
+            // Read only once: where it leads, as written down in it, without looking for it.
+            if (auto it = links.find(found.cFileName); it != links.end() && it->second.written == link.written) link = it->second;
+            else {
+                ComPtr<IShellLinkW> shortcut;
+                ComPtr<IPersistFile> file;
+                wchar_t target[MAX_PATH] = L"";
+                if (SUCCEEDED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&shortcut))) && SUCCEEDED(shortcut.As(&file))
+                    && SUCCEEDED(file->Load((std::wstring(folder) + L"\\" + found.cFileName).c_str(), STGM_READ | STGM_SHARE_DENY_NONE))
+                    && shortcut->GetPath(target, MAX_PATH, nullptr, SLGP_RAWPATH) == S_OK) link.target = lower(target);
+            }
+            if (!link.target.empty()) { auto& last = documents[link.target]; last = std::max(last, link.written); }
+            now[found.cFileName] = link;
+        }
+        if (search != INVALID_HANDLE_VALUE) FindClose(search);
+    }
     CoTaskMemFree(folder);
+    links = std::move(now);
 
     // Explorer counts what is started through it here: shortcuts in one list, programs in the other.
     started.clear();
@@ -89,12 +112,7 @@ void Openings::refresh() {
 
 Moment Openings::opened(const std::wstring& path) const {
     Moment last = 0;
-    if (auto it = started.find(lower(path)); it != started.end()) last = it->second;
-    // Explorer keeps a shortcut to each document it opened, named after it. Its age is all that's looked at.
-    if (!recent.empty()) {
-        WIN32_FILE_ATTRIBUTE_DATA link;
-        auto shortcut = recent + L"\\" + PathFindFileNameW(path.c_str()) + L".lnk";
-        if (GetFileAttributesExW(shortcut.c_str(), GetFileExInfoStandard, &link)) last = std::max(last, moment(link.ftLastWriteTime));
-    }
+    auto key = lower(path);
+    for (auto list : {&started, &documents}) if (auto it = list->find(key); it != list->end()) last = std::max(last, it->second);
     return last;
 }
