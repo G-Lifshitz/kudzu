@@ -130,7 +130,7 @@ struct SettingsPage: View {
     // MARK: Pieces
 
     private func parts(_ list: [Effect], _ scene: Scene) -> some View {
-        ForEach(list.filter { $0.name(in: scene) != nil }, id: \.self) { row($0, $0.name(in: scene)!) }
+        ForEach(settings.switches.listed(list, in: scene), id: \.self) { row($0, $0.name(in: scene)!) }
     }
 
     /// One switch. If something else keeps it off, it says what.

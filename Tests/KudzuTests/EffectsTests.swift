@@ -100,6 +100,21 @@ final class EffectsTests: XCTestCase {
         XCTAssertEqual(s.effects, .all, "and brings it back")
     }
 
+    func testDetailsAreListedOnlyWithWhatTheyBelongTo() {
+        for (scene, parent, details) in [(Scene.bombsite, Effect.shootout, [Effect.bomb]), (.blocks, .monsters, [.dispenser]), (.lawn, .zombies, [.sharpshooters, .mower])] {
+            var s = Switches()
+            let all = Effect.byDay.filter { $0.name(in: scene) != nil }
+            XCTAssertEqual(s.listed(Effect.byDay, in: scene), all)
+            s[details[0]] = false
+            XCTAssertEqual(s.listed(Effect.byDay, in: scene), all, "its own switch is still there")
+            s[parent] = false
+            XCTAssertEqual(s.listed(Effect.byDay, in: scene), all.filter { !details.contains($0) })
+            s[parent] = true; s[.hills] = false
+            XCTAssertEqual(s.listed(Effect.byDay, in: scene), all.filter { !details.contains($0) }, "nor when the parent can't work")
+            XCTAssertFalse(s[details[0]], "the choice is kept")
+        }
+    }
+
     func testTheSkyGoesWithTheGround() {
         func skies(_ light: World.Light, _ effects: Effects) -> Int { (backdrop(.jungle, World(light: light), effects).back.sublayers ?? []).filter { $0 is CAGradientLayer }.count }
         var s = Switches()
