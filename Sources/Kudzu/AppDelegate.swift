@@ -132,12 +132,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             welcome = WelcomeWindow(model: model) { [weak self] in
                 guard let self else { return }
                 self.welcome = nil
-                UserDefaults.standard.set(true, forKey: Self.setupKey)
                 if model.preview { self.setDemo(false) }
-                self.start()
                 // Finishing later means nothing is asked now, and the window is back next time.
                 guard model.hasAskedForDesktop else { return }
                 UserDefaults.standard.set(true, forKey: Self.setupKey)
+                self.start()
                 self.refresh()
             }
         }
@@ -169,8 +168,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Don't drop a change that arrives while a check is running.
         guard !locating else { refreshAgain = true; return }
 
-        refused = newFiles == nil
         let newFiles = scanner.scan()
+        refused = newFiles == nil
         stacksGroupedBy = desktopStackGrouping()
 
         // Without knowing where the icons are there's nothing to draw on, and nothing to keep clear of.
@@ -446,12 +445,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(NSMenuItem(title: "⚠️ \(lastError.localizedDescription)", action: nil, keyEquivalent: ""))
             menu.addItem(.separator())
         }
-        // Easy to forget, and then the app looks broken.
         // Files in stacks can't be told apart then, so nothing grows on them.
         if StackGrouping.isUnclear(stacks: placements.filter { $0.kind == .stack }.count, groupedBy: stacksGroupedBy) {
             menu.addItem(NSMenuItem(title: "Group Stacks by Kind to see them overgrown", action: nil, keyEquivalent: ""))
             menu.addItem(.separator())
         }
+        // Easy to forget, and then the app looks broken.
         if isPreviewing { menu.addItem(item("Stop Preview", #selector(stopPreview))); menu.addItem(.separator()) }
         menu.addItem(item("Show Kudzu", #selector(toggleEnabled), state: enabled))
         menu.addItem(.separator())
@@ -614,9 +613,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func previewBloom() { items.filter { Growth(days: $0.days).dust > 0 }.forEach(bloom) }
+
     /// In the browser, so the app itself never goes online.
     @objc private func openReleases() { URL(string: "https://github.com/G-Lifshitz/kudzu/releases").map { _ = NSWorkspace.shared.open($0) } }
-
 
     @objc private func refreshNow() { refresh() }
 
