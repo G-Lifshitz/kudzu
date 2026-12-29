@@ -23,12 +23,11 @@ jobs:
       - uses: actions/checkout@v5
       - name: Measure
         env:
-          ROUNDS: 2
-          SCENERIES: forest,ocean,snow,desert,bombsite
-          KINDS: day@0,day@30,day@20,day@15
-          EXTRA: snow:maximised@0,snow:maximised@30
-          PICTURES: 'no'
+          ROUNDS: 3
           SECONDS_EACH: 20
+          # day@0 is by day with macOS redrawing as often as it likes, the way it was before Pace.swift.
+          KINDS: day@0,day,windows,night
+          EXTRA: jungle:still,snow:maximised,snow:covered
         run: ./scripts/measure.sh
       - name: Keep the numbers
         if: always()
