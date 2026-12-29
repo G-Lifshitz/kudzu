@@ -34,7 +34,8 @@ final class Garden {
     func canRestore(_ scene: Scene) -> Bool { self[scene].isEmpty && cleared[scene] != nil }
     func restore(_ scene: Scene) { if canRestore(scene) { self[scene] = cleared.removeValue(forKey: scene) ?? [] } }
 
-    func add(_ relic: Relic) { relics = Relic.adding(relic, to: relics) }
+    func add(_ relic: Relic) { add([relic]) }
+    func add(_ new: [Relic]) { if !new.isEmpty { relics = Self.together(relics, new) } }
     func removeRelics() { if !relics.isEmpty { removedRelics = Self.together(removedRelics, relics); relics = [] } }
     var canRestoreRelics: Bool { !removedRelics.isEmpty }
     /// Next to whatever has been left since.

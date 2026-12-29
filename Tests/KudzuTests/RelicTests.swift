@@ -82,6 +82,24 @@ final class RelicTests: XCTestCase {
         XCTAssertEqual(g.relics.last?.days, 400); XCTAssertEqual(rising(), b.calm ? 0 : 1)
     }
 
+    /// A big clean-up: 300 files at once.
+    func testOnlyTheOnesThatStayAreDrawn() {
+        let g = Garden(), first = Relic(x: 0.3, down: 0, days: 500, seed: 1), plain = Relic(x: 0.6, down: 0, days: 9, seed: 2)
+        g.add([first, plain])
+        let b = ground(g)
+        var files: [(days: Int, x: Double, seed: UInt32)] = []
+        for i in 0..<300 { files.append((7 + i, Double(i % 12) * 100, UInt32(i + 10))) }
+        b.leave(files)
+        XCTAssertEqual(g.relics.count, Relic.most); XCTAssertEqual(b.relics.map(\.0), g.relics)
+        XCTAssertEqual(g.relics.first, first); XCTAssertFalse(g.relics.contains(plain))
+        let days: [Int] = g.relics.dropFirst().map { $0.days }
+        XCTAssertEqual(days, Array(307 - (Relic.most - 1)..<307), "the oldest files' stay")
+        // Nowhere to stand: nothing changes.
+        let row: [CGRect] = (0..<20).map { CGRect(x: Double($0) * 64, y: 44, width: 64, height: 64) }
+        let was = g.relics, full = ground(g, icons: row)
+        XCTAssertTrue(full.spans().isEmpty); full.leave(files); XCTAssertEqual(g.relics, was)
+    }
+
     func testClickingOneTellsAndTakesNothing() throws {
         let b = ground(Garden()), words = b.front.sublayers?.count ?? 0
         b.leave(days: 203, near: 300)
@@ -152,7 +170,7 @@ final class RelicTests: XCTestCase {
         let name = "app.kudzu.tests.cleared", store = try XCTUnwrap(UserDefaults(suiteName: name))
         store.removePersistentDomain(forName: name)
         defer { store.removePersistentDomain(forName: name) }
-        let j = Journal(store: store); j.clear(days: 40); j.clear(days: 300); j.clear(days: 9)
+        let j = Journal(store: store); j.clear(days: [40]); j.clear(days: [300, 9])
         XCTAssertEqual(Journal(store: store).cleared, 3); XCTAssertEqual(Journal(store: store).oldest, 300)
     }
 

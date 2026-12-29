@@ -250,10 +250,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         guard effects.contains(.relics) else { return }
         // Made-up ages leave nothing.
-        for old in handled.values.filter({ !$0.file.madeUp }).sorted(by: { $0.file.daysIgnored < $1.file.daysIgnored }) {
-            journal.clear(days: old.file.daysIgnored)
-            _ = windows.contains { $0.overlayView.leave(days: old.file.daysIgnored, from: old.icon) }
-        }
+        let left = handled.values.filter { !$0.file.madeUp }.map { (days: $0.file.daysIgnored, frame: $0.icon) }.sorted { $0.days < $1.days }
+        guard !left.isEmpty else { return }
+        journal.clear(days: left.map(\.days))
+        windows.forEach { $0.overlayView.leave(left) }
     }
 
     private func bloom(_ item: PlantItem) {
