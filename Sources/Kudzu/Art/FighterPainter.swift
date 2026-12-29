@@ -28,14 +28,15 @@ enum FighterPainter {
         func leg(_ from: CGPoint, _ knee: CGPoint, _ foot: CGPoint) {
             b.stroke(shape { p in p.move(to: from); p.addQuadCurve(to: foot, control: knee) }, legs, 4.6)
             if team == .helmets {   // a knee pad
-                let mid: CGPoint = pt((from.x + foot.x) / 2, (from.y + foot.y) / 2)
+                let mid: CGPoint = middle(from, foot)
                 let kx: Double = mid.x + (knee.x - mid.x) * 0.55, ky: Double = mid.y + (knee.y - mid.y) * 0.55
                 b.circle(kx, ky, 2, .hex(0x76828C))
             }
             b.stroke(shape { p in p.move(to: pt(foot.x + 1, foot.y)); p.addLine(to: pt(foot.x - 2.4, foot.y)) }, boot, 3.6)
         }
         func arm(_ from: CGPoint, _ hand: CGPoint) {
-            b.stroke(shape { p in p.move(to: from); p.addQuadCurve(to: hand, control: pt((from.x + hand.x) / 2, max(from.y, hand.y) + 2.4)) }, coat.dark, 4)
+            let elbow: CGPoint = pt(middle(from, hand).x, max(from.y, hand.y) + 2.4)
+            b.stroke(shape { p in p.move(to: from); p.addQuadCurve(to: hand, control: elbow) }, coat.dark, 4)
             b.circle(hand.x, hand.y, 2, team == .helmets ? ink : skin.main)   // gloves for the helmets
         }
         func body(_ x: Double, _ y: Double, _ h: Double) {

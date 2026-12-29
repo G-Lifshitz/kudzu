@@ -51,7 +51,8 @@ enum ZombiePainter {
             b.ctx.translateBy(x: 0, y: -13); b.ctx.rotate(by: tilt)
             func arm(_ y: Double, _ dx: Double, _ far: Bool) {
                 let from = pt(-1 + (far ? 3 : 0), -15), hand = hurt ? pt(from.x + (far ? 13 : -10), -29 + y) : pt(-20 + dx, -15 + y)
-                b.stroke(shape { p in p.move(to: from); p.addQuadCurve(to: hand, control: pt((from.x + hand.x) / 2, max(from.y, hand.y) + 3)) }, far ? c.dark : c.main, 5)
+                let elbow: CGPoint = pt(middle(from, hand).x, max(from.y, hand.y) + 3)
+                b.stroke(shape { p in p.move(to: from); p.addQuadCurve(to: hand, control: elbow) }, far ? c.dark : c.main, 5)
                 let wrist = pt(from.x + (hand.x - from.x) * 0.74, from.y + (hand.y - from.y) * 0.74 + 1)
                 b.stroke(shape { p in p.move(to: wrist); p.addLine(to: hand) }, skin.main, 3.4)
                 b.stroke(shape { p in for d in [-1.6, 0.4, 2.4] { p.move(to: hand); p.addLine(to: pt(hand.x - 3.6, hand.y + d + (hurt ? -3 : 1.4))) } }, far ? skin.dark : skin.main, 1.6)
