@@ -23,4 +23,15 @@ final class PaceTests: XCTestCase {
             XCTAssertGreaterThan(count, 0, "\(scene)")
         }
     }
+
+    /// They walk about all day, so that counts too.
+    func testAnimalsWalkSlowlyEnough() throws {
+        let b = Backdrop(.forest, .botanical, size: CGSize(width: 1512, height: 900), floor: 60, pixelsPerPoint: 1)
+        b.show([]) { $0 }
+        b.setMoving(true)
+        let animals = try XCTUnwrap(b.residents)
+        XCTAssertNotNil(animals.chase(animals.list[0].x + 200))
+        let walk = animals.list.compactMap { $0.layer.animation(forKey: "walk") }.first
+        XCTAssertEqual(try XCTUnwrap(walk).preferredFrameRateRange.maximum, Float(Pace.calm))
+    }
 }

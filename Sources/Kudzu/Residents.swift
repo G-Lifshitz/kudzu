@@ -170,7 +170,7 @@ final class Residents {
         }
         pose.values = steps.compactMap { looks[PerchPainter.pose(home.scene, strides: $0 / stride)] }; pose.calculationMode = .discrete
         sway.values = steps.map { g.sway * 0.7 * sin($0 / stride * .pi * (home.scene == .snow ? 1 : 2)) }
-        for a in [move, pose, sway] { a.duration = seconds }
+        for a in [move, pose, sway] { a.duration = seconds; a.slowly() }
         still { one.layer.position = spot(one, goal); one.body.contents = looks[.stop] }
         one.layer.add(move, forKey: "walk"); one.body.add(pose, forKey: "pose"); one.body.add(sway, forKey: "sway")
         after(seconds, one, then)
@@ -185,7 +185,7 @@ final class Residents {
         move.values = (0...n).map { spot(one, from + (goal - from) * easeOut(Double($0) / Double(n) * 0.85) / easeOut(0.85)) }
         // The body turns about its feet, facing left.
         lie.values = [0, 1.45, 1.45, 0]; lie.keyTimes = [0, 0.14, 0.86, 1]
-        for a in [move, lie] { a.duration = seconds }
+        for a in [move, lie] { a.duration = seconds; a.slowly() }
         still { one.layer.position = spot(one, goal); one.body.contents = looks[.stop] }
         one.layer.add(move, forKey: "walk"); one.body.add(lie, forKey: "sway")
         home?.toss(from: spot(one, from), count: 8, power: 0.7)
@@ -196,7 +196,7 @@ final class Residents {
         one.act = .busy
         let bites = Int.random(in: 8...14), a = CAKeyframeAnimation(keyPath: "contents")
         a.values = [PerchPainter.Pose.eat, .chew].compactMap { looks[$0] }; a.calculationMode = .discrete
-        a.duration = 0.34; a.repeatCount = Float(bites)
+        a.duration = 0.34; a.repeatCount = Float(bites); a.slowly()
         one.body.add(a, forKey: "pose")
         after(0.34 * Double(bites), one) { $0.rest($1) }
     }

@@ -10,7 +10,7 @@ enum Pace {
 }
 
 extension CAAnimation {
-    /// For anything slow that goes on and on.
+    /// For anything slow that goes on and on, or happens all the time.
     func slowly(_ redraws: Double = Pace.redraws) {
         guard redraws > 0 else { return }
         let r = Float(redraws)
