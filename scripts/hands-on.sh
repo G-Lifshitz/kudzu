@@ -48,6 +48,8 @@ killall Finder Dock SystemUIServer || true
 sleep 6
 
 defaults write $ID setupDone -bool true
+# These Macs are always busy, and then the animals rest. Everything else stays on.
+defaults write $ID effectsOff -array heat
 open --stdout "$OUT/kudzu.log" --stderr "$OUT/kudzu-errors.log" /Applications/Kudzu.app --args --debug
 sleep 8
 # For the last step, a password of its own to unlock the screen with. The Mac is thrown away afterwards.
