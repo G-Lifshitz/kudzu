@@ -61,12 +61,18 @@ function choose(scene) {
 }
 let wanted
 
+// Grouped as in the app's own settings.
+const games = document.createElement('div')
+games.className = 'games'; games.setAttribute('role', 'group'); games.setAttribute('aria-labelledby', 'games')
+games.innerHTML = '<span id="games">Games</span>'
 for (const [value, name] of Object.entries(scenes)) {
   const b = document.createElement('button')
   b.type = 'button'; b.value = value; b.textContent = name
   b.addEventListener('click', () => choose(value))
-  document.getElementById('scenes').append(b)
+  if (['bombsite', 'blocks', 'lawn'].includes(value)) games.append(b)
+  else document.getElementById('scenes').append(b)
 }
+document.getElementById('scenes').append(games)
 
 function stop() { cancelAnimationFrame(playing) }
 age.addEventListener('input', () => { stop(); draw() })
