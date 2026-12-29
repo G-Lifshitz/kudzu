@@ -120,8 +120,8 @@ final class LawnWatch: GameStage {
         for i in 0..<n {
             let a = from + (to - from) * Double(i) / Double(n), b = from + (to - from) * Double(i + 1) / Double(n), s = t + step * Double(i)
             show(w, i % 2 == 0 ? .left : .right, s)
-            let p = spot(a, down: 9), q = spot(b, down: 9)
-            w.part.be(p, at: s); w.part.be(p, at: s + step * 0.3); w.part.be(pt((p.x + q.x) / 2, (p.y + q.y) / 2 + 1.6), at: s + step * 0.65)
+            let p = spot(a, down: 9), half = middle(p, spot(b, down: 9))
+            w.part.be(p, at: s); w.part.be(p, at: s + step * 0.3); w.part.be(pt(half.x, half.y + 1.6), at: s + step * 0.65)
         }
         let done = t + step * Double(n)
         w.part.be(spot(to, down: 9), at: done); show(w, .left, done)
