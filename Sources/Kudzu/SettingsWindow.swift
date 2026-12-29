@@ -67,7 +67,7 @@ struct SettingsPage: View {
             .disabled(!LoginItem.isInstalled && !opensAtLogin)
         }
         Section("Old files") {
-            row(.growth, "Grow plants on old files", "Starts when you haven't used a file for a week.")
+            row(.growth, "Grow plants on old files", settings.scenery.scene().dressesFreshFiles ? "Every file gets a little. The rest starts after a week without use." : "Starts when you haven't used a file for a week.")
             row(.bloom, "Flowers when you clean up", "When you open, move or delete an overgrown file.")
             row(.peeks, "Animals", "One moves in after three months.")
         }
