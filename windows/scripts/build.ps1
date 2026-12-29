@@ -21,6 +21,14 @@ cmd /c "`"$vs\VC\Auxiliary\Build\vcvarsall.bat`" $arch >nul && set" | ForEach-Ob
     if ($name) { Set-Item "env:$name" $value }
 }
 
+# The quick part first, so that mistakes show soon.
+$cpp = @("/nologo", "/std:c++20", "/O1", "/GL", "/W4", "/WX", "/wd4458", "/EHsc", "/MD", "/utf-8", "/permissive-", "/DUNICODE", "/D_UNICODE", "/D_WIN32_WINNT=0x0A00")
+Push-Location "$here\App"
+Run rc /nologo /fo "$obj\Kudzu.res" Kudzu.rc
+Run cl @cpp /c "/Fo$obj\" main.cpp Garden.cpp Desktop.cpp Sheet.cpp Ages.cpp
+if ($Test) { Run cl @cpp /c "/Fo$obj\" ..\Tests\Tests.cpp }
+Pop-Location
+
 # The Mac app's own art. Two files also hold things that only make sense on a Mac, so only a part of each is used.
 $art = Join-Path $root "Sources\Kudzu"
 function Part($file, $marker, [switch]$After) {
@@ -43,20 +51,14 @@ foreach ($name in "Foundation", "CoreGraphics") {
 }
 Run swiftc @flags -parse-as-library -static -emit-library -module-name KudzuArt -I $obj -o "$obj\KudzuArt.lib" @swift
 
-$cpp = @("/nologo", "/std:c++20", "/O1", "/GL", "/W4", "/WX", "/EHsc", "/MD", "/utf-8", "/permissive-", "/DUNICODE", "/D_UNICODE", "/D_WIN32_WINNT=0x0A00")
 $libraries = @("$obj\KudzuArt.lib", "$obj\Foundation.lib", "user32.lib", "gdi32.lib", "shell32.lib", "ole32.lib", "oleaut32.lib", "shlwapi.lib", "advapi32.lib", "dwmapi.lib", "uuid.lib")
 $runtime = Join-Path $env:SDKROOT "usr\lib\swift_static\windows"
-Get-ChildItem $env:SDKROOT\usr\lib -Directory | ForEach-Object FullName
-$link = @("/link", "/nologo", "/OPT:REF", "/OPT:ICF", "/LIBPATH:$runtime", "/LIBPATH:$runtime\$(if ($arch -eq 'arm64') { 'aarch64' } else { 'x86_64' })")
+$paths = @("/LIBPATH:$runtime", "/LIBPATH:$runtime\$(if ($arch -eq 'arm64') { 'aarch64' } else { 'x86_64' })")
 
-Push-Location "$here\App"
-Run rc /nologo /fo "$obj\Kudzu.res" Kudzu.rc
-Run cl @cpp "/Fo$obj\" "/Fe$out\Kudzu.exe" main.cpp Garden.cpp Desktop.cpp Sheet.cpp Ages.cpp "$obj\Kudzu.res" @libraries @link /SUBSYSTEM:WINDOWS /MANIFEST:NO
-Pop-Location
+$objects = "main", "Garden", "Desktop", "Sheet", "Ages" | ForEach-Object { "$obj\$_.obj" }
+Run link /nologo /LTCG /OPT:REF /OPT:ICF @paths @objects "$obj\Kudzu.res" @libraries /SUBSYSTEM:WINDOWS /MANIFEST:NO "/OUT:$out\Kudzu.exe"
 if ($Test) {
-    Push-Location "$here\Tests"
-    Run cl @cpp "/Fo$obj\tests-" "/Fe$out\KudzuTests.exe" Tests.cpp ..\App\Ages.cpp @libraries @link /SUBSYSTEM:CONSOLE
-    Pop-Location
+    Run link /nologo /LTCG @paths "$obj\Tests.obj" "$obj\Ages.obj" @libraries /SUBSYSTEM:CONSOLE "/OUT:$out\KudzuTests.exe"
     Run "$out\KudzuTests.exe"
 }
 Get-ChildItem $out -File | Format-Table Name, Length
