@@ -8,9 +8,6 @@ body[data-scene=snow]   { --sky: #3a5c86; --low: #b5cde3; --earth: #c3daf0; }
 body[data-scene=spring] { --sky: #236f9b; --low: #cfeadb; --earth: #3f8f4e; }
 body[data-scene=summer] { --sky: #166c9e; --low: #bfe8ee; --earth: #ddaa62; }
 body[data-scene=autumn] { --sky: #46627a; --low: #f0cf9c; --earth: #7a3b17; }
-body[data-scene=bombsite] { --sky: #41616f; --low: #e6cfa2; --earth: #7e5a37; }
-body[data-scene=lawn] { --sky: #41587c; --low: #eccca4; --earth: #4a3e35; }
-body[data-scene=blocks] { --sky: #2f6280; --low: #c0d7cc; --earth: #565e6e; }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -47,9 +44,7 @@ h1 { font-size: clamp(40px, 5.6vw, 76px); line-height: 1.02; margin: 0 0 20px; f
 .age { flex: 1 1 320px; max-width: 520px; font-weight: 700; font-size: 20px; }
 .age span { display: inline-block; padding: 4px 12px; border-radius: 10px; background: rgb(10 25 20 / .62); font-variant-numeric: tabular-nums; }
 .age input { display: block; width: 100%; height: 32px; margin: 4px 0 0; accent-color: #16382b; cursor: pointer; }
-.scenes, .games { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.games { flex-basis: 100%; }
-.games span { margin-right: 6px; font-weight: 700; font-size: 15px; text-shadow: 0 1px 3px rgb(0 0 0 / .7); }
+.scenes { display: flex; flex-wrap: wrap; gap: 6px; }
 .scenes button { padding: 7px 13px; border: 0; border-radius: 10px; font: 600 15px/1.2 system-ui, sans-serif; color: #fff; background: rgb(10 25 20 / .62); cursor: pointer; }
 .scenes button:hover { background: rgb(10 25 20 / .8); }
 .scenes button[aria-pressed=true] { background: #fff; color: #16382b; }

@@ -301,46 +301,6 @@ final class Residents {
         }
     }
 
-    private func chaser(of x: Double) -> (One, Double)? {
-        guard isMoving else { return nil }
-        let free = list.filter { $0.act != .busy && $0.meal == nil && !$0.layer.isHidden && abs($0.x - x) < 700 }
-        guard let one = free.min(by: { abs($0.x - x) < abs($1.x - x) }), let span = spans.first(where: { $0.contains(one.x) && $0.contains(x) }) else { return nil }
-        return (one, min(span.upperBound, max(span.lowerBound, x + (one.x > x ? 46 : -46))))
-    }
-
-    /// Whether anyone is about to see somebody off at `x`.
-    func canChase(_ x: Double) -> Bool { chaser(of: x) != nil }
-
-    /// Whoever is nearest runs up to `x` and makes itself heard. Says how long that takes.
-    @discardableResult
-    func chase(_ x: Double) -> Double? {
-        guard let home, let (one, goal) = chaser(of: x) else { return nil }
-        halt(one)
-        let hurry = 1.25, seconds = abs(goal - one.x) / (PerchPainter.gait(home.scene).speed * hurry * (0.4 + 0.6 * one.zoom))
-        walk(one, to: goal, hurry: hurry) { me, one in
-            one.act = .busy
-            me.face(one, right: x > one.x)
-            let bark = CAKeyframeAnimation(keyPath: "contents"), bounce = CAKeyframeAnimation(keyPath: "position.y")
-            bark.values = [PerchPainter.Pose.eat, .stop].compactMap { me.looks[$0] }; bark.calculationMode = .discrete
-            bounce.isAdditive = true; bounce.values = (0...6).map { 7 * sin(Double($0) / 6 * .pi) }
-            for a in [bark, bounce] { a.duration = 0.42; a.repeatCount = 4 }
-            one.body.add(bark, forKey: "pose"); one.layer.add(bounce, forKey: "jump")
-            me.after(1.8, one) { $0.rest($1) }
-        }
-        return seconds
-    }
-
-    /// Something went off. Whoever sits about jumps.
-    func startle() {
-        guard isMoving else { return }
-        for one in list where one.act != .walk && !one.layer.isHidden {
-            show(one, .up)
-            let jump = CAKeyframeAnimation(keyPath: "position.y")
-            jump.isAdditive = true; jump.duration = 0.45; jump.values = (0...10).map { let q = Double($0) / 10; return 34 * one.zoom * 4 * q * (1 - q) }
-            one.layer.add(jump, forKey: "jump")
-        }
-    }
-
     /// Someone woke the one asleep. It's up for a minute or so.
     func woke(at x: Double) {
         guard let home else { return }

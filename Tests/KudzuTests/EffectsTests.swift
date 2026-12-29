@@ -100,18 +100,33 @@ final class EffectsTests: XCTestCase {
         XCTAssertEqual(s.effects, .all, "and brings it back")
     }
 
-    func testDetailsAreListedOnlyWithWhatTheyBelongTo() {
-        for (scene, parent, details) in [(Scene.bombsite, Effect.shootout, [Effect.bomb]), (.blocks, .monsters, [.dispenser]), (.lawn, .zombies, [.sharpshooters, .mower])] {
-            var s = Switches()
-            let all = Effect.byDay.filter { $0.name(in: scene) != nil }
-            XCTAssertEqual(s.listed(Effect.byDay, in: scene), all)
-            s[details[0]] = false
-            XCTAssertEqual(s.listed(Effect.byDay, in: scene), all, "its own switch is still there")
-            s[parent] = false
-            XCTAssertEqual(s.listed(Effect.byDay, in: scene), all.filter { !details.contains($0) })
-            s[parent] = true; s[.hills] = false
-            XCTAssertEqual(s.listed(Effect.byDay, in: scene), all.filter { !details.contains($0) }, "nor when the parent can't work")
-            XCTAssertFalse(s[details[0]], "the choice is kept")
+    /// Development builds had more sceneries than the free version. Whoever picked one, or found
+    /// and planted things there, starts in the usual scenery with everything else as it was.
+    func testWhatIsNoLongerThereIsIgnored() throws {
+        let name = "app.kudzu.tests.removed-sceneries", store = try XCTUnwrap(UserDefaults(suiteName: name))
+        store.removePersistentDomain(forName: name)
+        defer { store.removePersistentDomain(forName: name) }
+        let day = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        for gone in ["bombsite", "blocks", "lawn"] {
+            store.set(gone, forKey: "scenery")
+            store.set(["bomb", "zombies", "owl"], forKey: "effectsOff"); store.set(true, forKey: "knowsSunset")
+            store.set(["pigeon": day, "gnome": day, "frog": day], forKey: "finds")
+            store.set([gone: [[0.5, 4, 7]], "forest": [[0.25, 20, 7]]], forKey: "garden a")
+
+            let s = Settings(store: store)
+            XCTAssertEqual(s.scenery, .jungle, gone)
+            XCTAssertEqual(s.effects, Effects.all.subtracting([.owl]), gone)
+            s.switches[.owl] = true
+            XCTAssertEqual(Settings(store: store).effects, .all, gone)
+
+            let journal = Journal(store: store)
+            XCTAssertEqual(journal.found, [.frog: day], gone)
+            XCTAssertTrue(journal.add(.toucan)); XCTAssertEqual(Set(Journal(store: store).found.keys), [.frog, .toucan], gone)
+
+            let garden = Garden(store: store, display: "a")
+            XCTAssertEqual(garden[.forest].count, 1, gone); XCTAssertTrue(garden[.jungle].isEmpty, gone)
+            garden[.jungle] = [.init(x: 0.1, down: 2, seed: 3)]
+            XCTAssertEqual(Garden(store: store, display: "a")[.forest].count, 1, gone)
         }
     }
 

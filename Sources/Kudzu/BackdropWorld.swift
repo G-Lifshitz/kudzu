@@ -28,14 +28,13 @@ extension Backdrop {
         if isNight, hasSky, effects.contains(.moon) {
             stars.fillColor = .rgb(255, 255, 255, 0.85)
             back.insertSublayer(stars, at: 1)
-            let draw = scene == .blocks ? BlocksPainter.moon : WorldPainter.moon
-            moon.contents = draw(World.moonPhase(Date()), Scenery.isSouthern, style, pixelsPerPoint)
+            moon.contents = WorldPainter.moon(phase: World.moonPhase(Date()), south: Scenery.isSouthern, style: style, scale: pixelsPerPoint)
             back.insertSublayer(moon, above: stars)
         }
         if hasVolcano { back.insertSublayer(volcano, below: ground); volcano.contents = volcanoPicture() }
         if isNight {
-            if effects.contains(.glow), scene != .ocean, Effect.glow.name(in: scene) != nil {
-                let glow = WorldPainter.glow(scene, style: style, scale: pixelsPerPoint)
+            if effects.contains(.glow), [.jungle, .forest, .spring, .autumn].contains(scene) {
+                let glow = WorldPainter.glowingMushrooms(style: style, scale: pixelsPerPoint)
                 for x in [0.17, 0.31, 0.47, 0.63, 0.83] { addExtra(glow, x: x, down: 7 + 14 * (x * 7).truncatingRemainder(dividingBy: 1), CGSize(width: 64, height: 48)) }
             }
             if effects.contains(.sleeper) { addSleeper(0.52) }
@@ -108,7 +107,7 @@ extension Backdrop {
             for _ in 0..<90 {
                 let c = pt(r.next(0, size.width), size.height * (1 - 0.62 * pow(r.next(), 1.4))), s = r.next(0.5, 1.5)
                 if !covered(CGRect(x: c.x, y: c.y, width: 1, height: 1)), hypot(c.x - moon.frame.midX, c.y - moon.frame.midY) > 30 {
-                    style == .pixel || scene == .blocks ? p.addRect(CGRect(x: c.x, y: c.y, width: 2, height: 2)) : p.addEllipse(in: CGRect(x: c.x - s, y: c.y - s, width: s * 2, height: s * 2))
+                    style == .pixel ? p.addRect(CGRect(x: c.x, y: c.y, width: 2, height: 2)) : p.addEllipse(in: CGRect(x: c.x - s, y: c.y - s, width: s * 2, height: s * 2))
                 }
             }
         }

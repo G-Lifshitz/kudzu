@@ -187,9 +187,9 @@ final class ReadmePictures: XCTestCase {
 
     func testSceneries() throws {
         _ = try folder()
-        let w = 280.0, h = 150.0, gap = 12.0, b = try XCTUnwrap(Brush(width: w * 4 + gap * 3, height: h * 3 + gap * 2, scale: 2))
-        for (i, (scene, name)) in [(Scene.jungle, "Jungle"), (.forest, "Forest"), (.desert, "Desert"), (.snow, "Winter"), (.ocean, "Ocean"), (.summer, "Summer"), (.spring, "Spring"), (.autumn, "Autumn"), (.bombsite, "Bomb Site"), (.blocks, "Blocks"), (.lawn, "Zombie Lawn")].enumerated() {
-            let x = (Double(i % 4) + (i > 7 ? 0.5 : 0)) * (w + gap), y = Double(i / 4) * (h + gap)   // three in the last row
+        let w = 280.0, h = 150.0, gap = 12.0, b = try XCTUnwrap(Brush(width: w * 4 + gap * 3, height: h * 2 + gap, scale: 2))
+        for (i, (scene, name)) in [(Scene.jungle, "Jungle"), (.forest, "Forest"), (.desert, "Desert"), (.snow, "Winter"), (.ocean, "Ocean"), (.summer, "Summer"), (.spring, "Spring"), (.autumn, "Autumn")].enumerated() {
+            let x = Double(i % 4) * (w + gap), y = Double(i / 4) * (h + gap)
             try b.isolated {
                 b.ctx.addPath(CGPath(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerWidth: 12, cornerHeight: 12, transform: nil)); b.ctx.clip()
                 b.draw(try XCTUnwrap(BackdropPainter.preview(scene, style: .botanical, width: w, height: h, scale: 2)), x: x, y: y, width: w, height: h)

@@ -3,7 +3,7 @@ import AppKit
 /// Playing with the ground: brushing past things, shaking them, planting and picking.
 /// Points are in the display's own coordinates, from the bottom left.
 extension Backdrop {
-    enum Target: Equatable { case sprout(Int), relic(Int), prop(Int), resident(Int), find, sleeper, roller, game, ground }
+    enum Target: Equatable { case sprout(Int), relic(Int), prop(Int), resident(Int), find, sleeper, roller, ground }
 
     var calm: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
@@ -12,7 +12,7 @@ extension Backdrop {
         guard let t = under(p) else { return nil }
         switch t {
         case .sprout, .ground: return effects.contains(.plant) ? t : nil
-        case .find, .relic, .prop, .resident, .sleeper, .roller, .game: return effects.contains(.shake) ? t : nil
+        case .find, .relic, .prop, .resident, .sleeper, .roller: return effects.contains(.shake) ? t : nil
         }
     }
 
@@ -24,7 +24,6 @@ extension Backdrop {
         if let sleeper, !sleeper.isHidden, sleeper.touches(p) { return .sleeper }
         if let l = visit?.layer, l.frame.insetBy(dx: 10, dy: 2).contains(p) { return .find }
         if let i = residents?.one(at: p) { return .resident(i) }
-        if game?.touches(p) == true { return .game }
         if let i = sprouts.lastIndex(where: { !$0.1.isHidden && $0.1.touches(p) }) { return .sprout(i) }
         if let i = relics.lastIndex(where: { !$0.1.isHidden && $0.1.touches(p) }) { return .relic(i) }
         if let l = rollerLayer?.presentation(), hypot(l.position.x - p.x, l.position.y - p.y) < 24 { return .roller }
@@ -80,7 +79,6 @@ extension Backdrop {
         case .find: takeFind()
         case .sleeper: wake()
         case .roller: kick()
-        case .game: _ = game?.press(at: p)
         case nil: break
         }
         return false
