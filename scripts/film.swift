@@ -190,6 +190,7 @@ func find(_ e: AXUIElement, depth: Int = 25, _ ok: (AXUIElement) -> Bool) -> AXU
     for c in get(e, "AXChildren") as? [AXUIElement] ?? [] { if let hit = find(c, depth: depth - 1, ok) { return hit } }
     return nil
 }
+func under(_ p: CGPoint) -> AXUIElement? { var e: AXUIElement?; AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(p.x), Float(p.y), &e); return e }
 func named(_ name: String, _ role: String? = nil) -> (AXUIElement) -> Bool {
     { e in (role == nil || get(e, "AXRole") as? String == role) && ["AXTitle", "AXDescription", "AXValue"].contains { get(e, $0) as? String == name } }
 }
@@ -298,7 +299,6 @@ let mess = [
 
 func opening() {
     begin("opening", "jungle", mess)
-    run("/usr/bin/open", ["-gja", "TextEdit"]); wait(3)
     post(.mouseMoved, CGPoint(x: 790, y: 880)); still("opening before")
     guard camera.start("opening", CGRect(x: 180, y: 0, width: 760, height: 1080)) else { return say("no film") }
     rest(1.5)
@@ -367,19 +367,19 @@ func ground() {
     guard let tree = [150.0, 1770].first(where: { x in let had = presses("prop"); click(CGPoint(x: x, y: 930)); return until(2) { presses("prop") > had } }) else { still("no tree"); return say("no tree") }
     say("tree at \(tree)"); wait(25)   // until whoever came for what fell has eaten
     let way = tree < 960 ? 1.0 : -1.0
-    click(CGPoint(x: tree + way * 500, y: level), .right); wait(6); key(53); wait(1)   // the first menu is slow to open
+    click(CGPoint(x: tree + way * 175, y: level), .right); wait(6); key(53); wait(1)   // the first menu is slow to open
     post(.mouseMoved, CGPoint(x: tree + way * 420, y: 700))
     guard camera.start("ground", CGRect(x: tree < 960 ? 0 : 1020, y: 300, width: 900, height: 780)) else { return say("no film") }
     rest(1.2)
     for d in [330.0, 250, 415] { reach(CGPoint(x: tree + way * d, y: level + .random(in: -8...8))); wait(0.25); camera.note("plant"); press(); rest(1.2) }
     reach(CGPoint(x: tree + 6, y: 935)); wait(0.3); camera.note("shake"); press(); rest(1.3)
     camera.note("shake"); press(); rest(7)
-    reach(CGPoint(x: tree + way * 500, y: level)); wait(0.3); camera.note("right-click"); press(.right)
-    var item: AXUIElement?
-    until(3) { item = app(kudzu).flatMap { find($0, named("Feed the Squirrels", "AXMenuItem")) }; return item.map { frame($0).width > 20 } ?? false }; wait(0.4)
-    if let item, frame(item).width > 20 {
-        let g = frame(item); reach(CGPoint(x: g.minX + 60, y: g.midY)); wait(0.35); press(); camera.note("fed \(g)")
-    } else { type("Feed"); wait(0.4); key(36); camera.note("fed by keys") }
+    reach(CGPoint(x: tree + way * 175, y: level)); wait(0.3); camera.note("right-click"); press(.right)
+    let from = at; var feed: CGRect?
+    // It opens upwards, away from the edge of the screen.
+    until(5) { feed = stride(from: 60.0, to: 280, by: 8).lazy.compactMap { up in under(CGPoint(x: from.x + 40, y: from.y - up)) }.first { (get($0, "AXTitle") as? String)?.hasPrefix("Feed") == true }.map(frame); return feed != nil }
+    if let g = feed { wait(0.5); reach(CGPoint(x: g.minX + 60, y: g.midY)); wait(0.35); press(); camera.note("fed \(g)") }
+    else { type("Feed"); wait(0.4); key(36); camera.note("fed by keys") }
     rest(11)
     let had = presses("resident")
     for _ in 0..<3 where presses("resident") == had { if let p = standing("animal").first(where: { abs($0.x - tree) < 850 }) { camera.note("animal \(p)"); click(p); wait(0.4) } }

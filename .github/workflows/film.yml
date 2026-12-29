@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Film it
         env:
-          SCENES: ${{ inputs.scenes }}
+          SCENES: ${{ inputs.scenes || 'opening ground' }}
         run: ./scripts/film.sh $SCENES
       - name: Keep the films
         if: always()

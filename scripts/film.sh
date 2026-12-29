@@ -42,10 +42,6 @@ defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool fa
 defaults write com.apple.universalaccess reduceMotion -bool false || true
 # The film is watched on a phone.
 defaults write com.apple.universalaccess mouseDriverCursorSize -float 1.5 || echo "The pointer stays small"
-defaults write com.apple.dock persistent-apps -array
-defaults write com.apple.dock persistent-others -array
-defaults write com.apple.dock show-recents -bool false
-defaults write com.apple.dock tilesize -int 32
 # Its settings only stick once it has been opened.
 open -gja TextEdit; sleep 4; killall TextEdit || true; sleep 1
 defaults write com.apple.TextEdit RichText -int 0
@@ -57,6 +53,15 @@ defaults write com.apple.TextEdit NSShowAppCentricOpenPanelInsteadOfUntitledFile
 defaults write com.apple.TextEdit CheckSpellingWhileTyping -bool false
 defaults write -g NSAutomaticCapitalizationEnabled -bool false
 defaults write -g NSAutomaticInlinePredictionEnabled -bool false
-killall Finder Dock SystemUIServer || true
+# A full Dock would cover the ground. On a Mac that has just started it puts its own things back, so look again.
+for _ in 1 2 3 4; do
+  defaults write com.apple.dock persistent-apps -array
+  defaults write com.apple.dock persistent-others -array
+  defaults write com.apple.dock show-recents -bool false
+  defaults write com.apple.dock tilesize -int 32
+  killall Dock || true; sleep 8
+  defaults read com.apple.dock persistent-apps | grep -q tile-type || break
+done
+killall Finder SystemUIServer || true
 sleep 6
 ./build/film-driver "$OUT" "$@"
