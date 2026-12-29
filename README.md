@@ -33,7 +33,7 @@ switch that off. In Desert, Ocean and Summer every file gets a little sand or a 
 Open **Settings…** in the 🌿 menu. Each one dresses the whole desktop, and old files get
 overgrown in its own way.
 
-<img src="assets/sceneries.png" alt="The ten sceneries: Jungle, Forest, Desert, Winter, Ocean, Summer, Spring, Autumn, Bomb Site and Blocks, each with an overgrown folder.">
+<img src="assets/sceneries.png" alt="The eleven sceneries: Jungle, Forest, Desert, Winter, Ocean, Summer, Spring, Autumn, Bomb Site, Blocks and Zombie Lawn, each with an overgrown folder.">
 
 | | On your desktop | In files you ignore |
 |---|---|---|
@@ -46,15 +46,16 @@ overgrown in its own way.
 | 🏖️ **Summer** | a beach with palms, a parasol and a ball | shells, a sandcastle, a palm and a crab |
 | 🍂 **Autumn** | pumpkins and falling leaves | leaf piles, red creeper and a squirrel |
 
-Two more are for people who play, under **Games**:
+Three more are for people who play, under **Games**:
 
 | | On your desktop | In files you ignore |
 |---|---|---|
 | 💣 **Bomb Site** | two little teams shooting at each other from behind crates, and now and then a bomb | dust, bullet holes, sandbags, barbed wire and a cat in a crate |
 | 🧊 **Blocks** | a world of cubes: monsters step out of a portal, a dispenser shoots at them and a dog sees them off | moss, vines, ore and a mined-out block with someone in it |
+| 🧟 **Zombie Lawn** | the neighbours climb out of the lawn, plants shoot seeds at them and a robot mower clears up | grass, boards, a gravestone and hands reaching out |
 
 Nobody gets hurt: whoever is hit goes up in a puff and comes back. Click the bomb to defuse it,
-or the portal to see what comes out.
+the portal to see what comes out, or a grave to wake somebody. Fallen zombies turn into flowers.
 
 **Automatic** follows the seasons for you. It never picks a game.
 
