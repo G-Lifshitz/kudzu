@@ -57,10 +57,16 @@ $libraries = @("$obj\KudzuArt.lib", "$obj\Foundation.lib", "user32.lib", "gdi32.
 $runtime = Join-Path $env:SDKROOT "usr\lib\swift_static\windows"
 $paths = @("/LIBPATH:$runtime", "/LIBPATH:$runtime\$(if ($arch -eq 'arm64') { 'aarch64' } else { 'x86_64' })")
 
+# Swift's runtime finds the program's types through this. swiftc would add it, but it's the C++ side that links.
+$start = Get-ChildItem $runtime -Recurse -Filter "swiftrt*.obj"
+$start | ForEach-Object { Write-Host $_.FullName }
+$swiftrt = ($start | Where-Object { $_.FullName -match $(if ($arch -eq "arm64") { "aarch64" } else { "x86_64" }) } | Select-Object -First 1).FullName
+if (!$swiftrt) { throw "No swiftrt.obj" }
+
 $objects = "main", "Garden", "Desktop", "Sheet", "Ages" | ForEach-Object { "$obj\$_.obj" }
-Run link /nologo /LTCG /OPT:REF /OPT:ICF @paths @objects "$obj\Kudzu.res" @libraries /SUBSYSTEM:WINDOWS /MANIFEST:NO "/OUT:$out\Kudzu.exe"
+Run link /nologo /LTCG /OPT:REF /OPT:ICF @paths @objects "$obj\Kudzu.res" $swiftrt @libraries /SUBSYSTEM:WINDOWS /MANIFEST:NO "/OUT:$out\Kudzu.exe"
 if ($Test) {
-    Run link /nologo /LTCG @paths "$obj\Tests.obj" "$obj\Ages.obj" @libraries /SUBSYSTEM:CONSOLE "/OUT:$out\KudzuTests.exe"
+    Run link /nologo /LTCG @paths "$obj\Tests.obj" "$obj\Ages.obj" $swiftrt @libraries /SUBSYSTEM:CONSOLE "/OUT:$out\KudzuTests.exe"
     Run "$out\KudzuTests.exe"
 }
 Get-ChildItem $out -File | Format-Table Name, Length
