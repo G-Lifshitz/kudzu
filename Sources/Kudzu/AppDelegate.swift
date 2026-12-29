@@ -248,9 +248,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         for plant in handled.values.compactMap(\.plant) where bloomed.insert(plant.id).inserted {
             bloom(plant)
         }
+        guard effects.contains(.relics) else { return }
         // Made-up ages leave nothing.
-        guard !scanner.demoAges, effects.contains(.relics) else { return }
-        for old in handled.values.sorted(by: { $0.file.daysIgnored < $1.file.daysIgnored }) {
+        for old in handled.values.filter({ !$0.file.madeUp }).sorted(by: { $0.file.daysIgnored < $1.file.daysIgnored }) {
             journal.clear(days: old.file.daysIgnored)
             _ = windows.contains { $0.overlayView.leave(days: old.file.daysIgnored, from: old.icon) }
         }

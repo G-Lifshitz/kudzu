@@ -18,6 +18,27 @@ final class RelicTests: XCTestCase {
         XCTAssertEqual(DesktopFile.dealtWith(before: all(file("a", 45, touched: 5), file("b", 45, touched: 5)), now: all(file("c", 45, touched: 5))).count, 1)
     }
 
+    /// Leaving "All Files Old" while a check is still under way.
+    func testMadeUpAgesAreNotDealtWith() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), name = "app.kudzu.tests.madeup"
+        let store = try XCTUnwrap(UserDefaults(suiteName: name))
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder); store.removePersistentDomain(forName: name) }
+        for f in ["a", "b", "c", "d"] { try Data().write(to: folder.appendingPathComponent(f)) }
+        let scanner = DesktopScanner(folder: folder, defaults: store)
+        scanner.demoAges = true
+        let pretend = try XCTUnwrap(scanner.scan())
+        XCTAssertTrue(pretend.values.allSatisfy { $0.madeUp && $0.stage > .fresh })
+        scanner.demoAges = false
+        let real = try XCTUnwrap(scanner.scan())
+        XCTAssertTrue(real.values.allSatisfy { !$0.madeUp && $0.stage == .fresh })
+        XCTAssertEqual(DesktopFile.dealtWith(before: pretend, now: real), [])
+        // A file that's really gone still flowers, but its age is no reason for a relic.
+        try FileManager.default.removeItem(at: folder.appendingPathComponent("a"))
+        XCTAssertEqual(DesktopFile.dealtWith(before: pretend, now: try XCTUnwrap(scanner.scan())), ["a"])
+        XCTAssertEqual(pretend["a"]?.madeUp, true)
+    }
+
     func testOlderFilesLeaveGranderThings() {
         XCTAssertEqual([7, 29, 30, 89, 90, 364, 365, 4000].map { Relic.Rank(days: $0) }, [.cairn, .cairn, .standingStone, .standingStone, .remains, .remains, .gate, .gate])
         func relic(_ days: Int, _ seed: UInt32) -> Relic { Relic(x: 0.5, down: 0, days: days, seed: seed) }

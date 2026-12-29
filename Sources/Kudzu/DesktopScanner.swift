@@ -28,13 +28,16 @@ struct DesktopFile {
     let isScreenshot: Bool
     let lastTouched: Date
     let daysIgnored: Int
+    /// The age is only for show, see `demoAges`.
+    var madeUp = false
 
     var stage: Stage { Stage(idle: Double(daysIgnored) * 86_400) }
 
-    /// The overgrown files that are gone or fresh now. One that only got another name is neither.
+    /// The overgrown files that are gone or fresh now. One that only got another name is neither,
+    /// and one with a made-up age wasn't really old, so being fresh now says nothing.
     static func dealtWith(before: [String: DesktopFile], now: [String: DesktopFile]) -> Set<String> {
         var new = now.values.filter { before[$0.name] == nil && $0.stage > .fresh }, done = Set<String>()
-        for old in before.values where old.stage > .fresh && now[old.name].map({ $0.stage == .fresh }) ?? true {
+        for old in before.values where old.stage > .fresh && now[old.name].map({ $0.stage == .fresh && !old.madeUp }) ?? true {
             if now[old.name] == nil, let i = new.firstIndex(where: { $0.lastTouched == old.lastTouched }) { new.remove(at: i) } else { done.insert(old.name) }
         }
         return done
@@ -44,7 +47,7 @@ struct DesktopFile {
 /// Reads ~/Desktop and works out how long each item has been ignored.
 /// Read-only: never modifies anything.
 final class DesktopScanner {
-    let desktopURL = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask)[0]
+    let desktopURL: URL
 
     /// When true, ages are made up from the file name so every stage shows up
     /// even on a tidy desktop.
@@ -56,7 +59,8 @@ final class DesktopScanner {
     private let defaults: UserDefaults
     private static let openedKey = "openedAt"
 
-    init(defaults: UserDefaults = .standard) {
+    init(folder: URL = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask)[0], defaults: UserDefaults = .standard) {
+        desktopURL = folder
         self.defaults = defaults
         openedAt = defaults.dictionary(forKey: Self.openedKey) as? [String: Date] ?? [:]
     }
@@ -90,7 +94,7 @@ final class DesktopScanner {
             } ?? false
             result[name] = DesktopFile(
                 name: name, type: values?.contentType, isScreenshot: isScreenshot,
-                lastTouched: touched, daysIgnored: days)
+                lastTouched: touched, daysIgnored: days, madeUp: demoAges)
         }
         // Forget files that left, so a later file with the same name starts clean.
         if openedAt.keys.contains(where: { result[$0] == nil }) {
