@@ -35,11 +35,14 @@ func click(_ p: CGPoint, _ b: CGMouseButton = .left, times: Int = 1) {
         post(b == .left ? .leftMouseUp : .rightMouseUp, p, b, clicks: Int64(n)); wait(0.08)
     }
 }
-func drag(_ a: CGPoint, to b: CGPoint) {
+/// False if what was to be dragged had gone before it was held.
+@discardableResult func drag(_ a: CGPoint, to b: CGPoint, still there: () -> Bool = { true }) -> Bool {
     glide(to: a); wait(0.4)
+    guard there() else { return false }
     post(.leftMouseDown, a); wait(0.35)
     glide(to: b, .leftMouseDragged, steps: 60); wait(0.8)
     post(.leftMouseUp, b)
+    return true
 }
 func key(_ code: CGKeyCode, _ flags: CGEventFlags = []) {
     for down in [true, false] { let e = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down)!; e.flags = flags; e.post(tap: .cghidEventTap); wait(0.05) }
@@ -205,13 +208,27 @@ for (name, drop) in [("to the ground.txt", ground), ("to the middle.txt", CGPoin
 }
 for n in ["to the ground.txt"] { try? files.removeItem(at: desktop.appendingPathComponent(n)) }
 
-// 4. A screenshot's thumbnail.
+// 4. A screenshot's thumbnail. It leaves by itself after a few seconds, so no picture of it is taken first.
+func thumbnail() -> CGRect? {
+    (CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? [])
+        .filter { ($0[kCGWindowOwnerName as String] as? String ?? "").lowercased().hasPrefix("screencapture") }
+        .compactMap { ($0[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) } }
+        .first { $0.width > 60 && $0.width < 500 && $0.midX > screen.midX }
+}
 let before = Set((try? files.contentsOfDirectory(atPath: desktop.path)) ?? [])
-key(20, [.maskCommand, .maskShift]); wait(1.8); look("thumbnail")
-drag(CGPoint(x: screen.maxX - 90, y: screen.maxY - 70), to: CGPoint(x: 150, y: 560))
-let landed = until(8) { !Set((try? files.contentsOfDirectory(atPath: desktop.path)) ?? []).subtracting(before).filter { $0.hasSuffix(".png") }.isEmpty }
-let thumbnail = run("/bin/ls", [home.appendingPathComponent("Pictures/Shots").path])
-note("Drag a screenshot's thumbnail", landed, landed ? "" : "in the screenshots folder instead: \(thumbnail)"); look("after thumbnail")
+var held = false, tries = 0, thumb: CGRect?
+// Only one that had gone before the mouse got there is tried again, never a drag that failed.
+while !held, tries < 3 {
+    tries += 1; glide(to: CGPoint(x: screen.maxX - 90, y: screen.maxY - 200)); key(20, [.maskCommand, .maskShift])
+    guard until(8, { thumbnail() != nil }) else { continue }
+    wait(0.8); thumb = thumbnail()
+    if let t = thumb { held = drag(CGPoint(x: t.midX, y: t.midY), to: CGPoint(x: 150, y: 560), still: { thumbnail() != nil }) }
+    if !held { wait(6) }
+}
+let landed = held && until(8) { !Set((try? files.contentsOfDirectory(atPath: desktop.path)) ?? []).subtracting(before).filter { $0.hasSuffix(".png") }.isEmpty }
+let shots = run("/bin/ls", [home.appendingPathComponent("Pictures/Shots").path])
+note("Drag a screenshot's thumbnail", landed, "try \(tries), at \(thumb.map { "\($0)" } ?? "nowhere")" + (landed ? "" : ", held \(held), in the screenshots folder: \(shots)")); look("after thumbnail")
+if !held { look("no thumbnail"); print("On screen:", Set((CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []).compactMap { $0[kCGWindowOwnerName as String] as? String })) }
 
 // 5. Out of a Dock stack.
 if let dock = app("com.apple.dock"), let tile = find(dock, called("Stacked")) {
