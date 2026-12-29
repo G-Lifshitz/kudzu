@@ -41,6 +41,15 @@ enum SproutPainter {
             case (.bombsite, _):   // an agave behind a few bags
                 for i in 0..<7 { let q = Double(i) / 6 * 2 - 1; BackdropPainter.leafBlade(b, x, y - 7, 40 * big * (1 - abs(q) * 0.25), -.pi / 2 + q * 1.15, style, tone: i % 3) }
                 BombsitePainter.sandbags(b, x, y, 16, 3, rows: 1, style)
+            case (.blocks, 0):   // a square flower
+                b.fill(BlocksPainter.rect(x - 1.4, y - 26 * big, 2.8, 26 * big), BlocksPainter.turf.dark)
+                for (dx, dy) in [(-7.0, -8.0), (3, -14)] { BlocksPainter.tile(b, x + dx, y + dy, 5, 4, BlocksPainter.turf, style, rough: 0.4) }
+                let petals: [Shades] = [BlocksPainter.copper, (.hex(0x7FB8FF), .hex(0x3F6394), .hex(0x24365E)), BlocksPainter.pale]
+                for (dx, dy) in [(-10.0, -5.0), (3, -5), (-3.5, -11.5), (-3.5, 1.5)] { BlocksPainter.tile(b, x + dx, y - 27 * big + dy, 7, 7, petals[Int(seed) % 3], style, seed: 3, rough: 0.5) }
+                BlocksPainter.tile(b, x - 3.4, y - 27 * big - 4.8, 6.8, 6.8, BlocksPainter.brass, style, rough: 0.4)
+            case (.blocks, 1): BlocksPainter.tree(b, x, y, 60 * big, style, seed: Int(seed % 91))
+            case (.blocks, 2): BlocksPainter.mushroom(b, x - 5, y, 27 * big, style); BlocksPainter.mushroom(b, x + 13, y, 15 * big, style)
+            case (.blocks, _): BlocksPainter.crystals(b, x, y, 36 * big, style)
             case (.autumn, 0): mushroom(-3, 20, 10); mushroom(8, 12, 7)
             case (.autumn, _):
                 BackdropPainter.pumpkin(b, x, y, 16 * big, style)
@@ -56,6 +65,7 @@ enum SproutPainter {
             switch scene {
             case .jungle: TropicPainter.banana(b, 12, 17, 18, 0, style)
             case .bombsite: BombsitePainter.tin(b, 12, 22, 17, style)
+            case .blocks: BlocksPainter.bone(b, 12, 17, 20, style)
             case .forest, .autumn:
                 turned(0.5, 14.5) {
                     b.solid(shape { p in p.move(to: pt(-4.6, -1.5)); p.addCurve(to: pt(0, 8), control1: pt(-5, 4), control2: pt(-2, 6.5)); p.addCurve(to: pt(4.6, -1.5), control1: pt(2, 6.5), control2: pt(5, 4)); p.closeSubpath() }, (.hex(0xF0C060), .hex(0xD9A04A), .hex(0x9A6A3A)), style)
@@ -82,6 +92,7 @@ enum SproutPainter {
             switch scene {
             case .jungle: TropicPainter.banana(b, 12, 11, 17, 0.3, style)
             case .bombsite: BombsitePainter.casing(b, 12, 12, 17, 0.4, style)
+            case .blocks: BlocksPainter.gem(b, 12, 12, 12, style)
             case .forest: ForestPainter.cone(b, 12, 12, 16, 0.3, style)
             case .desert: BackdropPainter.blossom(b, 12, 12, 7, 0, style)
             case .snow: b.solid(CGPath(ellipseIn: CGRect(x: 5, y: 5, width: 14, height: 14), transform: nil), (.hex(0xFFFFFF), .hex(0xFFFFFF), .hex(0xB9D6EE)), style)

@@ -21,6 +21,7 @@ enum RelicPainter {
         case .summer: return (.hex(0xC9B796), .hex(0x978464), .hex(0x5B4B38))
         case .autumn: return (.hex(0xA39384), .hex(0x72645A), .hex(0x3D3431))
         case .bombsite: return (.hex(0xC9A878), .hex(0x967149), .hex(0x563C26))
+        case .blocks: return (.hex(0x9AA2AE), .hex(0x6A7382), .hex(0x3A3F4C))
         }
     }
     /// What has grown, or fallen, on top.
@@ -33,12 +34,14 @@ enum RelicPainter {
         case .summer: return (.hex(0x8E9C4A), .hex(0x5F6E33))
         case .autumn: return (.hex(0xB5642A), .hex(0x7A3A1C))
         case .bombsite: return (.hex(0x8C8F55), .hex(0x5F6338))
+        case .blocks: return (.hex(0x4B9384), .hex(0x2F6B63))
         }
     }
     private static func light(_ scene: Scene) -> CGColor {
         switch scene {
         case .desert, .summer, .autumn, .bombsite: return .hex(0xFFB03B)
         case .ocean, .snow: return .hex(0x6FE3FF)
+        case .blocks: return .hex(0xD9F27A)
         default: return .hex(0x7CF2B0)
         }
     }
@@ -264,6 +267,15 @@ enum RelicPainter {
             b.circle(0.5, -15.5, 4.4, rust.main); b.circle(0.5, -15.5, 1.8, rust.dark)
             for (x, y) in [(-30.0, -3.0), (-22, -3), (-26, -9)] { b.solid(CGPath(ellipseIn: CGRect(x: x - 4.4, y: y - 4.4, width: 8.8, height: 8.8), transform: nil), steel, style) }
             tufts(b, scene, &r, 32)
+        case .blocks:   // a mine cart nobody came back for
+            for x in [-38.0, -20, -2, 16, 32] { BlocksPainter.tile(b, x, -2, 9, 5, BlocksPainter.bark, style, seed: Int(x), rough: 0.6) }
+            BlocksPainter.tile(b, -42, -5, 84, 3, (steel.main, steel.dark, steel.dark), style, rough: 0.4)
+            let load: [(Double, Double, Double, Shades, CGColor?)] = [(-14, -34, 15, BlocksPainter.slate, BlocksPainter.copper.light), (1, -36, 16, BlocksPainter.slate, BlocksPainter.lime.main), (16, -33, 14, BlocksPainter.slate, BlocksPainter.turf.light), (-5, -49, 13, BlocksPainter.slate, BlocksPainter.copper.light), (10, -50, 9, BlocksPainter.lime, nil)]
+            for (i, l) in load.enumerated() { BlocksPainter.cube(b, l.0, l.1, l.2, l.3, style, seed: 50 + i, flecks: l.4) }
+            BlocksPainter.tile(b, -28, -38, 56, 24, rust, style, seed: 7, texel: 4); BlocksPainter.tile(b, -31, -40, 62, 5, (steel.main, steel.dark, ink), style, seed: 2, rough: 0.5)
+            for x in [-24.0, 0, 21] { b.fill(BlocksPainter.rect(x, -35, 3, 20), rust.dark) }
+            for x in [-20.0, 9] { BlocksPainter.tile(b, x, -16, 12, 12, (steel.main, steel.dark, ink), style, seed: 5, rough: 0.5); b.fill(BlocksPainter.rect(x + 4, -12, 4, 4), steel.light) }
+            BlocksPainter.moss(b, -31, -40, 26, 6, style, seed: 3); tufts(b, scene, &r, 36)
         case .summer:   // what's left of a boat
             for (x, tall) in [(24.0, 26.0), (12, 38), (-1, 47), (-14, 54)] {
                 b.stroke(shape { p in p.move(to: pt(x, 2)); p.addQuadCurve(to: pt(x - 7, -tall), control: pt(x + 10, -tall * 0.55)) }, wood.dark, 6)

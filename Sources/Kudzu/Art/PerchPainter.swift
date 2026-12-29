@@ -50,6 +50,18 @@ enum PerchPainter {
                 places(210, from: 0.3) { x, q, _ in BombsitePainter.sandbags(b, x, 1, 15 * q, 3, rows: q > 0.6 ? 2 : 1, style) }
                 places(260, from: 0.45) { x, q, _ in BombsitePainter.wire(b, pt(x - 26 * q, -6), pt(x + 26 * q, -6), 6.5 * q, style) }
                 places(330, from: 0.6) { x, q, _ in BombsitePainter.crate(b, x, 1, 18 * q, style) }
+            case .blocks:
+                let s = 6.0
+                for i in 0..<Int(width / s) {   // a crust of moss, a cube at a time
+                    let x = Double(i) * s, edge = clamp(min(x + s / 2, width - x) / 14).squareRoot() * level, high = (edge * (5 + 3 * sin(x * 0.045 + p1) + 2 * sin(x * 0.11 + p2)) / 2).rounded() * 2
+                    guard high > 0 else { continue }
+                    BlocksPainter.tile(b, x, 1 - high, s, high + 1, BlocksPainter.turf, style, seed: i &* 7 &+ Int(seed % 89), texel: 2, shadow: false)
+                    if i % 4 == Int(seed % 4) { b.fill(BlocksPainter.rect(x + 2, 2, 2, 2 + 6 * edge * abs(sin(x))), BlocksPainter.turf.dark) }
+                }
+                places(150, from: 0.3) { x, q, r in BlocksPainter.sod(b, x, 1, r.next(10, 14) * q, style, seed: Int(x)) }
+                places(120, from: 0.4) { x, q, _ in BlocksPainter.mushroom(b, x, 0, 11 * q, style) }
+                places(230, from: 0.55) { x, q, r in BlocksPainter.tree(b, x, 1, r.next(22, 28) * q, style, seed: Int(x)) }
+                places(290, from: 0.65) { x, q, _ in BlocksPainter.crystals(b, x, 1, 17 * q, style) }
             case .ocean:
                 b.solid(layer(6, 2.5), OceanPainter.sand, style)
                 places(105, from: 0.1) { x, q, r in
@@ -106,6 +118,7 @@ enum PerchPainter {
     static func gait(_ scene: Scene) -> (speed: Double, hop: Double, stride: Double, sway: Double) {
         switch scene {
         case .bombsite: return (200, 8, 54, 0.07)
+        case .blocks: return (190, 8, 50, 0.06)
         case .forest, .autumn: return (210, 9, 52, 0.09)
         case .jungle: return (190, 13, 62, 0.09)
         case .spring: return (170, 15, 58, 0.09)

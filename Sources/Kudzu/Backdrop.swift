@@ -61,6 +61,7 @@ final class Backdrop {
         dressForWorld()
         if effects.contains(.residents) { residents = Residents(self) }
         if scene == .bombsite, effects.contains(.shootout) { game = Shootout(self) }
+        if scene == .blocks, effects.contains(.monsters), !props.isEmpty { game = PortalWatch(self) }
     }
 
     /// `place` turns a global frame into one on this display.
@@ -155,7 +156,7 @@ final class Backdrop {
         all.add(fade, forKey: "fade")
         addCreatures(to: all)
         if !world.hot { switch scene {
-        case .jungle, .forest, .spring, .summer, .autumn: if effects.contains(.fireflies), world.light == .dusk || isNight { all.addSublayer(fireflies()) }
+        case .jungle, .forest, .spring, .summer, .autumn, .blocks: if effects.contains(.fireflies), world.light == .dusk || isNight { all.addSublayer(fireflies()) }
         case .ocean where effects.contains(.fish):
             for (i, kind) in OceanPainter.Fish.allCases.enumerated() { all.addSublayer(fish(kind, i)) }
         default: break
@@ -201,7 +202,7 @@ final class Backdrop {
         e.emitterShape = .rectangle
         e.emitterPosition = CGPoint(x: size.width / 2, y: floor + size.height * 0.2)
         e.emitterSize = CGSize(width: size.width, height: size.height * 0.4)
-        c.contents = BackdropPainter.firefly(style)
+        c.contents = BackdropPainter.firefly(scene == .blocks ? .pixel : style)
         c.scale = 0.5; c.scaleRange = 0.2
         c.velocity = 12; c.velocityRange = 8; c.emissionRange = 2 * .pi
         // Each one fades in, then slowly out.

@@ -84,6 +84,7 @@ enum PlantPainter {
             case .forest: ForestPainter.growth(b, plant, growth, style)
             case .jungle: greenery(b, plant, growth, style)
             case .bombsite: BombsitePainter.growth(b, plant, growth, style)
+            case .blocks: BlocksPainter.growth(b, plant, growth, style)
             }
             b.ctx.setAlpha(1)
         }
@@ -92,6 +93,7 @@ enum PlantPainter {
             case .ocean: OceanPainter.burst(b, plant, bloom, style)
             case .snow: SeasonPainter.flurry(b, plant, bloom, style)
             case .bombsite: BombsitePainter.burst(b, plant, bloom, style)
+            case .blocks: BlocksPainter.burst(b, plant, bloom, style)
             default: flowers(b, plant, bloom, lush: growth.wild > 0.2, style)
             }
         }

@@ -28,7 +28,8 @@ extension Backdrop {
         if isNight, hasSky, effects.contains(.moon) {
             stars.fillColor = .rgb(255, 255, 255, 0.85)
             back.insertSublayer(stars, at: 1)
-            moon.contents = WorldPainter.moon(phase: World.moonPhase(Date()), south: Scenery.isSouthern, style: style, scale: pixelsPerPoint)
+            let draw = scene == .blocks ? BlocksPainter.moon : WorldPainter.moon
+            moon.contents = draw(World.moonPhase(Date()), Scenery.isSouthern, style, pixelsPerPoint)
             back.insertSublayer(moon, above: stars)
         }
         if hasVolcano { back.insertSublayer(volcano, below: ground); volcano.contents = volcanoPicture() }
@@ -107,7 +108,7 @@ extension Backdrop {
             for _ in 0..<90 {
                 let c = pt(r.next(0, size.width), size.height * (1 - 0.62 * pow(r.next(), 1.4))), s = r.next(0.5, 1.5)
                 if !covered(CGRect(x: c.x, y: c.y, width: 1, height: 1)), hypot(c.x - moon.frame.midX, c.y - moon.frame.midY) > 30 {
-                    style == .pixel ? p.addRect(CGRect(x: c.x, y: c.y, width: 2, height: 2)) : p.addEllipse(in: CGRect(x: c.x - s, y: c.y - s, width: s * 2, height: s * 2))
+                    style == .pixel || scene == .blocks ? p.addRect(CGRect(x: c.x, y: c.y, width: 2, height: 2)) : p.addEllipse(in: CGRect(x: c.x - s, y: c.y - s, width: s * 2, height: s * 2))
                 }
             }
         }

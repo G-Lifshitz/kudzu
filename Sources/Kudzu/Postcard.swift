@@ -109,7 +109,7 @@ struct Postcard {
         }
         let light = world.only(effects).light, dark = light == .night || light == .dusk
         if effects.contains(.fireflies), dark, Effect.fireflies.name(in: scene) != nil {
-            let glow = BackdropPainter.firefly(style)
+            let glow = BackdropPainter.firefly(scene == .blocks ? .pixel : style)
             for _ in 0..<max(4, Int(w / 90)) { put(glow, r.next(0, w), h * r.next(0.55, 0.93), 11, 11, alpha: r.next(0.5, 1)) }
         }
         if effects.contains(.butterflies), !dark, Effect.butterflies.name(in: scene) != nil {

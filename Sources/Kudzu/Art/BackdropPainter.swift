@@ -29,6 +29,7 @@ enum BackdropPainter {
 
     static func ground(_ scene: Scene, width: Double, height: Double, depth: Double, style: ArtStyle, scale: Double) -> CGImage? {
         PixelArt.draw(width: width, height: height, origin: 0, style: style, scale: scale, colors: PixelArt.colors(scene)) { b in
+            if scene == .blocks { return BlocksPainter.ground(b, width: width, height: height, style, front: { surface($0, depth: depth) }, back: { backHill($0, depth: depth) }) }
             func hill(_ y: (Double) -> Double) -> CGPath {
                 shape { p in
                     p.move(to: pt(-20, height + 20))
@@ -55,6 +56,7 @@ enum BackdropPainter {
         case .summer: return (.hex(0xE0B26C), .hex(0xFBE3AE), .hex(0xDDAA62))
         case .autumn: return (.hex(0x8A4B22), .hex(0xC98A3E), .hex(0x7A3B17))
         case .bombsite: return (.hex(0xA87C4C), .hex(0xD3AC76), .hex(0x7E5A37))
+        case .blocks: return (.hex(0x2F6B63), .hex(0x4B9384), .hex(0x565E6E))
         }
     }
 
@@ -66,7 +68,7 @@ enum BackdropPainter {
             while x < width { body(x, surface(x, depth: depth)); x += gap * r.next(0.5, 1.5) }
         }
         switch scene {
-        case .snow: break
+        case .snow, .blocks: break   // blocks come with their own
         case .jungle, .spring:
             let blades: [CGColor] = scene == .jungle ? [.hex(0x2F8F4E), .hex(0x1F6B45), .hex(0x5FA845)] : [.hex(0x8CC84B), .hex(0x5FA845), .hex(0xC4E06A)]
             each(style == .pixel ? 9 : 4.5) { x, y in
@@ -171,6 +173,15 @@ enum BackdropPainter {
                 BombsitePainter.crate(b, 40, 106, 50, s); BombsitePainter.crate(b, 91, 106, 46, s, tint: (.hex(0xA99A62), .hex(0x74683C), .hex(0x403920))); BombsitePainter.crate(b, 62, 57, 42, s, open: true)
                 BombsitePainter.drum(b, 134, 106, 42, BombsitePainter.rust, s, striped: true)
             }]
+        case .blocks: return [
+            Prop(width: 168, height: 136, spots: [0.1, 0.88, 0.27]) { b, s in
+                b.isolated { b.ctx.translateBy(x: 24, y: 22); BlocksPainter.swirl(b, 0, s); BlocksPainter.frame(b, s) }
+                BlocksPainter.sod(b, 16, 134, 16, s, seed: 3); BlocksPainter.cube(b, 152, 134, 18, BlocksPainter.pale, s, seed: 8); BlocksPainter.cube(b, 135, 134, 12, BlocksPainter.pale, s, seed: 9); BlocksPainter.mushroom(b, 153, 116, 11, s)
+            },
+            Prop(width: 150, height: 146, spots: [0.9, 0.76, 0.33]) { b, s in
+                BlocksPainter.tree(b, 58, 146, 140, s); BlocksPainter.tree(b, 118, 146, 84, s, seed: 2)
+                BlocksPainter.cube(b, 90, 146, 15, BlocksPainter.slate, s, seed: 6, flecks: BlocksPainter.copper.light); BlocksPainter.mushroom(b, 28, 146, 15, s)
+            }]
         case .autumn: return [Prop(width: 100, height: 60, spots: [0.09, 0.9, 0.3]) { b, s in pumpkin(b, 40, 58, 25, s); pumpkin(b, 80, 59, 14, s) }]
         }
     }
@@ -229,13 +240,18 @@ enum BackdropPainter {
 
     // MARK: On the icons
 
-    static func hasTopping(_ scene: Scene) -> Bool { [.snow, .spring, .autumn, .forest].contains(scene) }
+    static func hasTopping(_ scene: Scene) -> Bool { [.snow, .spring, .autumn, .forest, .blocks].contains(scene) }
 
     /// What has fallen on an icon. Extends `SnowPainter.padding` past it on every side.
     static func topping(_ scene: Scene, _ icon: IconShape, seed: UInt32, style: ArtStyle, scale: Double) -> CGImage? {
         if scene == .snow { return SnowPainter.cap(icon, seed: seed, style: style, scale: scale) }
-        return PixelArt.draw(width: SnowPainter.box, height: SnowPainter.box, origin: SnowPainter.padding, style: style, scale: scale) { b in
+        return PixelArt.draw(width: SnowPainter.box, height: SnowPainter.box, origin: SnowPainter.padding, style: style, scale: scale, colors: PixelArt.colors(scene)) { b in
             var r = SeededRandom(seed)
+            if scene == .blocks {
+                for i in 0..<6 { let x = r.next(icon.left + 4, icon.right - 4), s = r.next(3.6, 6.8); BlocksPainter.cube(b, x, icon.edge(x) + 1.4, s, BlocksPainter.turf, style, seed: i) }
+                let x = r.next(icon.left + 10, icon.right - 10)
+                return BlocksPainter.mushroom(b, x, icon.edge(x) + 0.5, 8, style)
+            }
             if scene == .forest {
                 for _ in 0..<13 { let x = r.next(icon.left + 3, icon.right - 3); ForestPainter.needles(b, x, icon.edge(x) - r.next(-1, 1.5), r.next(5, 9), &r, style) }
                 let x = r.next(icon.left + 10, icon.right - 10)
@@ -277,6 +293,8 @@ enum BackdropPainter {
             return [Drift(picture: f, size: 6, speed: 34, alpha: 0.7, rate: 0.8), Drift(picture: f, size: 13, speed: 52, alpha: 0.9, rate: 0.28)]
         case .bombsite:
             return [(0xEBCB95, 3.0, 20.0, 1.6), (0xFFF0D0, 2, 13, 1.6)].map { c, size, speed, rate in Drift(picture: bit { $0.circle(8, 8, 6, .hex(UInt32(c))) }, size: size, speed: speed, alpha: 0.6, rate: rate) }
+        case .blocks:
+            return [(BlocksPainter.copper, 9.0), ((.hex(0xF0B060), .hex(0xD9863F), .hex(0x9A4E28)), 7)].map { c, size in Drift(picture: bit { BlocksPainter.tile($0, 3, 3, 10, 10, c, style, texel: 5, rough: 0.8, shadow: false) }, size: size, speed: 32, alpha: 0.95, rate: 0.2) }
         case .forest:
             return [0x9A5A2A, 0x5FA845].map { c in Drift(picture: bit { ForestPainter.needle($0, 8, 8, 13, 0.9, .hex(UInt32(c)), style) }, size: 13, speed: 34, alpha: 0.95, rate: 0.3) }
         case .jungle, .desert, .summer: return []
@@ -285,16 +303,17 @@ enum BackdropPainter {
 
     /// What tumbles off a window that's moved, with sizes on screen.
     static func crumbs(_ scene: Scene, _ style: ArtStyle) -> [(CGImage, Double)] {
-        func dots(_ colors: [UInt32], _ size: Double) -> [(CGImage, Double)] {
+        func dots(_ colors: [UInt32], _ size: Double, square: Bool = false) -> [(CGImage, Double)] {
             colors.compactMap { c in
                 guard let b = Brush(size: 16, scale: 2) else { return nil }
-                if style == .pixel { b.fill(CGPath(rect: CGRect(x: 3, y: 3, width: 10, height: 10), transform: nil), .hex(c)) } else { b.circle(8, 8, 6, .hex(c)) }
+                if style == .pixel || square { b.fill(CGPath(rect: CGRect(x: 3, y: 3, width: 10, height: 10), transform: nil), .hex(c)) } else { b.circle(8, 8, 6, .hex(c)) }
                 return b.image.map { ($0, size) }
             }
         }
         switch scene {
         case .snow: return dots([0xFFFFFF, 0xFFFFFF, 0xE3F1FC], 8)
         case .bombsite: return dots([0xEBCB95, 0xCDA068, 0x9C7447], 5.5)
+        case .blocks: return dots([0x4B9384, 0x8CC9AE, 0x6C5837], 7, square: true)
         case .desert, .summer: return dots([0xF7DCA4, 0xEBC07C, 0xC98C4C], 5)
         case .jungle: return dots([0x5FA845, 0x2F8F4E, 0x8CC84B], 6)
         case .ocean, .spring, .autumn, .forest: return drifts(scene, style).compactMap { d in d.picture.map { ($0, d.size) } }
@@ -348,7 +367,7 @@ enum BackdropPainter {
     /// A plain sky, or water, for where there's no wallpaper.
     static func sky(_ b: Brush, _ scene: Scene, width: Double, height: Double) {
         let c: (UInt32, UInt32) = [.jungle: (0x2B6B5A, 0xA8D8A0), .forest: (0x5E93A8, 0xDCE8D2), .desert: (0x5DA9D6, 0xFBE3B5), .snow: (0x5B7FA8, 0xC4D9EC), .ocean: (0x1A6FA8, 0x6CC9D8),
-                                    .summer: (0x3FA9E0, 0xCDEFF5), .spring: (0x7CC4F0, 0xDDF3E6), .autumn: (0x8AA8C0, 0xF7D9A8), .bombsite: (0x5F8296, 0xE6CFA2)][scene]!
+                                    .summer: (0x3FA9E0, 0xCDEFF5), .spring: (0x7CC4F0, 0xDDF3E6), .autumn: (0x8AA8C0, 0xF7D9A8), .bombsite: (0x5F8296, 0xE6CFA2), .blocks: (0x4A7F9E, 0xC9DDD2)][scene]!
         b.fill(CGPath(rect: CGRect(x: 0, y: 0, width: width, height: height), transform: nil), [(0, .hex(c.0)), (1, .hex(c.1))], from: .zero, to: pt(0, height))
     }
 
