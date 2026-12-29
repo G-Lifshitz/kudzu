@@ -263,6 +263,8 @@ final class OverlayView: NSView {
         all += (b.residents?.food ?? []).map { spot("food", $0.layer.frame) }
         if let l = b.sleeper, !l.isHidden { all.append(spot("sleeper", l.frame)) }
         if let v = b.visit { all.append(spot("find", v.layer.frame)) }
+        // One spot that belongs to a game, wherever that is.
+        if b.game != nil, let p = stride(from: 20.0, to: b.size.width, by: 12).lazy.map({ pt($0, b.surface($0) + 14) }).first(where: { b.target(at: $0) == .game }) { all.append(spot("game", CGRect(origin: p, size: .zero))) }
         return all
     }
 
