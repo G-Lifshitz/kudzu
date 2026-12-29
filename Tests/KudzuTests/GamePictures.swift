@@ -55,6 +55,23 @@ final class GamePictures: XCTestCase {
         if let bloom { BlocksPainter.burst(b, p, bloom, s) } else { BlocksPainter.growth(b, p, g, s) }
     } }
 
+    func testLawnPieces() throws {
+        var list: [(Double, (Brush, ArtStyle) -> Void)] = [
+            (190, { b, s in LawnPainter.cottage(b, 0, 0, 160, 136, s) }), (130, { b, s in LawnPainter.fence(b, 0, 0, 7, 40, s) }), (50, { b, s in LawnPainter.letterbox(b, 0, 0, 52, s) }),
+            (56, { b, s in LawnPainter.trumpet(b, s) }), (56, { b, s in LawnPainter.trumpet(b, s, kick: 1) }), (56, { b, s in LawnPainter.bramble(b, 0, 0, 44, s) }), (60, { b, s in LawnPainter.mower(b, s) }),
+        ]
+        for i in 0..<3 { list.append((48, { b, s in LawnPainter.grave(b, 0, 0, 40, i, s) })) }
+        for who in ZombiePainter.Neighbour.allCases { for p in ZombiePainter.Pose.allCases { list.append((58, { b, s in ZombiePainter.zombie(b, who, p, s) })) } }
+        list += [(40, { b, s in ZombiePainter.hand(b, 0, 0, 30, lean: 0.2, s) }), (40, { b, s in LawnPainter.turnip(b, 0, 0, 12, s) }), (26, { b, s in LawnPainter.worm(b, 0, -5, 18, s) }), (20, { b, s in b.ctx.translateBy(x: 0, y: -8); LawnPainter.seed(b, s) })]
+        list += [(50, { b, s in LawnPainter.mole(b, s, blink: false, chew: 0) }), (50, { b, s in LawnPainter.mole(b, s, blink: true, chew: 0, look: 1) }), (50, { b, s in LawnPainter.mole(b, s, blink: false, chew: 1) }),
+                 (60, { b, s in LawnPainter.runningMole(b, s, gathered: false) }), (60, { b, s in LawnPainter.runningMole(b, s, gathered: true) })]
+        try sheet("lawn-pieces", 0x8FA9B4, list)
+    }
+
+    func testLawnFiles() throws { try files("lawn-files", 0x8FA9B4) { b, p, g, s, bloom in
+        if let bloom { LawnPainter.burst(b, p, bloom, s) } else { LawnPainter.growth(b, p, g, s) }
+    } }
+
     static let scenes = Scene.allCases.filter(\.isGame)
 
     /// Whole desktops, by day and night.
