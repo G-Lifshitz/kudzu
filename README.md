@@ -24,8 +24,9 @@ that swallows whatever is left standing.
 | 🌿 **Three months** | is swallowed by jungle, and a monkey moves in |
 | 🌸 **Then you open, move or delete it** | it bursts into flowers and comes up clean |
 
-It only draws on top of the desktop. You can click straight through the plants to your
-files, and they are never changed.
+It only draws on top of the desktop. Clicks reach your files through the plants, and your files
+are never changed. Only the strip of ground along the bottom takes clicks for itself, and you can
+switch that off. In Desert, Ocean and Summer every file gets a little sand or a shell from the start.
 
 ## Pick a scenery
 
@@ -83,7 +84,7 @@ drawn as a plain icon of its kind. Your wallpaper stays out too, unless you swit
 | 🌋 **Your Mac is hot or working hard** | the jungle's volcano wakes, the desert hazes over, the snowman slumps, and most movement stops |
 | 💾 **The disk is nearly full** | gets crowded with undergrowth |
 | 🎉 **You come back after a long break** | you catch the animals having a party |
-| 🕸️ **It's been days without a restart** | cobwebs grow in the corners |
+| 🕸️ **It's been a week without a restart** | cobwebs grow in the corners |
 
 See any of them right away under **Preview** in the 🌿 menu. **Stop Preview** ends them all.
 
@@ -109,7 +110,7 @@ Intel Mac yet. If you do, [tell us how it went](https://github.com/G-Lifshitz/ku
    (the `.dmg` file), open it and drag the app into Applications.
 2. Open the app. macOS will block it, because it isn't notarized by Apple.
 3. Open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
-   You only do this once.
+   You do this once for each version you download.
 
 Look for 🌿 in the menu bar. If it didn't get that far,
 [tell us where it stopped](https://github.com/G-Lifshitz/kudzu/issues/23).
@@ -131,7 +132,9 @@ cd kudzu
 ./scripts/install.sh
 ```
 
-That builds the app, puts it in Applications and opens it.
+That builds the app, puts it in Applications and opens it. macOS asks for Accessibility again
+after each build. `KEEP_PERMISSIONS=1 ./scripts/install.sh` avoids that, but then any app that
+calls itself Kudzu would get that permission too, so it's only for working on the app.
 
 </details>
 
@@ -140,7 +143,8 @@ A welcome window explains the two permissions it needs:
 - **Desktop folder**, to see how long files have been ignored.
 - **Accessibility**, to see where each icon is. If you downloaded the app, macOS asks for this one again after an update.
 
-🔒 There is no network code in the app. Nothing leaves your Mac.
+🔒 There is no network code in the app. Nothing leaves your Mac. It can't tell you about new
+versions either: **Help > Look for Updates** opens the download page in your browser.
 
 <details>
 <summary><b>Uninstalling</b></summary>
