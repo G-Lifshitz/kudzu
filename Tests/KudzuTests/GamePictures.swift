@@ -1,10 +1,12 @@
 import AppKit
+import Metal
+import QuartzCore
 import XCTest
 @testable import Kudzu
 
 /// Pictures of the Games sceneries, to look at. Set KUDZU_GAMES to a folder.
 final class GamePictures: XCTestCase {
-    private func save(_ b: Brush, _ name: String) throws {
+    func save(_ b: Brush, _ name: String) throws {
         guard let path = ProcessInfo.processInfo.environment["KUDZU_GAMES"] else { throw XCTSkip("no KUDZU_GAMES") }
         try XCTUnwrap(NSBitmapImageRep(cgImage: XCTUnwrap(b.image)).representation(using: .png, properties: [:])).write(to: URL(fileURLWithPath: path).appendingPathComponent(name + ".png"))
     }
@@ -97,5 +99,61 @@ final class GamePictures: XCTestCase {
             b.draw(art, x: x - PlantPainter.padding, y: y - PlantPainter.padding, size: PlantPainter.box)
         } }
         try save(b, name)
+    }
+}
+
+/// Draws layers with their animations at a moment, into a picture and never on a screen.
+final class OffScreen {
+    private let texture: MTLTexture, queue: MTLCommandQueue, renderer: CARenderer, w: Int, h: Int
+    init?(_ layers: [CALayer], size: CGSize, sky: CGColor) {
+        w = Int(size.width); h = Int(size.height)
+        guard let device = MTLCreateSystemDefaultDevice() else { return nil }
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: w, height: h, mipmapped: false)
+        d.usage = [.renderTarget, .shaderRead]; d.storageMode = .shared
+        guard let t = device.makeTexture(descriptor: d), let q = device.makeCommandQueue() else { return nil }
+        texture = t; queue = q; renderer = CARenderer(mtlTexture: t, options: [kCARendererMetalCommandQueue: q])
+        let root = CALayer()
+        root.frame = CGRect(origin: .zero, size: size); root.backgroundColor = sky; layers.forEach(root.addSublayer)
+        renderer.layer = root; renderer.bounds = root.frame
+        CATransaction.flush()
+    }
+    func picture(at time: CFTimeInterval) -> CGImage? {
+        renderer.beginFrame(atTime: time, timeStamp: nil); renderer.addUpdate(renderer.bounds); renderer.render(); renderer.endFrame()
+        // It has to be finished before it's read.
+        if let last = queue.makeCommandBuffer() { last.commit(); last.waitUntilCompleted() }
+        var bytes = [UInt8](repeating: 0, count: w * h * 4)
+        texture.getBytes(&bytes, bytesPerRow: w * 4, from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
+        // The bottom row comes first.
+        var turned: [UInt8] = []
+        for y in (0..<h).reversed() { turned += bytes[y * w * 4..<(y + 1) * w * 4] }
+        guard let data = CGDataProvider(data: Data(turned) as CFData) else { return nil }
+        return CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue), provider: data, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+    }
+}
+
+extension GamePictures {
+    /// Moments of one scene under each other, the bottom of the desktop only.
+    func film(_ name: String, _ scene: Scene, _ act: String, _ times: [Double], style: ArtStyle = .botanical, light: World.Light = .day) throws {
+        let size = CGSize(width: 900, height: 210)
+        let stage = Backdrop(scene, style, size: size, floor: 6, pixelsPerPoint: 1, world: World(light: light), effects: Effects.all.subtracting([.residents, .roller, .drift]))
+        stage.show([]) { $0 }
+        stage.setMoving(true)
+        guard let off = OffScreen([stage.back, stage.front], size: size, sky: light == .night ? .hex(0x26344A) : .hex(0xA9B7AE)) else { throw XCTSkip("no Metal") }
+        let from = CACurrentMediaTime()
+        _ = try XCTUnwrap(stage.game?.perform(act)); CATransaction.flush()
+        let b = try XCTUnwrap(Brush(width: 900, height: 160 * Double(times.count), scale: 1))
+        for (i, t) in times.enumerated() {
+            let p = try XCTUnwrap(off.picture(at: from + t))
+            b.isolated { b.ctx.clip(to: CGRect(x: 0, y: Double(i) * 160, width: 900, height: 158)); b.draw(p, x: 0, y: Double(i) * 160 - 50, width: 900, height: 210) }
+        }
+        try save(b, name)
+        stage.setMoving(false)
+    }
+
+    func testShootoutFrames() throws {
+        guard ProcessInfo.processInfo.environment["KUDZU_GAMES"] != nil else { throw XCTSkip("no KUDZU_GAMES") }
+        try film("film-exchange", .bombsite, "exchange", [0.3, 0.7, 0.85, 1.0, 1.5, 2.0, 2.15, 2.6, 3.0, 3.4])
+        try film("film-dash", .bombsite, "dash", [0.4, 0.8, 1.1, 1.6, 2.2, 2.6, 3.4, 4.4])
+        try film("film-bomb", .bombsite, "bomb", [0.8, 1.8, 3.0, 5.0, 7.5, 10.5, 11.6, 11.8, 12.1, 12.5, 13.4, 14.6])
     }
 }
