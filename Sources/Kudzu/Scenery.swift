@@ -42,6 +42,8 @@ enum Scene: String, CaseIterable {
 
     var title: String { self == .snow ? "Winter" : rawValue.capitalized }
 
+    var isGame: Bool { false }
+
     /// The animal that lives in files ignored for three months, and runs along windows.
     var visitor: String {
         switch self {
