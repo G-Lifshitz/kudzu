@@ -35,3 +35,28 @@ jobs:
         with:
           name: kudzu-${{ matrix.os }}
           path: windows/build/*.exe
+
+  try:
+    needs: build
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+        what: [stages, layers, scales, ages, cost]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: kudzu-${{ matrix.os }}
+          path: exe
+      - name: Try it on the desktop
+        shell: powershell
+        run: windows/scripts/try.ps1 -What ${{ matrix.what }} -Exe exe/Kudzu.exe -Out pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.what }}-${{ matrix.os }}
+          path: pictures
