@@ -93,7 +93,11 @@ final class Backdrop {
             if effects.contains(.hills) { wholeGround = lit(BackdropPainter.ground(scene, width: size.width, height: height, depth: room, style: style, scale: pixelsPerPoint)) }
             ground.contents = wholeGround; holes = []
         }
-        let buried = frames.values.filter { Double($0.minY) - 40 < floor + room - 0.5 }.sorted { $0.minX < $1.minX }
+        // Only where it covers the icon or the first line of its name.
+        let buried = frames.values.filter { f in
+            let top: Double = max(surface(Double(f.minX)), surface(Double(f.midX)), surface(Double(f.maxX)))
+            return Double(f.minY) - 18 < top
+        }.sorted { $0.minX < $1.minX }
         if buried != holes { holes = buried; ground.contents = groundWithHoles() }
         let now = Array(frames.values).sorted { ($0.minX, $0.minY) < ($1.minX, $1.minY) }
         guard now != iconFrames || !placed else { return }

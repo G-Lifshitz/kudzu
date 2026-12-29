@@ -203,6 +203,12 @@ final class ArtTests: XCTestCase {
                 XCTAssertGreaterThan(try cover(b, pt(332, 10)), 0.95, "\(scene) \(style): it closes again")
             }
         }
+        // Lower than Finder puts them by itself, but with the name still clear of the ground.
+        for scene in Scene.allCases {
+            let b = ground(scene, [CGRect(x: 300, y: 60, width: 64, height: 64)])
+            let near = ground(scene, [CGRect(x: 300, y: ceil(b.surface(332)) + 24, width: 64, height: 64)])
+            XCTAssertGreaterThan(try cover(near, pt(332, 10)), 0.95, "\(scene)")
+        }
         // An ordinary low icon has its name above the ground, and needs no hole.
         XCTAssertGreaterThan(try cover(ground(.jungle, [CGRect(x: 300, y: 100, width: 64, height: 64)]), pt(332, 10)), 0.95)
     }
