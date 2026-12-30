@@ -49,18 +49,18 @@ function open(f) {
 }
 
 function choose(scene) {
-  const sheet = new Image()
-  sheet.src = `art/folders-${scene}.webp`
+  const sheet = new Image(), land = new Image()
+  sheet.src = `art/folders-${scene}.webp`; land.src = `art/ground-${scene}.webp`
   const show = () => {
     if (wanted !== scene) return
     document.body.dataset.scene = scene
     document.body.style.setProperty('--sheet', `url("${sheet.src}")`)
     document.body.style.setProperty('--bloom', `url("${new URL(`art/bloom-${scene}.webp`, location)}")`)
-    ground.src = `art/ground-${scene}.webp`
+    ground.src = land.src
   }
   wanted = scene
   for (const b of document.querySelectorAll('#scenes button')) b.setAttribute('aria-pressed', b.value === scene)
-  return sheet.decode().then(show, show)
+  return Promise.all([sheet.decode(), land.decode()]).then(show, show)
 }
 let wanted
 
