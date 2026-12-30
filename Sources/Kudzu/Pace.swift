@@ -3,12 +3,10 @@ import QuartzCore
 /// How often macOS redraws what never stops moving. Without a say in it, one falling
 /// leaf has the whole desktop put together again 60 or 120 times a second.
 enum Pace {
-    /// For what walks and rolls.
-    static let calm = wanted ?? 30.0
-    /// Enough for what floats: even the fastest flake moves no more than three and a half points at a time.
-    static let floating = wanted ?? 20.0
+    /// Enough for things that drift, and it goes evenly into 60 and 120 Hz. We tried 20: on a 60 Hz display the
+    /// steps came at uneven moments, and snow fell in little jerks.
     // For testing: open … --args -redraws 60. 0 leaves it to macOS.
-    private static let wanted = UserDefaults.standard.object(forKey: "redraws") == nil ? nil : UserDefaults.standard.double(forKey: "redraws")
+    static let calm = UserDefaults.standard.object(forKey: "redraws") == nil ? 30.0 : UserDefaults.standard.double(forKey: "redraws")
 }
 
 extension CAAnimation {

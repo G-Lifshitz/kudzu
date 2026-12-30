@@ -239,7 +239,7 @@ final class Backdrop {
                 forever(l, way, seconds: (high - low) / (d.speed * r.next(0.8, 1.25)), startingAt: r.next())
                 if style != .pixel, !up {
                     let spin = CABasicAnimation(keyPath: "transform.rotation.z")
-                    spin.byValue = r.pick([-2, 2]) * Double.pi; spin.duration = r.next(5, 12); spin.repeatCount = .infinity; spin.slowly(Pace.floating)
+                    spin.byValue = r.pick([-2, 2]) * Double.pi; spin.duration = r.next(5, 12); spin.repeatCount = .infinity; spin.slowly()
                     l.add(spin, forKey: "spin")
                 }
                 all.addSublayer(l)
@@ -265,17 +265,17 @@ final class Backdrop {
             }
             let move = CAKeyframeAnimation(keyPath: "position"), glow = CAKeyframeAnimation(keyPath: "opacity"), g = CAAnimationGroup()
             move.values = way; move.keyTimes = times; glow.values = light; glow.keyTimes = beats
-            g.animations = [move, glow]; g.duration = life * Double(lives); g.repeatCount = .infinity; g.timeOffset = life * (Double(i) * 1.37 + .random(in: 0...0.3)); g.slowly(Pace.floating)
+            g.animations = [move, glow]; g.duration = life * Double(lives); g.repeatCount = .infinity; g.timeOffset = life * (Double(i) * 1.37 + .random(in: 0...0.3)); g.slowly()
             l.add(g, forKey: "loop"); all.addSublayer(l)
             // Only the parts of its way it can be seen on, not the hops in the dark.
             movers.append(Mover(layer: l, trail: stride(from: 0, to: way.count, by: 2).flatMap { Mover.trail([way[$0], way[$0 + 1]], l.bounds.size) }))
         }
     }
 
-    private func forever(_ layer: CALayer, _ way: [CGPoint], seconds: Double, startingAt q: Double, redraws: Double = Pace.floating) {
+    private func forever(_ layer: CALayer, _ way: [CGPoint], seconds: Double, startingAt q: Double) {
         let a = CAKeyframeAnimation(keyPath: "position")
         a.path = shape { p in for (k, q) in way.enumerated() { p.begin(k == 0, q) } }; a.calculationMode = .paced; a.duration = seconds; a.repeatCount = .infinity
-        a.timeOffset = seconds * q; a.slowly(redraws)
+        a.timeOffset = seconds * q; a.slowly()
         layer.add(a, forKey: "path")
     }
 
@@ -306,7 +306,7 @@ final class Backdrop {
             return pt(x, surface(clamp(x, 0, size.width)) + r - 5 + abs(sin(x * 0.012)) * 26)
         }
         movers.append(Mover(layer: l, trail: Mover.trail(way, l.bounds.size), least: 0.5, fades: true))
-        forever(l, way, seconds: seconds, startingAt: 0.25, redraws: Pace.calm)
+        forever(l, way, seconds: seconds, startingAt: 0.25)
         let spin = CABasicAnimation(keyPath: "transform.rotation.z")
         spin.byValue = -2 * Double.pi; spin.duration = 2 * .pi * r / (length / seconds) * 1.3; spin.repeatCount = .infinity; spin.slowly()
         l.add(spin, forKey: "spin")

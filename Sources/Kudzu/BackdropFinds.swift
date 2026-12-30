@@ -46,12 +46,12 @@ extension Backdrop {
             l.contents = light; l.bounds = CGRect(x: 0, y: 0, width: 13, height: 13); l.position = pt(size.width * x, size.height * y); l.opacity = 0
             a.values = [0, 1, 0, 0]; g.values = [0.3, 1, 0.3, 0.3]
             for k in [a, g] { k.keyTimes = [0, 0.12, 0.24, 1] }
-            all.animations = [a, g]; all.duration = 2.7; all.timeOffset = 0.9 * Double(i); all.repeatCount = .infinity; all.slowly(Pace.floating)
+            all.animations = [a, g]; all.duration = 2.7; all.timeOffset = 0.9 * Double(i); all.repeatCount = .infinity; all.slowly()
             l.add(all, forKey: "twinkle"); v.layer.addSublayer(l)
         }
         guard v.find.isAlive else { return }
         let b = CAKeyframeAnimation(keyPath: "transform.scale.y")
-        b.values = [1, 1.035, 1, 1, 1.06, 0.97, 1]; b.keyTimes = [0, 0.2, 0.4, 0.8, 0.86, 0.93, 1]; b.duration = 3.4; b.repeatCount = .infinity; b.slowly(Pace.floating)
+        b.values = [1, 1.035, 1, 1, 1.06, 0.97, 1]; b.keyTimes = [0, 0.2, 0.4, 0.8, 0.86, 0.93, 1]; b.duration = 3.4; b.repeatCount = .infinity; b.slowly()
         v.layer.add(b, forKey: "breathe")
     }
 

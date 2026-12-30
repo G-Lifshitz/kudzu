@@ -4,12 +4,19 @@ name: Measure
 # it only runs by hand.
 on:
   workflow_dispatch:
+    inputs:
+      kinds:
+        description: "What to do in every scenery; see scripts/measure.swift"
+        default: "day-main,day"
+      extra:
+        description: "And what else, as scenery:kind"
+        default: "forest:night-main,forest:night,snow:windows-main,snow:windows,snow:work"
 
 permissions:
   contents: read
 
 concurrency:
-  group: measure
+  group: measure ${{ inputs.kinds }} ${{ inputs.extra }}
   cancel-in-progress: false
 
 jobs:
@@ -22,9 +29,9 @@ jobs:
         env:
           ROUNDS: 3
           SECONDS_EACH: 20
-          # Every scenery, against the app on main. What else there is to compare: scripts/measure.swift.
-          KINDS: day-main,day
-          EXTRA: "forest:night-main,forest:night,snow:windows-main,snow:windows,snow:work"
+          # Every scenery, against the app on main, unless asked for something else.
+          KINDS: ${{ inputs.kinds }}
+          EXTRA: ${{ inputs.extra }}
         run: ./scripts/measure.sh
       - name: Keep the numbers
         if: always()

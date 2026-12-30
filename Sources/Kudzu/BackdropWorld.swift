@@ -147,7 +147,7 @@ extension Backdrop {
                     let q = Double(k) / 80; return pt(from + (to - from) * (right ? q : 1 - q), y + sin(q * 34 + Double(i)) * 24 + sin(q * 13) * 30)
                 })
                 let flap = CABasicAnimation(keyPath: "transform.scale.x")
-                flap.fromValue = 1; flap.toValue = 0.25; flap.duration = 0.16; flap.autoreverses = true; flap.repeatCount = .infinity; flap.slowly(Pace.floating)
+                flap.fromValue = 1; flap.toValue = 0.25; flap.duration = 0.16; flap.autoreverses = true; flap.repeatCount = .infinity; flap.slowly()
                 l.add(flap, forKey: "flap")
                 all.addSublayer(l)
             }
@@ -195,7 +195,7 @@ extension Backdrop {
         var list: [CAAnimation] = [move]
         if let opacity { let f = CAKeyframeAnimation(keyPath: "opacity"); f.values = opacity; list.append(f) }
         if let grow { let g = CABasicAnimation(keyPath: "transform.scale"); g.fromValue = 0.6; g.toValue = grow; list.append(g) }
-        let g = CAAnimationGroup(); g.animations = list; g.duration = seconds; g.repeatCount = .infinity; g.timeOffset = seconds * start; g.slowly(Pace.floating)
+        let g = CAAnimationGroup(); g.animations = list; g.duration = seconds; g.repeatCount = .infinity; g.timeOffset = seconds * start; g.slowly()
         l.add(g, forKey: "loop")
     }
 
