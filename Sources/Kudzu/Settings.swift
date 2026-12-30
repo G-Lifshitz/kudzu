@@ -6,6 +6,8 @@ final class Settings: ObservableObject {
     @Published var style: ArtStyle { didSet { save(style.rawValue, "artStyle") } }
     @Published var switches: Switches { didSet { save(switches.off.sorted(), "effectsOff") } }
     @Published var motion: Motion { didSet { save(motion.rawValue, "motion") } }
+    /// A view of the scenery in front of the user's wallpaper.
+    @Published var background: Bool { didSet { save(background, "background") } }
     var effects: Effects { switches.effects }
     var onChange: () -> Void = {}
     private let store: UserDefaults
@@ -15,6 +17,7 @@ final class Settings: ObservableObject {
         scenery = Scenery(rawValue: store.string(forKey: "scenery") ?? "") ?? .jungle
         style = ArtStyle(rawValue: store.string(forKey: "artStyle") ?? "") ?? .botanical
         motion = Motion(rawValue: store.string(forKey: "motion") ?? "") ?? .whenFree
+        background = store.bool(forKey: "background")
         if let off = store.stringArray(forKey: "effectsOff") {
             var all = Set(off)
             // The glow at sunset used to go with this one.

@@ -5,7 +5,7 @@ final class SettingsWindow: NSWindow {
     enum Page: String, CaseIterable {
         case general = "General", scenery = "Scenery", interaction = "Interaction", reactions = "Reactions", energy = "Energy"
         var symbol: String { [.general: "gearshape", .scenery: "photo", .interaction: "cursorarrow.click", .reactions: "moon.stars", .energy: "bolt"][self]! }
-        var height: Double { [.general: 350, .scenery: 660, .interaction: 625, .reactions: 450, .energy: 740][self]! }
+        var height: Double { [.general: 350, .scenery: 715, .interaction: 625, .reactions: 450, .energy: 740][self]! }
     }
 
     init(settings: Settings, page: Page = .general) {
@@ -89,7 +89,7 @@ struct SettingsPage: View {
         }
         Section {
             LabeledContent("Reset all settings") {
-                Button("Restore Defaults") { settings.scenery = .jungle; settings.style = .botanical; settings.switches = Switches(); settings.motion = .whenFree }
+                Button("Restore Defaults") { settings.scenery = .jungle; settings.style = .botanical; settings.switches = Switches(); settings.motion = .whenFree; settings.background = false }
             }
         }
     }
@@ -103,6 +103,7 @@ struct SettingsPage: View {
                 ForEach(ArtStyle.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+            Toggle(isOn: $settings.background) { label("Scenic background", "Covers your wallpaper while Kudzu is open.") }
         }
         Section("Show") { parts(Effect.byDay, scene) }
         Section("Show in the evening and at night") { parts(Effect.byNight, scene) }

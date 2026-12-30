@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var squirrelTimer: Timer?, findTimer: Timer?
     private let journal = Journal(store: .standard)
     private var journalWindow: JournalWindow?, shareWindow: ShareWindow?
-    private let perches = PerchKeeper()
+    private let perches = PerchKeeper(), background = BackgroundKeeper()
     private let watcher = WorldWatcher()
     private let groundPlay = GroundPlay()
     private let windowWatch = WindowWatch(), attention = Attention()
@@ -291,6 +291,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             w.overlayView.isStill = settings.motion == .never
             w.overlayView.setBackdrop(dressed, scene: scene, style: settings.style, world: watcher.world, effects: effects)
         }
+        // It doesn't care where the icons are, only what the light is like.
+        background.show(live && settings.background ? (scene, settings.style, watcher.world.only(effects)) : nil, on: NSScreen.screens.map(BackgroundKeeper.Display.init),
+                        fading: windows.contains { $0.overlayView.isMoving })
         updateRest()
     }
 
@@ -459,7 +462,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let grows = old.map { $0.stage > .fresh || scene.dressesFreshFiles } ?? false
             return Postcard.Icon(what: what, frame: frame, days: grows ? old?.daysIgnored : nil, seed: stableHash(p.name))
         }
-        let card = Postcard(size: w.frame.size, icons: icons, scene: scene, style: settings.style, world: watcher.world, effects: effects, garden: w.overlayView.garden)
+        let card = Postcard(size: w.frame.size, icons: icons, scene: scene, style: settings.style, world: watcher.world, effects: effects, garden: w.overlayView.garden, scenic: settings.background)
         return ShareModel.Display(name: screen.localizedName, card: card) { Wallpaper.image(for: screen) }
     }
 

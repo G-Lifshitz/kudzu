@@ -10,5 +10,5 @@ sed -e "\|^$marker|,\$d" -e 's/^import AppKit/import CoreGraphics/' -e 's/^impor
 echo "$1/IconShape.swift"
 echo "$root/Sources/Kudzu/Scenery.swift"
 echo "$root/Sources/Kudzu/Relic.swift"
-# FindPainter and WorldPainter need more of the app, and nothing here needs them yet.
-ls "$root"/Sources/Kudzu/Art/*.swift | grep -v -e IconShape -e FindPainter -e WorldPainter
+# FindPainter, VistaPainter and WorldPainter need more of the app, and nothing here needs them yet.
+ls "$root"/Sources/Kudzu/Art/*.swift | grep -v -e IconShape -e FindPainter -e VistaPainter -e WorldPainter
