@@ -309,6 +309,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let pace: Double? = !live || !(ground || tops) ? nil : tops && !isResting ? 0.5 : 2
         if pace == windowWatch.pace { windowWatch.look() } else { windowWatch.run(every: pace) }
         restBehindWindows()
+        printState()
     }
 
     private func restBehindWindows() {
@@ -687,7 +688,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Without `names`, files and displays only get numbers, so it can be posted anywhere.
     private func debugText(names: Bool) -> String {
-        DebugText.make(DebugText(source: activeSource, stacks: stacksGroupedBy, notes: ["Scenery: \(settings.scenery) (\(scene)), world: \(watcher.world), moving: \(windows.map(\.overlayView.isMoving))"] + (lastError.map { ["Error: \($0.localizedDescription)"] } ?? []),
+        DebugText.make(DebugText(source: activeSource, stacks: stacksGroupedBy, notes: ["Scenery: \(settings.scenery) (\(scene)), world: \(watcher.world), moving: \(windows.map(\.overlayView.isMoving)), resting: \(isResting)"] + (lastError.map { ["Error: \($0.localizedDescription)"] } ?? []),
                                  screens: NSScreen.screens.map { ($0.localizedName, $0.frame, $0.backingScaleFactor) },
                                  icons: placements.map { ($0, members(of: $0)) }, unplaced: unplacedFiles), names: names)
     }

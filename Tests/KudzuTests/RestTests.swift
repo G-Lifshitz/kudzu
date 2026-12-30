@@ -111,6 +111,11 @@ final class RestTests: XCTestCase {
         XCTAssertEqual(changes, 4)
     }
 
+    func testOnlyFinderIsTheDesktop() {
+        XCTAssertTrue(Attention.isDesktop("com.apple.finder"))
+        XCTAssertFalse(Attention.isDesktop("com.apple.Safari")); XCTAssertFalse(Attention.isDesktop(nil), "a program without an id")
+    }
+
     func testMotionIsRemembered() throws {
         let name = "app.kudzu.tests.motion", store = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { store.removePersistentDomain(forName: name) }

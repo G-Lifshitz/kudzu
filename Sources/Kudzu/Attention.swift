@@ -24,9 +24,11 @@ final class Attention {
 
     /// Finder is the desktop, and our own windows are for looking at the scenery.
     static func desktopInFront() -> Bool {
-        guard let id = NSWorkspace.shared.frontmostApplication?.bundleIdentifier else { return true }
-        return id == "com.apple.finder" || id == Bundle.main.bundleIdentifier
+        guard let app = NSWorkspace.shared.frontmostApplication else { return true }
+        return app == .current || isDesktop(app.bundleIdentifier)
     }
+    /// Not every program has an id. One without is somewhere to work too.
+    static func isDesktop(_ id: String?) -> Bool { id == "com.apple.finder" }
 
     func start() {
         guard token == nil else { return }

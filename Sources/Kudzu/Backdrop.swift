@@ -64,9 +64,7 @@ final class Backdrop {
         dressForWorld()
         // To find out what's cheaper: open … --args -attempt flat
         switch UserDefaults.standard.string(forKey: "attempt") {
-        case "flat": for l in [back, toppings] { l.shouldRasterize = true; l.rasterizationScale = pixelsPerPoint }
         case "stars": stars.shouldRasterize = true; stars.rasterizationScale = pixelsPerPoint
-        case "open": for l in [back, front, planted] { l.masksToBounds = false }
         default: break
         }
         if effects.contains(.residents) { residents = Residents(self) }
