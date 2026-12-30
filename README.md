@@ -139,11 +139,17 @@ the file, the bigger the thing:
 Click one to see how old the file was. That's all it remembers: no names. While this is switched on,
 the Journal also counts the overgrown files you deal with. Right-click the ground to clear them away, or to put them back.
 
+## Fill the whole desktop
+
+Switch on **Scenic background** in Settings, under Scenery, and the scenery gets a view of its own behind
+your icons: hills, dunes, mountains or a reef, by day and by night. It only covers your wallpaper and never
+changes it. Switch it off, or quit Kudzu, and your wallpaper is back.
+
 ## Show it off
 
 **Share a Picture…** in the 🌿 menu makes a picture of your desktop to copy, share or save, with a
 line underneath saying how bad it's got. File names and previews are never in it: every file is
-drawn as a plain icon of its kind. Your wallpaper stays out too, unless you switch it on.
+drawn as a plain icon of its kind. Your wallpaper stays out too, unless you switch it on. With the scenic background on, the picture has that.
 
 ## Your Mac changes the world
 

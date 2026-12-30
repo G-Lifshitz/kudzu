@@ -11,7 +11,7 @@ ID=app.desktopjungle.DesktopJungle
 sw_vers; uname -m; csrutil status
 
 swiftc -O scripts/hands-on.swift -o build/hands-on-driver &
-KEEP_PERMISSIONS=1 ./scripts/build-app.sh | tail -2
+KEEP_PERMISSIONS=1 ./scripts/build-app.sh > build/hands-on-build.log 2>&1 || { grep -A12 "error:" build/hands-on-build.log; exit 1; }
 wait $!
 ditto build/Kudzu.app /Applications/Kudzu.app
 
@@ -35,6 +35,8 @@ defaults write com.apple.finder ShowExternalHardDrivesOnDesktop -bool true
 defaults write com.apple.finder ShowRemovableMediaOnDesktop -bool true
 defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool false
 defaults write com.apple.universalaccess reduceMotion -bool false || echo "Reduce Motion stays as it is"
+# Or the menu bar is plain grey, whatever is under it.
+defaults write com.apple.universalaccess reduceTransparency -bool false || echo "Reduce Transparency stays as it is"
 defaults write com.apple.screencapture show-thumbnail -bool true
 mkdir -p "$HOME/Pictures/Shots" "$HOME/Stacked"
 defaults write com.apple.screencapture location "$HOME/Pictures/Shots"

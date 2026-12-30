@@ -55,10 +55,11 @@ struct Brush {
     init?(size: Double, origin: Double = 0, scale: Double) {
         self.init(width: size, height: size, origin: origin, scale: scale)
     }
-    init?(width: Double, height: Double, origin: Double = 0, scale: Double) {
+    /// `memory` is for whoever wants to look after it, with room for every pixel.
+    init?(width: Double, height: Double, origin: Double = 0, scale: Double, memory: UnsafeMutableRawPointer? = nil) {
         let w = Int((width * scale).rounded(.up)), h = Int((height * scale).rounded(.up))
         guard w > 0, h > 0, let space = CGColorSpace(name: CGColorSpace.sRGB),
-              let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+              let ctx = CGContext(data: memory, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
                                   space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         ctx.translateBy(x: 0, y: CGFloat(h))
         ctx.scaleBy(x: scale, y: -scale)

@@ -43,7 +43,7 @@ function Part($file, $marker, [switch]$After) {
     $to
 }
 $swift = @((Part "Art\IconShape.swift" "/// Loads icon shapes"), (Part "Scenery.swift" "/// What's drawn." -After), "$art\Relic.swift")
-$swift += (Get-ChildItem "$art\Art\*.swift" | Where-Object Name -notin "IconShape.swift", "FindPainter.swift", "WorldPainter.swift").FullName
+$swift += (Get-ChildItem "$art\Art\*.swift" | Where-Object Name -notin "IconShape.swift", "FindPainter.swift", "VistaPainter.swift", "WorldPainter.swift").FullName
 $swift += (Get-ChildItem "$here\Canvas\*.swift", "$here\Art\*.swift").FullName
 
 $flags = @("-O", "-wmo", "-swift-version", "5", "-static-stdlib")

@@ -18,7 +18,7 @@ final class ReadmePictures: XCTestCase {
         return (icon, try XCTUnwrap(IconShape(icon)))
     }
 
-    private static func text(_ b: Brush, _ s: String, x: Double, y: Double, size: Double, weight: NSFont.Weight = .medium) {
+    static func text(_ b: Brush, _ s: String, x: Double, y: Double, size: Double, weight: NSFont.Weight = .medium) {
         let shade = NSShadow(); shade.shadowColor = NSColor.black.withAlphaComponent(0.55); shade.shadowBlurRadius = 2; shade.shadowOffset = NSSize(width: 0, height: -1)
         let t = NSAttributedString(string: s, attributes: [.font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: NSColor.white, .shadow: shade])
         NSGraphicsContext.saveGraphicsState(); defer { NSGraphicsContext.restoreGraphicsState() }

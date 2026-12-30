@@ -17,7 +17,9 @@ struct Postcard {
     let icons: [Icon]
     let scene: Scene, style: ArtStyle, world: World, effects: Effects
     var garden = Garden()
-    /// Instead of a plain sky.
+    /// The scenic background instead of a plain sky, as on the desktop.
+    var scenic = false
+    /// Instead of either.
     var wallpaper: CGImage?
     /// Written underneath, where it can't cover anything.
     var caption: String?
@@ -41,7 +43,7 @@ struct Postcard {
 
         b.isolated {
             b.ctx.clip(to: CGRect(x: 0, y: 0, width: w, height: h))
-            background(b, night: world.light == .night && effects.contains(.darkness))
+            background(b, world, scale)
             paint(stage.back, b)
             for icon in icons { looks[icon.what].map { draw(icon, $0, b, scale) } }
             paint(stage.front, b)
@@ -51,12 +53,14 @@ struct Postcard {
         return b.image
     }
 
-    private func background(_ b: Brush, night: Bool) {
+    private func background(_ b: Brush, _ world: World, _ scale: Double) {
         let w = size.width, h = size.height
         guard let wallpaper else {
+            // It has a night of its own.
+            if scenic { return Vista(scene: scene, style: style, size: size, pixelsPerPoint: scale, light: world.light, thirsty: world.thirsty).paint(b) }
             BackdropPainter.sky(b, scene, width: w, height: h)
             // The scenery only dims what's there, for a wallpaper's sake. A bare sky goes properly dark.
-            if night { b.fill(CGPath(rect: CGRect(x: 0, y: 0, width: w, height: h), transform: nil), .hex(0x081026, 0.62)) }
+            if world.light == .night, effects.contains(.darkness) { b.fill(CGPath(rect: CGRect(x: 0, y: 0, width: w, height: h), transform: nil), .hex(0x081026, 0.62)) }
             return
         }
         // Fills the screen, like macOS does.

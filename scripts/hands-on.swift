@@ -133,6 +133,8 @@ func paper(at p: CGPoint) -> Double {
 func choose(_ path: [String]) -> Bool {
     guard let k = app(kudzu), let bar = get(k, "AXExtrasMenuBar"), let top = (get(bar as! AXUIElement, "AXChildren") as? [AXUIElement])?.first else { return false }
     let f = frame(top); click(CGPoint(x: f.midX, y: f.midY)); wait(1)
+    // A busy Mac may miss the first click.
+    if find(top, depth: 3, { get($0, "AXTitle") as? String == path[0] && frame($0).width > 20 }) == nil { key(53); wait(1); click(CGPoint(x: f.midX, y: f.midY)); wait(2) }
     var here = top
     for (i, name) in path.enumerated() {
         guard let e = find(here, depth: 3, { get($0, "AXTitle") as? String == name && get($0, "AXRole") as? String == "AXMenuItem" }), until(6, { if frame(e).width > 20 { return true }; fidget(); return false }) else { look("menu without \(name)"); key(53); key(53); return false }
@@ -178,6 +180,169 @@ look("before")
 put("low.txt", days: 200, at: CGPoint(x: 300, y: low))
 put("old.txt", days: 90, at: CGPoint(x: 300, y: 200))
 wait(4); look("files")
+
+// The scenic background: between the wallpaper and the icons, and in nobody's way.
+/// Fills the wallpaper with one colour, so there's no mistaking it.
+func hang(_ name: String, _ c: NSColor) {
+    let u = out.appendingPathComponent("wallpaper-\(name).png"), b = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 640, pixelsHigh: 400, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: b); c.setFill(); NSRect(x: 0, y: 0, width: 640, height: 400).fill(); NSGraphicsContext.current?.flushGraphics()
+    try? b.representation(using: .png, properties: [:])!.write(to: u)
+    do { try NSWorkspace.shared.setDesktopImageURL(u, for: NSScreen.main!, options: [.imageScaling: NSImageScaling.scaleAxesIndependently.rawValue]) } catch { print("Wallpaper: \(error)") }
+    wait(4)
+}
+func colours(_ r: CGRect) -> [(r: Double, g: Double, b: Double)] {
+    let shot = out.appendingPathComponent("part.png"); defer { try? files.removeItem(at: shot) }
+    run("/usr/sbin/screencapture", ["-x", "-R\(Int(r.minX)),\(Int(r.minY)),\(Int(r.width)),\(Int(r.height))", shot.path])
+    guard let d = try? Data(contentsOf: shot), let b = NSBitmapImageRep(data: d) else { return [] }
+    return (0..<b.pixelsHigh).flatMap { y in (0..<b.pixelsWide).compactMap { x in b.colorAt(x: x, y: y)?.usingColorSpace(.sRGB).map { (Double($0.redComponent), Double($0.greenComponent), Double($0.blueComponent)) } } }
+}
+/// How much of an empty piece of desktop is the red wallpaper.
+func red() -> Double { let c = colours(CGRect(x: 40, y: 300, width: 120, height: 120)); return c.isEmpty ? -1 : Double(c.filter { $0.r > 0.6 && $0.g < 0.35 && $0.b < 0.35 }.count) / Double(c.count) }
+/// How far the lightest bit stands out from the darkest, as for text on a page: 1 is not at all, 21 is black on white.
+func contrast(_ r: CGRect) -> Double {
+    let all = colours(r).map { c -> Double in let l = [c.r, c.g, c.b].map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }; return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2] }.sorted()
+    guard all.count > 100 else { return 0 }
+    return (all[all.count * 99 / 100] + 0.05) / (all[all.count / 100] + 0.05)
+}
+/// Everything as large as the screen below the icons and up to them, from the front.
+func desktopWindows() -> [(owner: String, layer: Int)] {
+    (CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []).compactMap { w in
+        guard let l = w[kCGWindowLayer as String] as? Int, l < -1_000_000, let r = (w[kCGWindowBounds as String] as? NSDictionary).flatMap({ CGRect(dictionaryRepresentation: $0) }), r.width >= screen.width, r.height >= screen.height else { return nil }
+        return (w[kCGWindowOwnerName as String] as? String ?? "?", l)
+    }
+}
+/// The colour macOS gives the writing in the menu bar, asked with an icon of our own.
+let probe: NSStatusItem = { _ = NSApplication.shared.setActivationPolicy(.accessory); let i = NSStatusBar.system.statusItem(withLength: 24); i.button?.title = "A"; return i }()
+func barWriting() -> String { (probe.button?.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua, .vibrantLight, .vibrantDark])?.rawValue ?? "?").replacingOccurrences(of: "NSAppearanceName", with: "") }
+/// An empty piece of the menu bar, and what it's written for.
+func barLook() -> String {
+    let c = colours(CGRect(x: screen.midX - 30, y: 6, width: 60, height: 8)); guard !c.isEmpty else { return "?" }
+    func mean(_ v: (Double, Double, Double) -> Double) -> Int { Int(c.reduce(0) { $0 + v($1.r, $1.g, $1.b) } / Double(c.count) * 255) }
+    return "bar \(mean { r, _, _ in r }) \(mean { _, g, _ in g }) \(mean { _, _, b in b }), \(barWriting()), wallpaper \(NSWorkspace.shared.desktopImageURL(for: NSScreen.main!)?.lastPathComponent ?? "?")"
+}
+func inOrder(_ when: String) {
+    let all = desktopWindows(), under = Int(CGWindowLevelForKey(.desktopIconWindow)) - 1
+    let ours = all.firstIndex { $0.owner == "Kudzu" && $0.layer == under }, icons = all.lastIndex { $0.owner == "Finder" }, paper = all.firstIndex { $0.owner == "Wallpaper" || ($0.owner == "Dock" && $0.layer < under) }
+    note("Background between the icons and the wallpaper, \(when)", ours != nil && icons != nil && paper != nil && icons! < ours! && ours! < paper!, all.map { "\($0.owner) \($0.layer)" }.joined(separator: ", "))
+}
+/// The switch in Settings, clicked.
+func switchBackground(_ on: Bool) -> Bool {
+    func isOn() -> Bool { run("/usr/bin/defaults", ["read", kudzu, "background"]).hasPrefix("1") }
+    guard isOn() != on else { return true }
+    guard choose(["Settings…"]), until(6, { app(kudzu).flatMap { get($0, "AXFocusedWindow") } != nil }), let k = app(kudzu), let w = get(k, "AXFocusedWindow") else { look("no settings"); return false }
+    let win = w as! AXUIElement
+    if let tab = find(win, { get($0, "AXTitle") as? String == "Scenery" && ["AXButton", "AXRadioButton"].contains(get($0, "AXRole") as? String ?? "") }) { let f = frame(tab); click(CGPoint(x: f.midX, y: f.midY)); wait(2) }
+    var boxes: [AXUIElement] = [], line: AXUIElement?
+    _ = find(win, depth: 20) { e in
+        if ["AXCheckBox", "AXSwitch"].contains(get(e, "AXRole") as? String ?? "") { boxes.append(e) }
+        if line == nil, ["AXTitle", "AXValue", "AXDescription"].contains(where: { (get(e, $0) as? String)?.contains("Scenic background") ?? false }) { line = e }
+        return false
+    }
+    look("settings")
+    if let line, let box = boxes.min(by: { abs(frame($0).midY - frame(line).midY) < abs(frame($1).midY - frame(line).midY) }) {
+        let f = frame(box); click(CGPoint(x: f.maxX - min(18, f.width / 2), y: f.midY)); wait(1.5)
+        if isOn() != on { print("The click missed \(f)"); AXUIElementPerformAction(box, "AXPress" as CFString); wait(1.5) }
+    } else { print("No switch among \(boxes.count), line \(line != nil)") }
+    look("settings \(on ? "on" : "off")")
+    key(13, .maskCommand); wait(1)
+    return isOn() == on
+}
+func launch() { run("/usr/bin/open", ["--stdout", out.appendingPathComponent("kudzu.log").path, "--stderr", out.appendingPathComponent("kudzu-errors.log").path, "/Applications/Kudzu.app", "--args", "--debug"]); wait(8) }
+/// Clicks the wallpaper with a window open, and says whether the window made way.
+func clickShowsDesktop() -> (Bool, String) {
+    run("/usr/bin/open", ["-a", "TextEdit", bagged("aside.txt").path])
+    guard until(15, { !windows(of: "TextEdit").isEmpty }), let w = app("com.apple.TextEdit").flatMap({ get($0, "AXFocusedWindow") }) else { return (false, "no window") }
+    var p = CGPoint(x: screen.maxX - 520, y: 120), z = CGSize(width: 460, height: 260)
+    AXUIElementSetAttributeValue(w as! AXUIElement, "AXSize" as CFString, AXValueCreate(.cgSize, &z)!); AXUIElementSetAttributeValue(w as! AXUIElement, "AXPosition" as CFString, AXValueCreate(.cgPoint, &p)!)
+    wait(1.5)
+    let was = windows(of: "TextEdit").first ?? .zero
+    click(CGPoint(x: 100, y: 420)); wait(2)
+    let now = windows(of: "TextEdit").first; look("clicked the wallpaper")
+    let aside = now.map { abs($0.minX - was.minX) + abs($0.minY - was.minY) > 60 } ?? true
+    if aside { click(CGPoint(x: 100, y: 420)); wait(2) }
+    run("/usr/bin/killall", ["TextEdit"]); wait(1)
+    return (aside, "\(was) then \(now.map { "\($0)" } ?? "gone")")
+}
+func bagged(_ name: String) -> URL { let bag = home.appendingPathComponent("Bag"); try? files.createDirectory(at: bag, withIntermediateDirectories: true); let u = bag.appendingPathComponent(name); try? Data("x".utf8).write(to: u); return u }
+
+func tryBackground() {
+    let own = NSWorkspace.shared.desktopImageURL(for: NSScreen.main!)
+    put("fresh.txt", days: 0, at: CGPoint(x: 300, y: 340)); script("tell application \"Finder\" to close windows"); wait(3)
+    func light(_ l: String) { note("Preview > Time of Day > \(l)", choose(["Preview", "Time of Day", l])); wait(3) }
+    light("Day"); hang("red", .init(srgbRed: 1, green: 0, blue: 0, alpha: 1)); glide(to: CGPoint(x: screen.midX, y: 200))
+    let at = icon("fresh.txt") ?? CGPoint(x: 300, y: 340)
+    func seen(_ name: String, covered: Bool) {
+        glide(to: CGPoint(x: screen.midX, y: 200)); wait(1); look(name)
+        let r = red(), p = paper(at: at)
+        note("\(name): wallpaper \(covered ? "covered" : "there"), icon there", (covered ? r == 0 : r > 0.9) && p > 0.4, String(format: "%.0f%% red, %.0f%% of the icon", r * 100, p * 100))
+    }
+    seen("Background off", covered: false)
+    run("/usr/bin/defaults", ["write", "com.apple.WindowManager", "EnableStandardClickToShowDesktop", "-bool", "true"]); run("/usr/bin/killall", ["WindowManager"]); wait(3)
+    let without = clickShowsDesktop()
+    note("Switch it on in Settings", switchBackground(true))
+    wait(2); seen("Background on", covered: true); inOrder("switched on")
+
+    // Finder still has the mouse.
+    click(CGPoint(x: 100, y: 420), .right); wait(1.5); look("right-clicked the background")
+    let menus = (CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []).filter { $0[kCGWindowOwnerName as String] as? String == "Finder" && $0[kCGWindowLayer as String] as? Int == Int(CGWindowLevelForKey(.popUpMenuWindow)) }
+    note("Right-click on the background is Finder's", !menus.isEmpty); key(53); wait(1)
+    let to = CGPoint(x: at.x - 160, y: at.y + 120)
+    drag(at, to: to); wait(2); let moved = icon("fresh.txt"); look("dragged across the background")
+    note("Drag a file across the background", moved.map { hypot($0.x - to.x, $0.y - to.y) < 70 } ?? false, "\(at) to \(moved.map { "\($0)" } ?? "?")")
+    script("tell application \"Finder\" to set desktop position of item \"fresh.txt\" of desktop to {300, 340}"); wait(2)
+    let with = clickShowsDesktop()
+    note("Click the wallpaper to show the desktop", without.0 ? with.0 : nil, "without the background \(without), with it \(with)")
+    run("/usr/bin/defaults", ["write", "com.apple.WindowManager", "EnableStandardClickToShowDesktop", "-bool", "false"]); run("/usr/bin/killall", ["WindowManager"]); wait(3)
+
+    // Another Space.
+    run("/usr/bin/open", ["-a", "TextEdit", bagged("space.txt").path]); _ = until(15) { !windows(of: "TextEdit").isEmpty }
+    run("/usr/bin/open", ["-a", "Mission Control"]); wait(3)
+    let plus = app("com.apple.dock").flatMap { find($0, depth: 8) { get($0, "AXIdentifier") as? String == "mc.spaces.add" } }
+    look("mission control")
+    if let plus { AXUIElementPerformAction(plus, "AXPress" as CFString); wait(2) }
+    key(53); wait(2)
+    key(124, [.maskControl, .maskSecondaryFn, .maskNumericPad]); wait(0.35); look("between two Spaces"); wait(2.5)
+    // The text stays behind on the first one.
+    let gone = windows(of: "TextEdit").isEmpty
+    run("/usr/bin/killall", ["TextEdit"]); wait(1)
+    if gone { seen("Another Space", covered: true); inOrder("on another Space") } else { note("Another Space", nil, "couldn't get to one, button \(plus != nil)") }
+    key(123, [.maskControl, .maskSecondaryFn, .maskNumericPad]); wait(3)
+
+    run("/usr/bin/killall", ["Finder"]); wait(8)
+    seen("After Finder starts again", covered: true); inOrder("after Finder starts again")
+
+    // macOS colours the menu bar by the wallpaper, and no longer looks once it's covered.
+    // So it changes while the background is away.
+    let names = CGRect(x: at.x - 34, y: at.y + 34, width: 68, height: 18), bar = CGRect(x: 40, y: 3, width: 220, height: 18)
+    print("Reduce Transparency \(NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency)")
+    for (name, c) in [("white", NSColor.white), ("black", .black)] {
+        let away = choose(["Show Kudzu"]); wait(2); hang(name, c); let bare = barLook()
+        note("Show Kudzu over a \(name) wallpaper", choose(["Show Kudzu"]) && away); wait(3)
+        for l in ["Day", "Night"] {
+            light(l); glide(to: CGPoint(x: screen.midX, y: 200)); wait(1); look("\(name) wallpaper under it, \(l)")
+            let n = contrast(names), b = contrast(bar)
+            note("Names and menu bar readable, \(name) wallpaper, \(l)", n > 3 && b > 3, String(format: "names %.1f, menu bar %.1f, ", n, b) + "\(barLook()); without it \(bare)")
+        }
+    }
+    light("Day"); hang("red-again", .init(srgbRed: 1, green: 0, blue: 0, alpha: 1))
+    note("Show Kudzu, off", choose(["Show Kudzu"])); wait(2); seen("Kudzu hidden", covered: false)
+    note("Show Kudzu, on", choose(["Show Kudzu"])); wait(4); seen("Kudzu shown again", covered: true)
+    note("Quit", choose(["Quit Kudzu"]) && until(8) { app(kudzu) == nil }); wait(1); seen("Kudzu quit", covered: false)
+    launch(); light("Day"); seen("Kudzu opened again", covered: true)
+    note("Switch it off in Settings", switchBackground(false)); wait(1); seen("Background off again", covered: false)
+    note("No window left behind", !desktopWindows().contains { $0.owner == "Kudzu" && $0.layer < Int(CGWindowLevelForKey(.desktopIconWindow)) })
+    if let own { try? NSWorkspace.shared.setDesktopImageURL(own, for: NSScreen.main!); wait(3) }
+    run("/usr/bin/killall", ["Kudzu"]); wait(1); launch()
+}
+
+func finish() -> Never {
+    let failed = results.filter { $0.0 == "FAIL" }.count
+    let table = "| | What | Details |\n|---|---|---|\n" + results.map { "| \($0.0) | \($0.1) | \($0.2.replacingOccurrences(of: "\n", with: " ")) |" }.joined(separator: "\n") + "\n"
+    try? table.write(to: out.appendingPathComponent("results.md"), atomically: true, encoding: .utf8)
+    if let s = ProcessInfo.processInfo.environment["GITHUB_STEP_SUMMARY"], let h = FileHandle(forWritingAtPath: s) { h.seekToEndOfFile(); h.write(Data(table.utf8)) }
+    print("\(failed) failed"); exit(failed == 0 ? 0 : 1)
+}
+if ProcessInfo.processInfo.environment["ONLY"] == "background" { tryBackground(); finish() }
 
 // 1. A file near the bottom.
 if let p = icon("low.txt") {
@@ -317,6 +482,8 @@ let memory = run("/usr/bin/top", ["-l", "1", "-pid", "\(pid)", "-stats", "mem"])
 let megabytes = memory.hasSuffix("K") ? 1 : memory.hasSuffix("M") || memory.hasSuffix("M+") || memory.hasSuffix("M-") ? Double(memory.prefix { $0.isNumber }) ?? 999 : 999
 note("Under 1% of a processor and 100 MB", percent < 1 && megabytes < 100, String(format: "%.1f%% over half a minute, ", percent) + memory)
 
+tryBackground()
+
 // 10. A window as large as it gets.
 try? Data("x".utf8).write(to: bag.appendingPathComponent("large.txt"))
 run("/usr/bin/open", ["-a", "TextEdit", bag.appendingPathComponent("large.txt").path]); wait(4)
@@ -364,8 +531,4 @@ if until(8, locked) {
 note("Unlock it: what's on windows comes back", nil, "nobody here knows the password")
 print("Kudzu so far:", run("/bin/ps", ["-axo", "etime,time,rss,comm"]).components(separatedBy: "\n").filter { $0.contains("Kudzu") })
 
-let failed = results.filter { $0.0 == "FAIL" }.count
-let table = "| | What | Details |\n|---|---|---|\n" + results.map { "| \($0.0) | \($0.1) | \($0.2.replacingOccurrences(of: "\n", with: " ")) |" }.joined(separator: "\n") + "\n"
-try? table.write(to: out.appendingPathComponent("results.md"), atomically: true, encoding: .utf8)
-if let s = ProcessInfo.processInfo.environment["GITHUB_STEP_SUMMARY"], let h = FileHandle(forWritingAtPath: s) { h.seekToEndOfFile(); h.write(Data(table.utf8)) }
-print("\(failed) failed"); exit(failed == 0 ? 0 : 1)
+finish()

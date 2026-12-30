@@ -97,7 +97,7 @@ struct SharePage: View {
                 Toggle("Caption", isOn: $model.hasCaption)
                 Toggle(isOn: $model.hasWallpaper) {
                     Text("Your wallpaper")
-                    if model.noWallpaper { Text("This wallpaper can't be read, so the picture has a plain sky.") }
+                    if model.noWallpaper { Text("This wallpaper can't be read, so it's left out.") }
                 }
             }
             .formStyle(.grouped).scrollDisabled(true).fixedSize(horizontal: false, vertical: true)

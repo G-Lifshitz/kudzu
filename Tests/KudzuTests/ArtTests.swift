@@ -276,7 +276,10 @@ final class ArtTests: XCTestCase {
         }
     }
 
+    /// Puts a window on the screen for a moment, so on someone's own Mac it only runs with KUDZU_ON_SCREEN=1.
     func testTheOverlayPassesClicksToTheGround() throws {
+        let asked = ProcessInfo.processInfo.environment
+        guard asked["CI"] != nil || asked["KUDZU_ON_SCREEN"] != nil else { throw XCTSkip("no CI or KUDZU_ON_SCREEN") }
         let screen = try XCTUnwrap(NSScreen.screens.first), window = OverlayWindow(screen: screen), view = window.overlayView
         XCTAssertTrue(window.ignoresMouseEvents, "click-through until the pointer is on the ground")
         view.setBackdrop([], scene: .forest, style: .botanical)

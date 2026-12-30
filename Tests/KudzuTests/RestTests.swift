@@ -41,6 +41,17 @@ final class RestTests: XCTestCase {
         }
     }
 
+    /// Where they fall is up to chance, and some used to drift off the side and count as never seen.
+    func testWhateverDriftsCanBeSeen() {
+        for scene in [Scene.ocean, .snow, .autumn] {
+            for _ in 0..<150 {
+                let b = Backdrop(scene, .botanical, size: screen.size, floor: 60, pixelsPerPoint: 0.1, effects: [.hills, .drift])
+                b.show([]) { $0 }; b.setMoving(true)
+                XCTAssertFalse(b.movers.contains(where: \.layer.isResting), "\(scene)")
+            }
+        }
+    }
+
     /// Only what's behind the window rests.
     func testHalfAScreenKeepsHalfOfItMoving() {
         let b = backdrop(.snow)
