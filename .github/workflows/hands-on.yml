@@ -3,6 +3,9 @@ name: Hands on
 # Uses the app with a real mouse on a real desktop, on a Mac nobody is sitting at.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "background for just the scenic background; everything if empty"
   push:
     branches: [hands-on]
 
@@ -20,6 +23,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Use it
+        env:
+          ONLY: ${{ inputs.only }}
         run: ./scripts/hands-on.sh
       - name: Keep the pictures
         if: always()

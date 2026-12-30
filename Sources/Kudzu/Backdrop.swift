@@ -224,7 +224,7 @@ final class Backdrop {
         let up = scene == .ocean, sway = scene == .autumn ? 60.0 : 24.0
         for d in BackdropPainter.drifts(scene, style) {
             for _ in 0..<max(1, Int(d.rate * size.width / 1500 * size.height / d.speed)) {
-                let l = CALayer(), side = d.size * r.next(0.7, 1.3), x = r.next(0, size.width), lean = r.next(-60, 60), wave = r.next(0, 6)
+                let l = CALayer(), side = d.size * r.next(0.7, 1.3), lean = r.next(-60, 60), x = r.next(max(0, -lean), size.width - max(0, lean)), wave = r.next(0, 6)
                 l.contents = d.picture
                 if style == .pixel { l.magnificationFilter = .nearest }
                 l.bounds = CGRect(x: 0, y: 0, width: side, height: side)
