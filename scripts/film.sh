@@ -63,11 +63,14 @@ if [ "$*" = desktop ]; then
   # An ordinary Dock, with the app in it.
   tile() { echo "<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$1</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>"; }
   for _ in 1 2 3; do
-    defaults write com.apple.dock persistent-apps -array "$(tile /System/Applications/Launchpad.app)" "$(tile /System/Applications/Mail.app)" "$(tile /System/Applications/Calendar.app)" \
-      "$(tile /System/Applications/Photos.app)" "$(tile /System/Applications/TextEdit.app)" "$(tile /Applications/Kudzu.app)"
+    tiles=()
+    for a in /System/Applications/{Launchpad,Apps}.app /Applications/Safari.app /System/Applications/{Messages,Mail,Maps,Photos,FaceTime,Calendar,Reminders,Notes,Music,"App Store","System Settings"}.app /Applications/Kudzu.app; do
+      [ -e "$a" ] && tiles+=("$(tile "$a")")
+    done
+    defaults write com.apple.dock persistent-apps -array "${tiles[@]}"
     defaults write com.apple.dock persistent-others -array
     defaults write com.apple.dock show-recents -bool false
-    defaults write com.apple.dock tilesize -int 46
+    defaults write com.apple.dock tilesize -int 50
     killall Dock || true; sleep 8
     defaults read com.apple.dock persistent-apps | grep -q Kudzu && break
   done
@@ -80,9 +83,9 @@ if [ "$*" = desktop ]; then
     # Or it opens again what was open last time, and then that's a file somebody uses.
     defaults write -g NSQuitAlwaysKeepsWindows -bool false
     rm -rf "$HOME/Library/Saved Application State/com.apple.TextEdit.savedState" "$HOME/Library/Containers/com.apple.TextEdit/Data/Library/Saved Application State" || true
-    ./build/screen 1024 640 $sharp & screen=$!; sleep 8
+    ./build/screen 1512 944 $sharp & screen=$!; sleep 8
     killall Finder SystemUIServer || true; sleep 6
-    ./build/film-driver "$OUT" desktop || true
+    SHARP=$sharp ./build/film-driver "$OUT" desktop || true
     kill $screen; sleep 4
   done
   exit

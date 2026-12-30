@@ -415,12 +415,15 @@ func pace() {
 /// large icons and a Dock with the app in it.
 func whole() {
     let name = "desktop" + (scale() > 1 ? " sharp" : ""), all = CGDisplayBounds(CGMainDisplayID())
-    let list = [File(name: "learn guitar", days: 210, x: 762, y: 100, text: ""), File(name: "sunset.png", days: 130, x: 930, y: 100, text: ""),
-                File(name: "my novel.txt", days: 110, x: 762, y: 275, text: "MY NOVEL\n\nchapter 1\n\n(finish later)"), File(name: "misc", days: 400, x: 930, y: 275, text: ""),
-                File(name: "gym plan.txt", days: 340, x: 762, y: 450, text: mess[0].text), File(name: "todo.txt", days: 0, x: 930, y: 450, text: "1. tidy desktop")]
+    // In columns from the right, as Finder puts them.
+    let names: [(String, Double, String)] = [("learn guitar", 210, ""), ("sunset.png", 130, ""), ("old receipts", 75, ""), ("my novel.txt", 110, "MY NOVEL\n\nchapter 1\n\n(finish later)"), ("gym plan.txt", 340, mess[0].text), ("todo.txt", 0, "1. tidy desktop"),
+                 ("misc", 400, ""), ("slides_final_2.txt", 44, "slides"), ("untitled folder", 160, ""), ("ideas.txt", 58, "app but for frogs"), ("misc 2", 25, ""), ("IMG_0042.png", 95, ""),
+                 ("taxes", 300, ""), ("shopping.txt", 16, "a bigger desk"), ("holiday.png", 180, "")]
+    let list = names.enumerated().map { n, f in File(name: f.0, days: f.1, x: all.width - 62 - Double(n / 6) * 112, y: 84 + Double(n % 6) * 112, text: f.2) }
+    let plan = list[4], quiet = CGPoint(x: 760, y: 470)
     // Once before the film, because everything is slow the first time.
     begin(name, "jungle", list)
-    say("Finder: " + script("tell application \"Finder\" to tell icon view options of window of desktop to set {arrangement, icon size, text size} to {not arranged, 108, 16}"))
+    say("Finder: " + script("tell application \"Finder\" to tell icon view options of window of desktop to set {arrangement, icon size, text size} to {not arranged, 64, 12}"))
     put([]); script("tell application \"Finder\"\n" + list.map { "set desktop position of item \"\($0.name)\" of desktop to {\(Int($0.x)), \(Int($0.y))}" }.joined(separator: "\n") + "\nend tell"); wait(2)
     func menu() { if let k = app(kudzu), let bar = get(k, "AXExtrasMenuBar"), let top = (get(bar as! AXUIElement, "AXChildren") as? [AXUIElement])?.first { click(middle(frame(top))); wait(4); key(53); wait(1) } }
     menu(); still(name + " warm")
@@ -429,25 +432,27 @@ func whole() {
     run("/usr/bin/defaults", ["write", kudzu, "light", "day"])   // nobody can add arguments in the Dock
     let diary = home.appendingPathComponent("diary.txt"); try? Data("dear diary,\n\ntoday i will tidy my desktop.\n".utf8).write(to: diary)
     run("/usr/bin/open", ["-a", "TextEdit", diary.path]); until(10) { front(textEdit) != nil }; wait(1)
-    if let w = front(textEdit) { move(w, to: CGRect(x: 40, y: 60, width: 420, height: 230)) }
-    wait(1); post(.mouseMoved, CGPoint(x: 540, y: 380))
+    if let w = front(textEdit) { move(w, to: CGRect(x: 90, y: 90, width: 470, height: 270)) }
+    wait(1); post(.mouseMoved, quiet)
     guard let dock = app("com.apple.dock"), let tile = find(dock, named("Kudzu", "AXDockItem")) else { still(name + " no tile"); return say("not in the Dock") }
     guard camera.start(name, all) else { return say("no film") }
     rest(2.5)
     reach(middle(frame(tile))); wait(0.4); camera.note("on"); press()
     until(10) { app(kudzu) != nil }; camera.note("running")
-    wait(0.5); reach(CGPoint(x: 560, y: 430)); rest(6)
-    reach(CGPoint(x: 764, y: 452)); wait(0.5); camera.note("open"); press(times: 2)
+    wait(0.5); reach(quiet); rest(7)
+    reach(CGPoint(x: plan.x, y: plan.y - 4)); wait(0.5); camera.note("open"); press(times: 2)
     let before = front(textEdit).map(frame); until(10) { front(textEdit).map(frame) != before }; camera.note("opened \(front(textEdit).map(frame) ?? .zero)")
     rest(5)
     if let w = front(textEdit), let b = get(w, "AXCloseButton") { click(middle(frame(b as! AXUIElement))); camera.note("closed the plan"); rest(1.5) }
     camera.note("menu"); if !choose("Settings…") { camera.note("no Settings in the menu") }
     until(8) { front(kudzu) != nil }
     guard let w = front(kudzu) else { camera.stop(); return say("no window") }
-    move(w, to: CGRect(x: 30, y: 40, width: 600, height: 520)); wait(0.6)
+    move(w, to: CGRect(x: 90, y: 60, width: 640, height: 620)); wait(0.6)
     if let tab = find(w, { named("Scenery")($0) && ["AXButton", "AXRadioButton"].contains(get($0, "AXRole") as? String ?? "") }) { click(middle(frame(tab))) }
-    wait(1); move(w, to: CGRect(x: 30, y: 40, width: 600, height: 520)); rest(1); camera.note("page \(frame(w))")
-    if let card = find(w, named("Winter", "AXButton")) { reach(middle(frame(card))); wait(0.25); camera.note("Winter"); press(); rest(4) } else { camera.note("no Winter") }
+    wait(1); move(w, to: CGRect(x: 90, y: 60, width: 640, height: 620)); rest(1); camera.note("page \(frame(w))")
+    for name in ["Winter", "Ocean", "Autumn"] {
+        if let card = find(w, named(name, "AXButton")) { reach(middle(frame(card))); wait(0.25); camera.note(name); press(); rest(4) } else { camera.note("no " + name) }
+    }
     // Its switch is on the same line, at the right.
     var line: AXUIElement?, boxes: [AXUIElement] = []
     _ = find(w) { e in
@@ -459,7 +464,7 @@ func whole() {
         let f = frame(box); reach(CGPoint(x: f.maxX - 14, y: f.midY)); wait(0.3); camera.note("scenic \(f)"); press(); rest(4)
     } else { camera.note("no switch") }
     if let b = get(w, "AXCloseButton") { click(middle(frame(b as! AXUIElement))); camera.note("closed") }
-    reach(CGPoint(x: 560, y: 400)); rest(8)
+    reach(quiet); rest(8)
     camera.stop(); still(name + " after")
 }
 
@@ -476,10 +481,13 @@ func trial() -> Double {
     let rate = Double(camera.frames) / max(0.1, camera.last); camera.stop()
     say(String(format: "Trial at %.0fx: %.0f frames a second", scale(), rate)); return rate
 }
-hangPicture(); wait(2)
 if wanted == ["desktop"] {
-    say("Scale \(scale())"); whole(); exit(0)
+    // The picture every new Mac has.
+    do { try NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: "/System/Library/CoreServices/DefaultDesktop.heic"), for: NSScreen.main!) } catch { say("Wallpaper: \(error)") }
+    if ProcessInfo.processInfo.environment["SHARP"] == "2", scale() == 1, let two = modes.first(where: { $0.width == Int(CGDisplayBounds(display).width) && $0.pixelWidth == $0.width * 2 }) { say("Sharper: \(CGDisplaySetDisplayMode(display, two, nil).rawValue)"); wait(4) }
+    wait(3); say("Scale \(scale())"); whole(); exit(0)
 }
+hangPicture(); wait(2)
 let plain = modes.first { $0.width == 1920 && $0.height == 1080 && $0.pixelWidth == 1920 }, sharp = modes.first { $0.width == 1920 && $0.height == 1080 && $0.pixelWidth == 3840 }
 if let sharp { CGDisplaySetDisplayMode(display, sharp, nil); wait(4); if trial() < 25, let plain { CGDisplaySetDisplayMode(display, plain, nil); wait(4) } }
 else if let plain { CGDisplaySetDisplayMode(display, plain, nil); wait(3) }
