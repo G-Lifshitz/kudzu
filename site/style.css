@@ -21,7 +21,7 @@ h1, h2 { text-wrap: balance; letter-spacing: -.015em; }
 a { color: var(--leaf); text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
 
-.desktop { position: relative; min-height: clamp(720px, 100svh, 1100px); display: flex; flex-direction: column; overflow: hidden; color: #fff;
+.desktop { position: relative; isolation: isolate; min-height: clamp(720px, 100svh, 1100px); display: flex; flex-direction: column; overflow: hidden; color: #fff;
   background: linear-gradient(var(--sky) 0, var(--sky) 38%, var(--low)); }
 .desktop a:not(.button) { color: inherit; }
 nav { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1360px; margin: 0 auto; padding: 18px clamp(20px, 5vw, 64px); }
@@ -59,7 +59,12 @@ h1 { font-size: clamp(40px, 5.6vw, 76px); line-height: 1.02; margin: 0 0 20px; f
 .scenes button { padding: 7px 13px; border: 0; border-radius: 10px; font: 600 15px/1.2 system-ui, sans-serif; color: #fff; background: rgb(10 25 20 / .62); cursor: pointer; }
 .scenes button:hover { background: rgb(10 25 20 / .8); }
 .scenes button[aria-pressed=true] { background: #fff; color: #16382b; }
-.ground { display: block; width: max(100%, 1300px); height: auto; margin-top: clamp(-40px, -2vw, -10px); }
+.ground { position: relative; z-index: -2; display: block; width: max(100%, 1300px); height: auto; margin-top: clamp(-40px, -2vw, -10px); }
+/* The same strip, moving: it lies over the still one, and its sky fades into the page's. */
+.film { position: absolute; z-index: -1; left: 0; bottom: 0; width: max(100%, 1300px); height: auto; pointer-events: none; animation: appear .6s;
+  -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
+.film[hidden] { display: none; }
+@keyframes appear { from { opacity: 0; } }
 
 main::before { content: ""; display: block; height: 150px; background: linear-gradient(var(--earth), var(--soil)); }
 section { max-width: 1040px; margin: 0 auto; padding: 44px clamp(20px, 5vw, 40px); }

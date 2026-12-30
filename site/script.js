@@ -4,7 +4,7 @@ const editions = {
   free: { jungle: 'Jungle', forest: 'Forest', desert: 'Desert', ocean: 'Ocean', snow: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn' },
   plus: { lawn: 'Zombie Lawn', railyard: 'Rail Yard', blocks: 'Blocks', bombsite: 'Bomb Site' },   // its art comes from Kudzu Plus
 }
-const age = document.getElementById('age'), days = document.getElementById('days'), ground = document.getElementById('ground')
+const age = document.getElementById('age'), days = document.getElementById('days'), ground = document.getElementById('ground'), film = document.getElementById('film')
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 let playing
 
@@ -57,12 +57,21 @@ function choose(scene) {
     document.body.style.setProperty('--sheet', `url("${sheet.src}")`)
     document.body.style.setProperty('--bloom', `url("${new URL(`art/bloom-${scene}.webp`, location)}")`)
     ground.src = land.src
+    live(scene)
   }
   wanted = scene
   for (const b of document.querySelectorAll('#scenes button')) b.setAttribute('aria-pressed', b.value === scene)
   return Promise.all([sheet.decode(), land.decode()]).then(show, show)
 }
 let wanted
+
+// The strip of ground comes alive once its film is here, if you like things moving and aren't saving data.
+function live(scene) {
+  film.hidden = true; film.removeAttribute('src')
+  if (calm || navigator.connection?.saveData) return
+  film.onload = () => { film.hidden = wanted !== scene }
+  film.src = `art/film-${scene}.webp`
+}
 
 const title = document.title
 let edition
