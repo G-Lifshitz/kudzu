@@ -26,9 +26,10 @@ jobs:
           ROUNDS: 3
           SECONDS_EACH: 20
           SCENERIES: snow
-          KINDS: day,windows-main,windows,work,maximised-main,maximised,fullscreen-main,fullscreen
-          EXTRA: "summer:maximised-main,summer:maximised,autumn:windows-main,autumn:work,forest:night-main,forest:night,\
-            snow:day+flat,snow:day+open,snow:day@20,forest:night+flat,forest:night+stars,forest:night+open"
+          KINDS: day,windows,work,only-drift,only-residents,only-land
+          EXTRA: "autumn:work,forest:night-main,forest:night,forest:night+stars,jungle:night,jungle:still,\
+            autumn:only-drift,ocean:only-drift,ocean:only-fish,ocean:only-glow,spring:only-butterflies,\
+            desert:only-roller,forest:only-fireflies,forest:only-owl,forest:only-sleeper"
         run: ./scripts/measure.sh
       - name: Keep the numbers
         if: always()

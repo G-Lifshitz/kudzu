@@ -176,7 +176,8 @@ func measure(_ c: Case?, round: Int) {
     func percent(_ name: String) -> Double { ((b[name] ?? 0) - (a[name] ?? 0)) / long * 100 }
     let said = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
     let moving = c == nil ? "-" : said.components(separatedBy: "moving: [").last.map { String($0.prefix { $0 != "]" }) } ?? "?"
-    let s = Sample(round: round, what: c, moving: said.contains("moving: [") || c == nil ? moving : "?", server: percent("WindowServer"), gpu: ((h["WindowServer"] ?? 0) - (g["WindowServer"] ?? 0)) / long * 100, app: percent("Kudzu"), finder: percent("Finder"),
+    let resting = said.components(separatedBy: "resting: ").last?.hasPrefix("true") ?? false
+    let s = Sample(round: round, what: c, moving: said.contains("moving: [") || c == nil ? moving + (resting ? " but resting" : "") : "?", server: percent("WindowServer"), gpu: ((h["WindowServer"] ?? 0) - (g["WindowServer"] ?? 0)) / long * 100, app: percent("Kudzu"), finder: percent("Finder"),
                    all: (n - m) / long * 100, memory: kudzu().first.map { memory($0.processIdentifier) } ?? 0)
     samples.append(s)
     let line = "\(ISO8601DateFormatter().string(from: from)),\(round),\(c?.scenery ?? "none"),\(c?.kind ?? "none"),\(s.moving)," + [s.server, s.gpu, s.app, s.finder, s.all, s.memory].map { String(format: "%.2f", $0) }.joined(separator: ",") + "\n"
@@ -195,7 +196,7 @@ for round in 1...rounds {
 }
 measure(nil, round: rounds)
 // Pictures come last, so that taking them changes nothing.
-for c in [Case(scenery: "snow", kind: "day"), Case(scenery: "snow", kind: "windows"), Case(scenery: "forest", kind: "night")] { photograph(c) }
+for c in [Case(scenery: "snow", kind: "day"), Case(scenery: "snow", kind: "windows"), Case(scenery: "forest", kind: "night"), Case(scenery: "snow", kind: "work")] { photograph(c) }
 
 // MARK: What came of it
 
