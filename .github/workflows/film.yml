@@ -5,7 +5,11 @@ on:
   workflow_dispatch:
     inputs:
       scenes:
-        description: "opening, scenery, window or ground, with spaces between; all if empty"
+        description: "opening, scenery, window, ground or resting, with spaces between; all but resting if empty"
+      build:
+        description: "Film this branch instead of the newest release"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,6 +24,7 @@ jobs:
       - name: Film it
         env:
           SCENES: ${{ inputs.scenes }}
+          BUILD: ${{ inputs.build }}
         run: ./scripts/film.sh $SCENES
       - name: Keep the films
         if: always()

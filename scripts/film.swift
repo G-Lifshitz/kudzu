@@ -387,6 +387,20 @@ func ground() {
     camera.stop(); still("ground after")
 }
 
+/// Not for showing around: whether it moves smoothly, rests while someone works, and wakes up again.
+func resting() {
+    begin("resting", "snow", [])
+    let report = home.appendingPathComponent("report.txt"); try? Data().write(to: report)
+    post(.mouseMoved, CGPoint(x: 1040, y: 440)); script("tell application \"Finder\" to activate")
+    guard camera.start("resting", CGRect(x: 560, y: 100, width: 800, height: 980)) else { return say("no film") }
+    camera.note("desktop"); rest(20)
+    run("/usr/bin/open", ["-a", "TextEdit", report.path]); until(10) { front(textEdit) != nil }
+    if let w = front(textEdit) { move(w, to: CGRect(x: 730, y: 470, width: 470, height: 330)) }
+    camera.note("working"); rest(35)
+    script("tell application \"Finder\" to activate"); camera.note("back"); rest(12)
+    camera.stop(); still("resting after")
+}
+
 // MARK: Go
 
 let display = CGMainDisplayID()
@@ -406,3 +420,4 @@ if let sharp { CGDisplaySetDisplayMode(display, sharp, nil); wait(4); if trial()
 else if let plain { CGDisplaySetDisplayMode(display, plain, nil); wait(3) }
 if scale() == 1 { _ = trial() }
 for (name, film) in [("opening", opening), ("scenery", scenery), ("window", window), ("ground", ground)] where wanted.isEmpty || wanted.contains(name) { film() }
+if wanted.contains("resting") { resting() }
