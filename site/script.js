@@ -2,7 +2,7 @@
 const ages = [0, 8, 20, 30, 45, 90, 130], blooms = 8
 const editions = {
   free: { jungle: 'Jungle', forest: 'Forest', desert: 'Desert', ocean: 'Ocean', snow: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn' },
-  plus: { lawn: 'Zombie Lawn', railyard: 'Rail Yard', blocks: 'Blocks', bombsite: 'Bomb Site' },   // its art comes from Kudzu Plus
+  plus: { bombsite: 'Bomb Site', lawn: 'Zombie Lawn', railyard: 'Rail Yard', blocks: 'Blocks' },   // its art comes from Kudzu Plus
 }
 const age = document.getElementById('age'), days = document.getElementById('days'), ground = document.getElementById('ground'), film = document.getElementById('film')
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
