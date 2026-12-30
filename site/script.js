@@ -1,6 +1,9 @@
 // Rows of the pictures in art/, made by Tests/KudzuTests/WebsitePictures.swift.
 const ages = [0, 8, 20, 30, 45, 90, 130], blooms = 8
-const scenes = { jungle: 'Jungle', forest: 'Forest', desert: 'Desert', ocean: 'Ocean', snow: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn' }
+const editions = {
+  free: { jungle: 'Jungle', forest: 'Forest', desert: 'Desert', ocean: 'Ocean', snow: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn' },
+  plus: { lawn: 'Zombie Lawn', railyard: 'Rail Yard', blocks: 'Blocks', bombsite: 'Bomb Site' },   // its art comes from Kudzu Plus
+}
 const age = document.getElementById('age'), days = document.getElementById('days'), ground = document.getElementById('ground')
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 let playing
@@ -61,19 +64,40 @@ function choose(scene) {
 }
 let wanted
 
-for (const [value, name] of Object.entries(scenes)) {
-  const b = document.createElement('button')
-  b.type = 'button'; b.value = value; b.textContent = name
-  b.addEventListener('click', () => choose(value))
-  document.getElementById('scenes').append(b)
+const title = document.title
+let edition
+function turn(to) {
+  if (edition === to) return
+  edition = document.body.dataset.edition = to
+  document.title = to === 'plus' ? 'Kudzu Plus: coming soon' : title
+  for (const name in editions) {
+    const link = document.getElementById('to-' + name)
+    if (name === to) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current')
+  }
+  document.getElementById('scenes').replaceChildren(...Object.entries(editions[to]).map(([value, name]) => {
+    const b = document.createElement('button')
+    b.type = 'button'; b.value = value; b.textContent = name
+    b.addEventListener('click', () => choose(value))
+    return b
+  }))
+  stop(); age.value = 0
+  for (const f of files) f.opened = 0
+  draw()
+  choose(Object.keys(editions[to])[0]).then(() => { if (edition === to) play() })
 }
+// The address says which one it is, so Back works and either can be linked to.
+function follow() {
+  const at = location.hash
+  if (at === '#plus' || at === '#making') turn('plus')
+  else if (at === '#kudzu' || at === '#install' || !at || !edition) turn('free')
+}
+addEventListener('hashchange', follow)
 
 function stop() { cancelAnimationFrame(playing) }
 age.addEventListener('input', () => { stop(); draw() })
 
 // Lets the months go by once, unless you'd rather things kept still.
-draw()
-choose('jungle').then(() => {
+function play() {
   if (+age.value) return draw()
   if (calm || location.hash === '#old') { age.value = 130; return draw() }
   let from
@@ -84,4 +108,5 @@ choose('jungle').then(() => {
     if (t < 1) playing = requestAnimationFrame(step)
   }
   playing = requestAnimationFrame(step)
-})
+}
+follow()

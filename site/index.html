@@ -20,17 +20,26 @@
 
 <header class="desktop">
   <nav>
-    <strong>Kudzu</strong>
+    <strong class="editions"><a href="#kudzu" id="to-free" aria-current="true">Kudzu</a> <a href="#plus" id="to-plus">Kudzu Plus</a></strong>
     <a href="https://github.com/G-Lifshitz/kudzu">Code on GitHub</a>
   </nav>
 
   <div class="top">
-    <div class="pitch">
+    <div class="pitch free">
       <h1>The files you ignore get overgrown.</h1>
       <p>Kudzu is a free Mac app that lets nature take over your messy desktop. Leave a file alone and vines move in. Open it and it bursts into flowers.</p>
       <p class="get">
         <a class="button" href="https://github.com/G-Lifshitz/kudzu/releases/latest/download/Kudzu.dmg">Download for Mac</a>
         <span>Free, macOS 13 or later.<br><a href="#install">How to install it</a></span>
+      </p>
+    </div>
+    <div class="pitch plus">
+      <p class="soon">Coming soon, with more features in the works</p>
+      <h1>Now your desktop fights back.</h1>
+      <p>Kudzu Plus adds worlds where something is always going on: zombies on the lawn, a chase across the rail yard. It isn't out yet, because we're still building more into it.</p>
+      <p class="get">
+        <a class="button" href="#making">See what's coming</a>
+        <span>A paid extra, when it's ready.<br>Kudzu itself stays free.</span>
       </p>
     </div>
 
@@ -46,7 +55,7 @@
   <img class="ground" id="ground" src="art/ground-jungle.webp" width="2700" height="345" alt="">
 </header>
 
-<main>
+<main class="free">
   <section>
     <h2>It takes about three months to lose a file</h2>
     <ol class="stages">
@@ -92,18 +101,6 @@
     <p>Kudzu asks for two permissions: your Desktop folder, to see how long files have been ignored, and Accessibility, to see where each icon is. It has no network code, so nothing leaves your Mac. All of it is <a href="https://github.com/G-Lifshitz/kudzu">open source</a> if you'd like to check.</p>
   </section>
 
-  <section class="plus" id="plus">
-    <h2>Kudzu Plus <span class="soon">Coming soon</span></h2>
-    <p>Four more worlds for your desktop, and these ones fight back. It will be a paid extra. The Kudzu you can download today stays free.</p>
-    <ul class="worlds">
-      <li><img src="art/plus-lawn.webp" width="957" height="287" loading="lazy" alt="A suburban lawn at dusk, with zombies shuffling towards the house."><b>Zombie Lawn</b></li>
-      <li><img src="art/plus-railyard.webp" width="957" height="287" loading="lazy" alt="A rail yard with a runner leaping between freight wagons."><b>Rail Yard</b></li>
-      <li><img src="art/plus-blocks.webp" width="957" height="287" loading="lazy" alt="Hills, trees and a waterfall made of blocks, with a glowing green gate."><b>Blocks</b></li>
-      <li><img src="art/plus-bombsite.webp" width="957" height="287" loading="lazy" alt="A dusty old town with two small squads behind sandbags and crates."><b>Bomb Site</b></li>
-    </ul>
-    <p>Want to know when it's out? Follow along on <a href="https://www.instagram.com/getkudzu/">Instagram</a>, <a href="https://www.tiktok.com/@kudzuapp">TikTok</a> or <a href="https://www.youtube.com/@kudzuApp">YouTube</a>.</p>
-  </section>
-
   <section id="install">
     <h2>Installing it</h2>
     <ol class="steps">
@@ -114,6 +111,36 @@
     <p>You can also <a href="https://github.com/G-Lifshitz/kudzu#install">build it yourself</a>. Stuck? <a href="https://github.com/G-Lifshitz/kudzu/issues/23">Tell us where</a>.</p>
     <p class="get"><a class="button" href="https://github.com/G-Lifshitz/kudzu/releases/latest/download/Kudzu.dmg">Download for Mac</a>
       <span>For Apple silicon and Intel. On Intel, only a script has tried it so far, on macOS 15.</span></p>
+  </section>
+</main>
+
+<main class="plus">
+  <section id="making">
+    <h2>We're still building it, and adding more</h2>
+    <p>Four worlds work already, and you can try them at the top of this page. These are next:</p>
+    <dl class="world">
+      <div><dt>Backgrounds that move</dt><dd>The view behind your icons comes alive too.</dd></div>
+      <div><dt>More worlds</dt><dd>Four is where it starts. <a href="https://github.com/G-Lifshitz/kudzu/issues/22">Vote for the next one</a>.</dd></div>
+      <div><dt>More going on</dt><dd>More characters, and more trouble for them to get into.</dd></div>
+      <div><dt>Your idea</dt><dd>It isn't finished, so there's still room. <a href="https://github.com/G-Lifshitz/kudzu/issues">Tell us what you'd add</a>.</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Four worlds so far</h2>
+    <ul class="worlds">
+      <li><img src="art/plus-lawn.webp" width="957" height="287" loading="lazy" alt="Houses at dusk behind a lawn, with zombies on it."><b>Zombie Lawn</b> Somebody climbs out from under the grass and shuffles towards the house. The plants see to it, or the robot mower does.</li>
+      <li><img src="art/plus-railyard.webp" width="957" height="287" loading="lazy" alt="A rail yard in front of a city, with a runner leaping over the wagons."><b>Rail Yard</b> A runner has made off with the guard's lunch. The chase goes over the wagons, and along the tops of your windows.</li>
+      <li><img src="art/plus-blocks.webp" width="957" height="287" loading="lazy" alt="Hills, trees and a waterfall made of blocks, with a green portal."><b>Blocks</b> Now and then something steps out of the portal. The arrow dispenser sees to it, or the dog.</li>
+      <li><img src="art/plus-bombsite.webp" width="957" height="287" loading="lazy" alt="An old town with two small teams behind crates and sandbags."><b>Bomb Site</b> Two little teams peek over their crates, shoot, duck and swap places. Sometimes someone leaves a bomb.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Be there when it's out</h2>
+    <p>We'll say so on <a href="https://www.instagram.com/getkudzu/">Instagram</a>, <a href="https://www.tiktok.com/@kudzuapp">TikTok</a> and <a href="https://www.youtube.com/@kudzuApp">YouTube</a>. Until then, Kudzu is free, with eight sceneries of its own.</p>
+    <p class="get"><a class="button" href="https://github.com/G-Lifshitz/kudzu/releases/latest/download/Kudzu.dmg">Download free Kudzu</a>
+      <span>For Mac, macOS 13 or later.</span></p>
   </section>
 </main>
 
