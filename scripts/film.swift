@@ -263,7 +263,7 @@ func put(_ list: [File]) {
     for f in list { age(desktop.appendingPathComponent(f.name), f.days) }
 }
 /// A desktop with these files, and the app started afresh on it. Always by day: the app follows the clock, and that's UTC here.
-func begin(_ scene: String, _ scenery: String, _ list: [File]) {
+func begin(_ scene: String, _ scenery: String, _ list: [File], off: [String] = [], with: [String] = []) {
     say("\n\(scene)")
     run("/usr/bin/killall", ["TextEdit"]); run("/usr/bin/killall", ["Kudzu"]); wait(1)
     for f in (try? files.contentsOfDirectory(at: desktop, includingPropertiesForKeys: nil)) ?? [] { try? files.removeItem(at: f) }
@@ -273,10 +273,10 @@ func begin(_ scene: String, _ scenery: String, _ list: [File]) {
     run("/usr/bin/defaults", ["delete", kudzu])
     run("/usr/bin/defaults", ["write", kudzu, "setupDone", "-bool", "true"])
     // These Macs are always busy, and then the animals rest. Everything else stays on.
-    run("/usr/bin/defaults", ["write", kudzu, "effectsOff", "-array", "heat"])
+    run("/usr/bin/defaults", ["write", kudzu, "effectsOff", "-array", "heat"] + off)
     run("/usr/bin/defaults", ["write", kudzu, "scenery", scenery])
     logFile = out.appendingPathComponent(scene + ".log").path
-    run("/usr/bin/open", ["--stdout", logFile, "/Applications/Kudzu.app", "--args", "--debug", "-light", "day"])
+    run("/usr/bin/open", ["--stdout", logFile, "/Applications/Kudzu.app", "--args", "--debug", "-light", "day"] + with)
     wait(7); nudge()
 }
 
@@ -401,6 +401,16 @@ func resting() {
     camera.stop(); still("resting after")
 }
 
+/// Nor this: the same snow redrawn 20 and 30 times a second, by turns, with nothing walking about.
+func pace() {
+    for round in 1...3 { for redraws in round % 2 == 1 ? ["20", "30"] : ["30", "20"] {
+        begin("pace \(redraws) \(round)", "snow", [], off: ["residents", "peeks", "run"], with: ["-redraws", redraws])
+        post(.mouseMoved, CGPoint(x: 1040, y: 440)); script("tell application \"Finder\" to activate"); wait(2)
+        guard camera.start("pace \(redraws) \(round)", CGRect(x: 560, y: 100, width: 800, height: 980)) else { return say("no film") }
+        rest(12); camera.stop()
+    } }
+}
+
 // MARK: Go
 
 let display = CGMainDisplayID()
@@ -421,3 +431,4 @@ else if let plain { CGDisplaySetDisplayMode(display, plain, nil); wait(3) }
 if scale() == 1 { _ = trial() }
 for (name, film) in [("opening", opening), ("scenery", scenery), ("window", window), ("ground", ground)] where wanted.isEmpty || wanted.contains(name) { film() }
 if wanted.contains("resting") { resting() }
+if wanted.contains("pace") { pace() }
