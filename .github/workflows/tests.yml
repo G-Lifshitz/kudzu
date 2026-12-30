@@ -3,7 +3,9 @@ name: Tests
 on:
   push:
     branches: [main]
+    paths-ignore: &windows ["windows/**", ".github/workflows/windows.yml"]
   pull_request:
+    paths-ignore: *windows
 
 permissions:
   contents: read

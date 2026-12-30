@@ -1,0 +1,75 @@
+name: Windows prototype
+
+on:
+  push:
+    branches: [windows-prototype]
+    paths: &windows ["windows/**", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: *windows
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows Server 2025 on Intel, and the real Windows 11 on ARM.
+        os: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      # The program is only kept once its tests have passed, so nothing changed means nothing to build.
+      - uses: actions/cache@v4
+        id: built
+        with:
+          path: |
+            windows/build/*.exe
+            windows/build/*.dll
+          key: exe-${{ matrix.os }}-${{ hashFiles('windows/App/**', 'windows/Art/**', 'windows/Canvas/**', 'windows/Shims/**', 'windows/Tests/**', 'windows/scripts/build.ps1', 'windows/scripts/install-swift.ps1', 'Sources/Kudzu/**') }}
+      - name: Install Swift
+        if: steps.built.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: windows/scripts/install-swift.ps1
+      - name: Build and test
+        if: steps.built.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: windows/scripts/build.ps1 -Test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kudzu-${{ matrix.os }}
+          path: |
+            windows/build/*.exe
+            windows/build/*.dll
+
+  try:
+    needs: build
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+        what: [stages, layers, scales, ages, cost]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: kudzu-${{ matrix.os }}
+          path: exe
+      - name: Try it on the desktop
+        shell: powershell
+        run: windows/scripts/try.ps1 -What ${{ matrix.what }} -Exe exe/Kudzu.exe -Out pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.what }}-${{ matrix.os }}
+          path: pictures
