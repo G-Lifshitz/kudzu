@@ -1,7 +1,7 @@
 // A smaller screen for filming, like a laptop's: GitHub's Macs only have a very large one, and on a
 // phone nothing on it can be read. Only film.sh runs this, there. It uses a part of macOS that Apple
 // doesn't document, so it has no place in the app.
-//   clang -fobjc-arc -framework Cocoa scripts/screen.m -o build/screen && build/screen 1280 800 [2]
+//   clang -fobjc-arc -framework Cocoa scripts/screen.m -o build/screen && build/screen 1024 640 [2]
 #import <Cocoa/Cocoa.h>
 
 @interface CGVirtualDisplayDescriptor : NSObject
@@ -41,6 +41,11 @@ int main(int n, char **a) { @autoreleasepool {
     // The large one shows the same, so there's only one desktop.
     CGDirectDisplayID all[8]; uint32_t count = 0; CGGetOnlineDisplayList(8, all, &count);
     CGDisplayConfigRef c; CGBeginDisplayConfiguration(&c);
+    CFArrayRef modes = CGDisplayCopyAllDisplayModes(made.displayID, (__bridge CFDictionaryRef)@{(__bridge NSString *)kCGDisplayShowDuplicateLowResolutionModes: @YES});
+    for (CFIndex i = 0; modes && i < CFArrayGetCount(modes); i++) {
+        CGDisplayModeRef m = (CGDisplayModeRef)CFArrayGetValueAtIndex(modes, i);
+        if (CGDisplayModeGetWidth(m) == w && CGDisplayModeGetPixelWidth(m) == w * k) CGConfigureDisplayWithDisplayMode(c, made.displayID, m, NULL);
+    }
     CGConfigureDisplayOrigin(c, made.displayID, 0, 0);
     for (uint32_t i = 0; i < count; i++) if (all[i] != made.displayID) CGConfigureDisplayMirrorOfDisplay(c, all[i], made.displayID);
     CGError e = CGCompleteDisplayConfiguration(c, kCGConfigureForSession);

@@ -72,16 +72,15 @@ if [ "$*" = desktop ]; then
     defaults read com.apple.dock persistent-apps | grep -q Kudzu && break
   done
   clang -fobjc-arc -framework Cocoa scripts/screen.m -o build/screen
-  # The app follows the clock, and nobody can add "-light day" in the Dock: somewhere it's eleven in the morning.
-  ahead=$((11 - 10#$(date -u +%H)))
-  if [ $ahead -ge 0 ]; then zone="Etc/GMT-$ahead"; else zone="Etc/GMT+$((-ahead))"; fi   # the signs are the wrong way round
-  sudo ln -sf "/usr/share/zoneinfo/$zone" /etc/localtime; date
+  # Where it's daytime while these Macs' clocks say it's late.
+  case $(date -u +%H) in 1[4-9]) zone=America/New_York;; 2*) zone=Pacific/Honolulu;; 0[0-7]) zone=Asia/Tokyo;; *) zone=Europe/Madrid;; esac
+  sudo systemsetup -settimezone $zone || true; date
   # Twice as sharp, and again as large as it's shown in case this Mac couldn't keep up.
   for sharp in 2 1; do
     # Or it opens again what was open last time, and then that's a file somebody uses.
     defaults write -g NSQuitAlwaysKeepsWindows -bool false
     rm -rf "$HOME/Library/Saved Application State/com.apple.TextEdit.savedState" "$HOME/Library/Containers/com.apple.TextEdit/Data/Library/Saved Application State" || true
-    ./build/screen 1280 800 $sharp & screen=$!; sleep 8
+    ./build/screen 1024 640 $sharp & screen=$!; sleep 8
     killall Finder SystemUIServer || true; sleep 6
     ./build/film-driver "$OUT" desktop || true
     kill $screen; sleep 4
