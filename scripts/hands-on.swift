@@ -133,6 +133,8 @@ func paper(at p: CGPoint) -> Double {
 func choose(_ path: [String]) -> Bool {
     guard let k = app(kudzu), let bar = get(k, "AXExtrasMenuBar"), let top = (get(bar as! AXUIElement, "AXChildren") as? [AXUIElement])?.first else { return false }
     let f = frame(top); click(CGPoint(x: f.midX, y: f.midY)); wait(1)
+    // A busy Mac may miss the first click.
+    if find(top, depth: 3, { get($0, "AXTitle") as? String == path[0] && frame($0).width > 20 }) == nil { key(53); wait(1); click(CGPoint(x: f.midX, y: f.midY)); wait(2) }
     var here = top
     for (i, name) in path.enumerated() {
         guard let e = find(here, depth: 3, { get($0, "AXTitle") as? String == name && get($0, "AXRole") as? String == "AXMenuItem" }), until(6, { if frame(e).width > 20 { return true }; fidget(); return false }) else { look("menu without \(name)"); key(53); key(53); return false }
@@ -208,6 +210,15 @@ func desktopWindows() -> [(owner: String, layer: Int)] {
         guard let l = w[kCGWindowLayer as String] as? Int, l < -1_000_000, let r = (w[kCGWindowBounds as String] as? NSDictionary).flatMap({ CGRect(dictionaryRepresentation: $0) }), r.width >= screen.width, r.height >= screen.height else { return nil }
         return (w[kCGWindowOwnerName as String] as? String ?? "?", l)
     }
+}
+/// The colour macOS gives the writing in the menu bar, asked with an icon of our own.
+let probe: NSStatusItem = { _ = NSApplication.shared.setActivationPolicy(.accessory); let i = NSStatusBar.system.statusItem(withLength: 24); i.button?.title = "A"; return i }()
+func barWriting() -> String { (probe.button?.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua, .vibrantLight, .vibrantDark])?.rawValue ?? "?").replacingOccurrences(of: "NSAppearanceName", with: "") }
+/// An empty piece of the menu bar, and what it's written for.
+func barLook() -> String {
+    let c = colours(CGRect(x: screen.midX - 30, y: 6, width: 60, height: 8)); guard !c.isEmpty else { return "?" }
+    func mean(_ v: (Double, Double, Double) -> Double) -> Int { Int(c.reduce(0) { $0 + v($1.r, $1.g, $1.b) } / Double(c.count) * 255) }
+    return "bar \(mean { r, _, _ in r }) \(mean { _, g, _ in g }) \(mean { _, _, b in b }), \(barWriting()), wallpaper \(NSWorkspace.shared.desktopImageURL(for: NSScreen.main!)?.lastPathComponent ?? "?")"
 }
 func inOrder(_ when: String) {
     let all = desktopWindows(), under = Int(CGWindowLevelForKey(.desktopIconWindow)) - 1
@@ -300,14 +311,17 @@ func tryBackground() {
     run("/usr/bin/killall", ["Finder"]); wait(8)
     seen("After Finder starts again", covered: true); inOrder("after Finder starts again")
 
-    // macOS picks the colours of the menu bar and the names, and may go by the wallpaper it can't see.
+    // macOS colours the menu bar by the wallpaper, and no longer looks once it's covered.
+    // So it changes while the background is away.
     let names = CGRect(x: at.x - 34, y: at.y + 34, width: 68, height: 18), bar = CGRect(x: 40, y: 3, width: 220, height: 18)
-    for l in ["Day", "Night"] {
-        light(l)
-        for (name, c) in [("white", NSColor.white), ("black", .black)] {
-            hang("\(name)-\(l)", c); glide(to: CGPoint(x: screen.midX, y: 200)); wait(1); look("\(name) wallpaper under it, \(l)")
+    print("Reduce Transparency \(NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency)")
+    for (name, c) in [("white", NSColor.white), ("black", .black)] {
+        let away = choose(["Show Kudzu"]); wait(2); hang(name, c); let bare = barLook()
+        note("Show Kudzu over a \(name) wallpaper", choose(["Show Kudzu"]) && away); wait(3)
+        for l in ["Day", "Night"] {
+            light(l); glide(to: CGPoint(x: screen.midX, y: 200)); wait(1); look("\(name) wallpaper under it, \(l)")
             let n = contrast(names), b = contrast(bar)
-            note("Names and menu bar readable, \(name) wallpaper, \(l)", n > 3 && b > 3, String(format: "names %.1f, menu bar %.1f", n, b))
+            note("Names and menu bar readable, \(name) wallpaper, \(l)", n > 3 && b > 3, String(format: "names %.1f, menu bar %.1f, ", n, b) + "\(barLook()); without it \(bare)")
         }
     }
     light("Day"); hang("red-again", .init(srgbRed: 1, green: 0, blue: 0, alpha: 1))

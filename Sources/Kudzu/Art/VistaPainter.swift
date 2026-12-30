@@ -337,10 +337,10 @@ struct Vista: Equatable {
             b.isolated {
                 b.ctx.addPath(mountain); b.ctx.clip()
                 if let snow {
-                    let deep = (foot - y) * 0.36
+                    let deep = (foot - y) * 0.36, half = deep / slope
                     b.fill(shape { p in
-                        p.move(to: pt(tip.x - deep / slope - 20, tip.y - 20)); p.addLine(to: pt(tip.x + deep / slope + 20, tip.y - 20))
-                        for k in 0...8 { p.addLine(to: pt(tip.x + (deep / slope + 14) * (1 - Double(k) / 4), tip.y + deep * (k % 2 == 0 ? 0.72 : 1.12))) }
+                        p.move(to: pt(middle - half - 20, y - 20)); p.addLine(to: pt(middle + half + 20, y - 20))
+                        for k in 0...8 { p.addLine(to: pt(middle + (half + 14) * (1 - Double(k) / 4), y + deep * (k % 2 == 0 ? 0.72 : 1.12))) }
                         p.closeSubpath()
                     }, .hex(tone(snow)))
                 }
