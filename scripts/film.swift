@@ -426,7 +426,6 @@ func whole() {
     menu(); still(name + " warm")
     run("/usr/bin/killall", ["Kudzu"]); wait(2)
     for f in list { age(desktop.appendingPathComponent(f.name), f.days) }
-    run("/usr/bin/defaults", ["write", kudzu, "light", "day"])   // nobody can add arguments in the Dock
     let diary = home.appendingPathComponent("diary.txt"); try? Data("dear diary,\n\ntoday i will tidy my desktop.\n".utf8).write(to: diary)
     run("/usr/bin/open", ["-a", "TextEdit", diary.path]); until(10) { front(textEdit) != nil }; wait(1)
     if let w = front(textEdit) { move(w, to: CGRect(x: 60, y: 90, width: 440, height: 290)) }
@@ -440,16 +439,14 @@ func whole() {
     reach(CGPoint(x: 962, y: 502)); wait(0.5); camera.note("open"); press(times: 2)
     let before = front(textEdit).map(frame); until(10) { front(textEdit).map(frame) != before }; camera.note("opened \(front(textEdit).map(frame) ?? .zero)")
     rest(5)
+    if let w = front(textEdit), let b = get(w, "AXCloseButton") { click(middle(frame(b as! AXUIElement))); camera.note("closed the plan"); rest(1.5) }
     camera.note("menu"); if !choose("Settings…") { camera.note("no Settings in the menu") }
     until(8) { front(kudzu) != nil }
     guard let w = front(kudzu) else { camera.stop(); return say("no window") }
     move(w, to: CGRect(x: 60, y: 60, width: 600, height: 520)); wait(0.6)
     if let tab = find(w, { named("Scenery")($0) && ["AXButton", "AXRadioButton"].contains(get($0, "AXRole") as? String ?? "") }) { click(middle(frame(tab))) }
     wait(1); move(w, to: CGRect(x: 60, y: 60, width: 600, height: 520)); rest(1); camera.note("page \(frame(w))")
-    for name in ["Autumn", "Winter"] {
-        guard let card = find(w, named(name, "AXButton")) else { camera.note("no \(name)"); continue }
-        reach(middle(frame(card))); wait(0.25); camera.note(name); press(); rest(4)
-    }
+    if let card = find(w, named("Winter", "AXButton")) { reach(middle(frame(card))); wait(0.25); camera.note("Winter"); press(); rest(4) } else { camera.note("no Winter") }
     // Its switch is on the same line, at the right.
     var line: AXUIElement?, boxes: [AXUIElement] = []
     _ = find(w) { e in
@@ -479,7 +476,10 @@ func trial() -> Double {
     say(String(format: "Trial at %.0fx: %.0f frames a second", scale(), rate)); return rate
 }
 hangPicture(); wait(2)
-if wanted == ["desktop"] { whole(); exit(0) }
+if wanted == ["desktop"] {
+    if let sharp = modes.first(where: { $0.width == 1280 && $0.pixelWidth == 2560 }) { CGDisplaySetDisplayMode(display, sharp, nil); wait(4) }
+    say("Scale \(scale())"); whole(); exit(0)
+}
 let plain = modes.first { $0.width == 1920 && $0.height == 1080 && $0.pixelWidth == 1920 }, sharp = modes.first { $0.width == 1920 && $0.height == 1080 && $0.pixelWidth == 3840 }
 if let sharp { CGDisplaySetDisplayMode(display, sharp, nil); wait(4); if trial() < 25, let plain { CGDisplaySetDisplayMode(display, plain, nil); wait(4) } }
 else if let plain { CGDisplaySetDisplayMode(display, plain, nil); wait(3) }
