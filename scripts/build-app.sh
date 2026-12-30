@@ -32,8 +32,10 @@ cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 # goes by the bundle id alone, which survives rebuilds but which any other app could
 # claim too. That's for your own builds; never share one.
 # The runtime option keeps other programs from loading their code into this one.
-SIGN=(--force --options runtime --sign -)
-if [ "${KEEP_PERMISSIONS:-}" = 1 ]; then SIGN+=(--requirements '=designated => identifier "app.desktopjungle.DesktopJungle"'); fi
+# SIGN_AS is the fingerprint of a Developer ID certificate, for the releases.
+SIGN=(--force --options runtime --sign "${SIGN_AS:--}")
+if [ -n "${SIGN_AS:-}" ]; then SIGN+=(--timestamp); fi
+if [ "${KEEP_PERMISSIONS:-}" = 1 ] && [ -z "${SIGN_AS:-}" ]; then SIGN+=(--requirements '=designated => identifier "app.desktopjungle.DesktopJungle"'); fi
 codesign "${SIGN[@]}" "$APP"
 
 echo "Built: $APP"
