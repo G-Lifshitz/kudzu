@@ -1,5 +1,6 @@
 #!/bin/bash
-# Films the newest release of Kudzu being used, on a GitHub Mac; see film.swift.
+# Films Kudzu being used, on a GitHub Mac; see film.swift. The newest release, or with BUILD=true
+# this very code.
 # Names of scenes choose which.
 # It changes the Mac's settings and privacy permissions, so it only runs there.
 set -euo pipefail
@@ -12,11 +13,16 @@ ID=app.desktopjungle.DesktopJungle
 sw_vers; uname -m
 
 swiftc -O scripts/film.swift -o build/film-driver &
-curl -fsSL --retry 3 -o build/Kudzu.dmg https://github.com/G-Lifshitz/kudzu/releases/latest/download/Kudzu.dmg
-hdiutil attach -quiet -nobrowse -mountpoint build/dmg build/Kudzu.dmg
-ditto build/dmg/Kudzu.app /Applications/Kudzu.app
-hdiutil detach -quiet build/dmg
-echo "Kudzu $(defaults read /Applications/Kudzu.app/Contents/Info CFBundleShortVersionString)"
+if [ "${BUILD:-}" = true ]; then
+  KEEP_PERMISSIONS=1 ./scripts/build-app.sh | tail -2
+  ditto build/Kudzu.app /Applications/Kudzu.app
+else
+  curl -fsSL --retry 3 -o build/Kudzu.dmg https://github.com/G-Lifshitz/kudzu/releases/latest/download/Kudzu.dmg
+  hdiutil attach -quiet -nobrowse -mountpoint build/dmg build/Kudzu.dmg
+  ditto build/dmg/Kudzu.app /Applications/Kudzu.app
+  hdiutil detach -quiet build/dmg
+fi
+echo "Kudzu $(defaults read /Applications/Kudzu.app/Contents/Info CFBundleShortVersionString)$([ "${BUILD:-}" = true ] && echo ", built from $(git rev-parse --short HEAD)")"
 wait $!
 
 # What someone would allow in System Settings, as in hands-on.sh.

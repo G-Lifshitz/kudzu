@@ -1,22 +1,26 @@
 name: Measure
 
 # What each scenery costs, on a Mac with nothing else to do. It takes an hour or more, so
-# it only runs when asked: by hand, or by a commit on this branch with [measure] in its message.
+# it only runs by hand.
 on:
   workflow_dispatch:
-  push:
-    branches: [battery]
+    inputs:
+      kinds:
+        description: "What to do in every scenery; see scripts/measure.swift"
+        default: "day-main,day"
+      extra:
+        description: "And what else, as scenery:kind"
+        default: "forest:night-main,forest:night,snow:windows-main,snow:windows,snow:work"
 
 permissions:
   contents: read
 
 concurrency:
-  group: measure
+  group: measure ${{ inputs.kinds }} ${{ inputs.extra }}
   cancel-in-progress: false
 
 jobs:
   measure:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[measure]')
     runs-on: macos-15
     timeout-minutes: 150
     steps:
@@ -25,10 +29,9 @@ jobs:
         env:
           ROUNDS: 3
           SECONDS_EACH: 20
-          # day@0 is by day with macOS redrawing as often as it likes, the way it was before Pace.swift.
-          SCENERIES: jungle,spring,summer,autumn,snow
-          KINDS: day@0,day
-          EXTRA: snow:day@20,snow:windows,jungle:night
+          # Every scenery, against the app on main, unless asked for something else.
+          KINDS: ${{ inputs.kinds }}
+          EXTRA: ${{ inputs.extra }}
         run: ./scripts/measure.sh
       - name: Keep the numbers
         if: always()

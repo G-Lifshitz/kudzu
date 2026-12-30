@@ -12,6 +12,8 @@ struct OpenWindow: Equatable {
     let frame: CGRect
     /// Ordinary windows can be sat on. Others, like palettes, only cover things.
     let ordinary: Bool
+    /// Hides what's behind it. Not see-through, nor one that a menu bar tool lays over the screen.
+    var solid = true
 }
 
 enum WindowTops {
@@ -27,9 +29,20 @@ enum WindowTops {
                   let bounds = w[kCGWindowBounds as String] as? NSDictionary, let frame = CGRect(dictionaryRepresentation: bounds) else { return nil }
             // The Dock and some utilities lie over the whole screen without being seen.
             if layer > 0, frame.width >= largest.width || frame.height >= largest.height { return nil }
-            return OpenWindow(id: id, frame: frame, ordinary: layer == 0)
+            let solid = (w[kCGWindowAlpha as String] as? Double ?? 1) > 0.95 && (w[kCGWindowOwnerPID as String] as? pid_t).map(isOrdinaryApp) ?? false
+            return OpenWindow(id: id, frame: frame, ordinary: layer == 0, solid: solid)
         }
     }
+
+    /// One with a place in the Dock. Remembered, since this is asked all the time.
+    private static func isOrdinaryApp(_ pid: pid_t) -> Bool {
+        if let known = ordinaryApps[pid] { return known }
+        if ordinaryApps.count > 300 { ordinaryApps = [:] }
+        let new = NSRunningApplication(processIdentifier: pid)?.activationPolicy == .regular
+        ordinaryApps[pid] = new
+        return new
+    }
+    private static var ordinaryApps: [pid_t: Bool] = [:]
 
     /// Where someone running off the end of `p` could land, the nearest first.
     static func leaps(from p: Perch, right: Bool, to all: [Perch]) -> [(perch: Perch, x: Double)] {

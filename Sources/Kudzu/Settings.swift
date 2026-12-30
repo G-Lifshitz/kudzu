@@ -5,6 +5,7 @@ final class Settings: ObservableObject {
     @Published var scenery: Scenery { didSet { save(scenery.rawValue, "scenery") } }
     @Published var style: ArtStyle { didSet { save(style.rawValue, "artStyle") } }
     @Published var switches: Switches { didSet { save(switches.off.sorted(), "effectsOff") } }
+    @Published var motion: Motion { didSet { save(motion.rawValue, "motion") } }
     var effects: Effects { switches.effects }
     var onChange: () -> Void = {}
     private let store: UserDefaults
@@ -13,6 +14,7 @@ final class Settings: ObservableObject {
         self.store = store
         scenery = Scenery(rawValue: store.string(forKey: "scenery") ?? "") ?? .jungle
         style = ArtStyle(rawValue: store.string(forKey: "artStyle") ?? "") ?? .botanical
+        motion = Motion(rawValue: store.string(forKey: "motion") ?? "") ?? .whenFree
         if let off = store.stringArray(forKey: "effectsOff") {
             var all = Set(off)
             // The glow at sunset used to go with this one.

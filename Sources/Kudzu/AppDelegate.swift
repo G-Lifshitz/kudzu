@@ -30,6 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let perches = PerchKeeper()
     private let watcher = WorldWatcher()
     private let groundPlay = GroundPlay()
+    private let windowWatch = WindowWatch(), attention = Attention()
+    private var open: [OpenWindow] = []
 
     private lazy var shapes = IconShapeStore { [weak self] in self?.render() }
     private var plants: [String: Plant] = [:]
@@ -69,6 +71,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSApp.mainMenu = shortcuts()
         rebuildWindows()
         settings.onChange = { [weak self] in self?.updateWatcher(); self?.scheduleSquirrel(); self?.scheduleFind(); self?.render() }
+        windowWatch.onLook = { [weak self] in self?.open = $0; self?.perches.check($0); self?.restBehindWindows() }
+        attention.onChange = { [weak self] in self?.updateRest() }
+        groundPlay.onReach = { [weak self] in self?.attention.reached() }
+        groundPlay.isResting = { [weak self] in self?.isResting ?? false }
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(screensChanged),
@@ -103,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         watcher.onChange = { [weak self] in self?.render() }
         watcher.onPower = { [weak self] in if self?.effects.contains(.battery) == true { self?.windows.forEach { $0.overlayView.perk() } } }
         watcher.onReturn = { [weak self] in if self?.effects.contains(.party) == true { self?.windows.forEach { $0.overlayView.party() } } }
-        watcher.onAway = { [weak self] in self?.perches.rest($0) }
+        watcher.onAway = { [weak self] in self?.perches.rest($0); self?.updateRest() }
         updateWatcher()
         scheduleSquirrel()
         scheduleFind()
@@ -282,14 +288,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         for w in windows {
             w.overlayView.visitors = effects.contains(.peeks)
             w.overlayView.items = enabled ? items : []
+            w.overlayView.isStill = settings.motion == .never
             w.overlayView.setBackdrop(dressed, scene: scene, style: settings.style, world: watcher.world, effects: effects)
         }
+        updateRest()
+    }
+
+    // MARK: Resting
+
+    /// The user is busy elsewhere and wants it to keep still meanwhile, or always.
+    private var isResting: Bool { settings.motion == .never || (settings.motion == .whenFree && attention.isWorking) }
+
+    /// Nothing moves that nobody looks at, and nothing keeps watch that isn't needed.
+    private func updateRest() {
+        let live = enabled && started
+        if live, settings.motion == .whenFree { attention.start() } else { attention.stop() }
+        perches.napping = isResting
+        // On a display with a full-screen app there's nothing of ours, so there may be nothing to do at all.
+        let ground = windows.contains { $0.overlayView.isMoving }, tops = perches.isOn && perches.isSeen
+        let pace: Double? = !live || !(ground || tops) ? nil : tops && !isResting ? 0.5 : 2
+        if pace == windowWatch.pace { windowWatch.look() } else { windowWatch.run(every: pace) }
+        restBehindWindows()
+        printState()
+    }
+
+    private func restBehindWindows() {
+        let solid = open.filter(\.solid).map(\.frame)
+        windows.forEach { $0.overlayView.rest(behind: solid, napping: isResting) }
     }
 
     /// Power changes can arrive on any thread.
     @objc private func updateMotion() {
         DispatchQueue.main.async { [weak self] in
             self?.windows.forEach { $0.overlayView.updateMotion() }
+            self?.updateRest()
             self?.printState()
         }
     }
@@ -329,7 +361,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let timer = Timer(timeInterval: fixed > 0 ? fixed : .random(in: 60...210), repeats: false) { [weak self] _ in
             // Most of them are asleep at night.
             let asleep = self.map { $0.effects.contains(.light) && $0.watcher.world.light == .night && fixed == 0 && Int.random(in: 0..<3) > 0 } ?? false
-            if !asleep, !ProcessInfo.processInfo.isLowPowerModeEnabled { self?.showSquirrel(anywhere: false) }
+            if !asleep, !ProcessInfo.processInfo.isLowPowerModeEnabled, self?.isResting == false { self?.showSquirrel(anywhere: false) }
             self?.scheduleSquirrel()
         }
         timer.tolerance = fixed > 0 ? 0 : 30
@@ -656,7 +688,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Without `names`, files and displays only get numbers, so it can be posted anywhere.
     private func debugText(names: Bool) -> String {
-        DebugText.make(DebugText(source: activeSource, stacks: stacksGroupedBy, notes: ["Scenery: \(settings.scenery) (\(scene)), world: \(watcher.world), moving: \(windows.map(\.overlayView.isMoving))"] + (lastError.map { ["Error: \($0.localizedDescription)"] } ?? []),
+        DebugText.make(DebugText(source: activeSource, stacks: stacksGroupedBy, notes: ["Scenery: \(settings.scenery) (\(scene)), world: \(watcher.world), moving: \(windows.map(\.overlayView.isMoving)), resting: \(isResting)"] + (lastError.map { ["Error: \($0.localizedDescription)"] } ?? []),
                                  screens: NSScreen.screens.map { ($0.localizedName, $0.frame, $0.backingScaleFactor) },
                                  icons: placements.map { ($0, members(of: $0)) }, unplaced: unplacedFiles), names: names)
     }

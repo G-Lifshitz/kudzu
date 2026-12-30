@@ -16,7 +16,7 @@ final class PaceTests: XCTestCase {
                 b.setMoving(true)
                 for (key, a) in endless(b.back) + endless(b.front) {
                     count += 1
-                    XCTAssertEqual(a.preferredFrameRateRange.maximum, Float(Pace.calm), "\(key) in \(scene) at \(light)")
+                    XCTAssertTrue((1...Float(Pace.calm)).contains(a.preferredFrameRateRange.maximum), "\(key) in \(scene) at \(light)")
                 }
                 b.setMoving(false)
             }
@@ -37,5 +37,33 @@ final class PaceTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(1))
         let walk = animals.list.compactMap { $0.layer.animation(forKey: "walk") }.first
         XCTAssertEqual(try XCTUnwrap(walk).preferredFrameRateRange.maximum, Float(Pace.calm))
+    }
+
+    /// Seldom enough to be cheap, often enough that nothing visibly jumps from one place to the next.
+    func testNothingFloatsInLargeSteps() throws {
+        var fastest = 0.0
+        for scene in Scene.allCases {
+            for light in [World.Light.day, .night] {
+                let b = Backdrop(scene, .botanical, size: CGSize(width: 1512, height: 900), floor: 60, pixelsPerPoint: 1, world: World(light: light))
+                b.show([]) { $0 }
+                b.setMoving(true)
+                XCTAssertFalse(b.moving?.sublayers?.contains { $0 is CAEmitterLayer } ?? false, "nothing slows those down")
+                for m in b.movers {
+                    guard let a = m.layer.animation(forKey: "path") as? CAKeyframeAnimation, let path = a.path else { continue }
+                    var at = CGPoint.zero, long = 0.0
+                    path.applyWithBlock { e in
+                        let p = e.pointee.points[0]
+                        if e.pointee.type == .addLineToPoint { long += hypot(p.x - at.x, p.y - at.y) }
+                        at = p
+                    }
+                    let step = long / a.duration / Double(a.preferredFrameRateRange.maximum)
+                    fastest = max(fastest, step)
+                    XCTAssertLessThan(step, 4, "\(scene)")
+                }
+                b.setMoving(false)
+            }
+        }
+        print("The fastest moves \(fastest) points at a time.")
+        XCTAssertGreaterThan(fastest, 1)
     }
 }
