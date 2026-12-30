@@ -62,11 +62,6 @@ final class Backdrop {
         }
         back.addSublayer(ground); back.addSublayer(planted); front.addSublayer(toppings)
         dressForWorld()
-        // To find out what's cheaper: open … --args -attempt flat
-        switch UserDefaults.standard.string(forKey: "attempt") {
-        case "stars": stars.shouldRasterize = true; stars.rasterizationScale = pixelsPerPoint
-        default: break
-        }
         if effects.contains(.residents) { residents = Residents(self) }
     }
 

@@ -21,9 +21,7 @@ struct Case: Hashable {
     /// How the desktop is. After an @ comes how many times a second slow things are redrawn (0 is up to macOS),
     /// "-main" is the app as it is on the main branch, and "only-" leaves nothing moving but one feature.
     let kind: String
-    var way: String { String(kind.prefix { $0 != "@" && $0 != "+" }).replacingOccurrences(of: "-main", with: "") }
-    /// After a + comes a way of drawing to try out.
-    var attempt: String? { kind.contains("+") ? String(kind.drop { $0 != "+" }.dropFirst()) : nil }
+    var way: String { String(kind.prefix { $0 != "@" }).replacingOccurrences(of: "-main", with: "") }
     var isMain: Bool { kind.hasSuffix("-main") }
     var only: String? { kind.hasPrefix("only-") ? String(kind.dropFirst(5)) : nil }
     var redraws: String? { kind.contains("@") ? String(kind.drop { $0 != "@" }.dropFirst()) : nil }
@@ -51,7 +49,6 @@ func arguments(_ c: Case) -> [String] {
     var list = ["--debug"]
     for (key, value) in options { list += ["-" + key, value] }
     if let redraws = c.redraws { list += ["-redraws", redraws] }
-    if let attempt = c.attempt { list += ["-attempt", attempt] }
     return list
 }
 

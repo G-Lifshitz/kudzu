@@ -3,20 +3,20 @@ import SwiftUI
 /// A normal Mac settings window: a toolbar with a few pages.
 final class SettingsWindow: NSWindow {
     enum Page: String, CaseIterable {
-        case general = "General", scenery = "Scenery", interaction = "Interaction", reactions = "Reactions"
-        var symbol: String { [.general: "gearshape", .scenery: "photo", .interaction: "cursorarrow.click", .reactions: "moon.stars"][self]! }
-        var height: Double { [.general: 350, .scenery: 660, .interaction: 625, .reactions: 450][self]! }
+        case general = "General", scenery = "Scenery", interaction = "Interaction", reactions = "Reactions", energy = "Energy"
+        var symbol: String { [.general: "gearshape", .scenery: "photo", .interaction: "cursorarrow.click", .reactions: "moon.stars", .energy: "bolt"][self]! }
+        var height: Double { [.general: 350, .scenery: 660, .interaction: 625, .reactions: 450, .energy: 740][self]! }
     }
 
     init(settings: Settings, page: Page = .general) {
         super.init(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
         isReleasedWhenClosed = false
         toolbarStyle = .preference
-        let tabs = Tabs()
+        let tabs = Tabs(), meter = tabs.meter
         tabs.tabStyle = .toolbar
         for p in Page.allCases {
             let size = NSSize(width: 600, height: p.height)
-            let host = NSHostingController(rootView: SettingsPage(settings: settings, page: p).frame(width: size.width, height: size.height))
+            let host = NSHostingController(rootView: SettingsPage(settings: settings, page: p, meter: meter).frame(width: size.width, height: size.height))
             host.sizingOptions = []
             host.preferredContentSize = size
             let item = NSTabViewItem(viewController: host)
@@ -34,15 +34,29 @@ final class SettingsWindow: NSWindow {
 
 /// The window is named after its page, as in other apps.
 private final class Tabs: NSTabViewController {
+    let meter = EnergyMeter()
+
+    override func viewDidAppear() { super.viewDidAppear(); measure() }
+    override func viewDidDisappear() { super.viewDidDisappear(); meter.stop() }
+
+    /// Only while the page is open.
+    private func measure() {
+        func isOpen(_ me: Tabs) -> Bool { me.view.window?.isVisible == true && me.tabViewItems[me.selectedTabViewItemIndex].label == SettingsWindow.Page.energy.rawValue }
+        meter.isWatched = { [weak self] in self.map(isOpen) ?? false }
+        if isOpen(self) { meter.start() } else { meter.stop() }
+    }
+
     override func tabView(_ tabView: NSTabView, didSelect item: NSTabViewItem?) {
         super.tabView(tabView, didSelect: item)
         item.map { view.window?.title = $0.label }
+        measure()
     }
 }
 
 struct SettingsPage: View {
     @ObservedObject var settings: Settings
     let page: SettingsWindow.Page
+    var meter = EnergyMeter()
     @State private var opensAtLogin = LoginItem.isOn
 
     var body: some View {
@@ -52,6 +66,7 @@ struct SettingsPage: View {
             case .scenery: scenery
             case .interaction: interaction
             case .reactions: reactions
+            case .energy: EnergyPage(settings: settings, meter: meter) { e, title, cost in AnyView(row(e, title, cost: cost)) }
             }
         }
         .formStyle(.grouped)
@@ -74,7 +89,7 @@ struct SettingsPage: View {
         }
         Section {
             LabeledContent("Reset all settings") {
-                Button("Restore Defaults") { settings.scenery = .jungle; settings.style = .botanical; settings.switches = Switches() }
+                Button("Restore Defaults") { settings.scenery = .jungle; settings.style = .botanical; settings.switches = Switches(); settings.motion = .whenFree }
             }
         }
     }
@@ -131,10 +146,13 @@ struct SettingsPage: View {
     }
 
     /// One switch. If something else keeps it off, it says what.
-    private func row(_ e: Effect, _ title: String, _ note: String? = nil) -> some View {
+    private func row(_ e: Effect, _ title: String, _ note: String? = nil, cost: DrawingCost? = nil) -> some View {
         let missing = settings.switches.missing(e)
         return Toggle(isOn: Binding(get: { settings.switches.isOn(e) }, set: { settings.switches[e] = $0 })) {
-            label(title, missing.map(hint) ?? note)
+            HStack {
+                label(title, missing.map(hint) ?? note)
+                if let cost { Spacer(); Text(cost.rawValue).foregroundStyle(.secondary).accessibilityLabel("Estimated cost: \(cost.rawValue)") }
+            }
         }
         .disabled(missing != nil)
     }
