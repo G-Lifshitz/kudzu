@@ -66,6 +66,10 @@ dt { font-weight: 700; font-size: 20px; color: #fff; }
 dd { margin: 2px 0 0; color: var(--soft); }
 section .caption { display: flex; justify-content: space-between; gap: 24px; max-width: none; padding: 14px 20px; border-radius: 10px; background: #070f0b; color: #fff; font-weight: 500; }
 .caption b { color: var(--leaf); }
+.soon { display: inline-block; margin-left: 8px; padding: 5px 12px; border-radius: 10px; background: var(--leaf); color: #12201a; font-size: 16px; line-height: 1.2; letter-spacing: 0; vertical-align: middle; }
+.worlds { list-style: none; margin: 24px 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.worlds img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.worlds b { display: block; margin-top: 8px; font: 700 20px/1.3 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: #fff; }
 .steps { padding-left: 1.3em; max-width: 40em; }
 .steps li { margin: 8px 0; padding-left: 6px; }
 section .get { margin-top: 28px; }
@@ -76,7 +80,7 @@ footer { display: flex; flex-wrap: wrap; gap: 10px 28px; max-width: 1040px; marg
   .top { grid-template-columns: 1fr; gap: 28px; }
   .files { grid-template-columns: repeat(4, 1fr); gap: 0; }
   .file { height: 124px; font-size: 12px; } .file .pic { top: 44px; } .file span { top: 86px; }
-  .stages { grid-template-columns: 1fr 1fr; } .split, .world { grid-template-columns: 1fr; }
+  .stages { grid-template-columns: 1fr 1fr; } .split, .world, .worlds { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
   :root { --cell: 138px; }
