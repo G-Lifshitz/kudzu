@@ -111,7 +111,7 @@ final class PerchView: NSView {
             fade.values = [0, d.alpha, d.alpha, 0]
             fade.keyTimes = [0, 0.25 * trip / total, (up ? 0.8 * trip : trip + 0.6) / total, (up ? trip : trip + 1.2) / total].map { NSNumber(value: $0) }
             let g = CAAnimationGroup()
-            g.animations = [move, fade]; g.duration = total; g.repeatCount = .infinity; g.timeOffset = r.next(0, total); g.slowly()
+            g.animations = [move, fade]; g.duration = total; g.repeatCount = .infinity; g.timeOffset = r.next(0, total); g.slowly(Pace.floating)
             l.add(g, forKey: "fall"); all.addSublayer(l)
         }
         return all

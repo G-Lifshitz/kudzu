@@ -186,7 +186,7 @@ final class Backdrop {
         all.add(fade, forKey: "fade")
         addCreatures(to: all)
         if !world.hot { switch scene {
-        case .jungle, .forest, .spring, .summer, .autumn: if effects.contains(.fireflies), world.light == .dusk || isNight { all.addSublayer(fireflies()) }
+        case .jungle, .forest, .spring, .summer, .autumn: if effects.contains(.fireflies), world.light == .dusk || isNight { fireflies(in: all) }
         case .ocean where effects.contains(.fish):
             for (i, kind) in OceanPainter.Fish.allCases.enumerated() { all.addSublayer(fish(kind, i)) }
         default: break
@@ -246,7 +246,7 @@ final class Backdrop {
                 forever(l, way, seconds: (high - low) / (d.speed * r.next(0.8, 1.25)), startingAt: r.next())
                 if style != .pixel, !up {
                     let spin = CABasicAnimation(keyPath: "transform.rotation.z")
-                    spin.byValue = r.pick([-2, 2]) * Double.pi; spin.duration = r.next(5, 12); spin.repeatCount = .infinity; spin.slowly()
+                    spin.byValue = r.pick([-2, 2]) * Double.pi; spin.duration = r.next(5, 12); spin.repeatCount = .infinity; spin.slowly(Pace.floating)
                     l.add(spin, forKey: "spin")
                 }
                 all.addSublayer(l)
@@ -254,27 +254,35 @@ final class Backdrop {
         }
     }
 
-    private func fireflies() -> CALayer {
-        let e = CAEmitterLayer(), c = CAEmitterCell()
-        e.frame = front.bounds
-        e.emitterShape = .rectangle
-        e.emitterPosition = CGPoint(x: size.width / 2, y: floor + size.height * 0.2)
-        e.emitterSize = CGSize(width: size.width, height: size.height * 0.4)
-        c.contents = BackdropPainter.firefly(style)
-        c.scale = 0.5; c.scaleRange = 0.2
-        c.velocity = 12; c.velocityRange = 8; c.emissionRange = 2 * .pi
-        // Each one fades in, then slowly out.
-        c.color = .rgb(255, 255, 255, 0.9); c.alphaSpeed = -0.16
-        c.lifetime = 6; c.birthRate = Float(1.6 * size.width / 1500)
-        e.emitterCells = [c]
-        movers.append(Mover(layer: e, trail: [CGRect(x: 0, y: e.emitterPosition.y - e.emitterSize.height / 2, width: size.width, height: e.emitterSize.height)], fades: true))
-        return e
+    /// Each one glows up, wanders a little and fades, then does it again somewhere else. Not an
+    /// emitter: macOS redraws those as often as the display can.
+    private func fireflies(in all: CALayer) {
+        let picture = BackdropPainter.firefly(style), life = 6.0, lives = 9
+        for i in 0..<max(2, Int(9.6 * size.width / 1500)) {
+            let l = CALayer(), side = Double.random(in: 10...22)
+            l.contents = picture; l.bounds = CGRect(x: 0, y: 0, width: side, height: side); l.opacity = 0; l.position = pt(-200, -200)
+            var way: [CGPoint] = [], times: [NSNumber] = [], light: [Double] = [], beats: [NSNumber] = []
+            for n in 0..<lives {
+                let a = pt(.random(in: 0...size.width), floor + .random(in: 0...size.height * 0.4)), turn = Double.random(in: 0...2 * .pi), far = Double.random(in: 4...20) * life
+                let end = pt(a.x + cos(turn) * far, a.y + sin(turn) * far), low = { (p: CGPoint) in Double(max(p.y, self.surface(clamp(p.x, 0, self.size.width)) + side)) }
+                way += [pt(a.x, low(a)), pt(end.x, low(end))]; light += [0, 0.9, 0]
+                let from = Double(n), step = 1 / Double(lives)
+                times += [from * step, (from + 0.999) * step].map { NSNumber(value: $0) }
+                beats += [from * step, (from + 0.08) * step, (from + 0.95) * step].map { NSNumber(value: $0) }
+            }
+            let move = CAKeyframeAnimation(keyPath: "position"), glow = CAKeyframeAnimation(keyPath: "opacity"), g = CAAnimationGroup()
+            move.values = way; move.keyTimes = times; glow.values = light; glow.keyTimes = beats
+            g.animations = [move, glow]; g.duration = life * Double(lives); g.repeatCount = .infinity; g.timeOffset = life * (Double(i) * 1.37 + .random(in: 0...0.3)); g.slowly(Pace.floating)
+            l.add(g, forKey: "loop"); all.addSublayer(l)
+            // Only the parts of its way it can be seen on, not the hops in the dark.
+            movers.append(Mover(layer: l, trail: stride(from: 0, to: way.count, by: 2).flatMap { Mover.trail([way[$0], way[$0 + 1]], l.bounds.size) }))
+        }
     }
 
-    private func forever(_ layer: CALayer, _ way: [CGPoint], seconds: Double, startingAt q: Double) {
+    private func forever(_ layer: CALayer, _ way: [CGPoint], seconds: Double, startingAt q: Double, redraws: Double = Pace.floating) {
         let a = CAKeyframeAnimation(keyPath: "position")
         a.path = shape { p in for (k, q) in way.enumerated() { p.begin(k == 0, q) } }; a.calculationMode = .paced; a.duration = seconds; a.repeatCount = .infinity
-        a.timeOffset = seconds * q; a.slowly()
+        a.timeOffset = seconds * q; a.slowly(redraws)
         layer.add(a, forKey: "path")
     }
 
@@ -305,7 +313,7 @@ final class Backdrop {
             return pt(x, surface(clamp(x, 0, size.width)) + r - 5 + abs(sin(x * 0.012)) * 26)
         }
         movers.append(Mover(layer: l, trail: Mover.trail(way, l.bounds.size), least: 0.5, fades: true))
-        forever(l, way, seconds: seconds, startingAt: 0.25)
+        forever(l, way, seconds: seconds, startingAt: 0.25, redraws: Pace.calm)
         let spin = CABasicAnimation(keyPath: "transform.rotation.z")
         spin.byValue = -2 * Double.pi; spin.duration = 2 * .pi * r / (length / seconds) * 1.3; spin.repeatCount = .infinity; spin.slowly()
         l.add(spin, forKey: "spin")
