@@ -24,22 +24,24 @@ number is the middle of three rounds, then the lowest and highest.
 
 | | Version 0.4.0 | Now |
 |---|---|---|
-| Jungle | 7.8 (7.5 to 7.8) | 6.4 (6.0 to 6.4) |
-| Forest | 9.1 (8.7 to 10.2) | 6.9 (6.8 to 7.3) |
-| Forest at night | 18.3 (15.9 to 18.6) | 6.4 (6.0 to 6.8) |
-| Desert | 5.3 (5.0 to 5.4) | 4.5 (4.0 to 5.0) |
-| Ocean | 8.5 (7.7 to 8.8) | 7.1 (6.1 to 7.1) |
-| Winter | 12.2 (11.7 to 12.9) | 8.8 (7.0 to 10.7) |
-| Winter, two windows open | 12.6 (10.7 to 14.2) | 10.7 (8.8 to 10.8) |
-| Spring | 9.2 (8.5 to 9.3) | 6.4 (6.0 to 7.0) |
-| Summer | 7.4 (6.5 to 8.3) | 7.6 (7.0 to 7.8) |
-| Autumn | 8.1 (8.0 to 8.3) | 6.6 (6.2 to 6.7) |
-| **Resting while you work** | doesn't rest | 0.1 (0.1 to 0.1) |
+| **Resting while you work** (Winter, two windows open) | doesn't rest: 12.0 (11.8 to 12.4) | 0.0 (0.0 to 0.1) |
+| Forest at night | 17.0 (15.4 to 17.6) | 8.1 (7.9 to 9.1) |
+| Jungle | 7.5 (7.1 to 7.8) | 7.2 (7.1 to 7.9) |
+| Forest | 7.7 (7.3 to 7.9) | 9.0 (8.2 to 9.3) |
+| Desert | 3.9 (3.6 to 5.1) | 5.0 (4.5 to 5.4) |
+| Ocean | 8.1 (6.8 to 8.9) | 7.2 (7.1 to 8.0) |
+| Winter | 11.2 (10.3 to 11.3) | 11.1 (10.1 to 12.6) |
+| Winter, two windows open | 12.0 (11.8 to 12.4) | 12.2 (11.9 to 12.7) |
+| Spring | 8.7 (7.7 to 8.9) | 7.7 (7.4 to 8.3) |
+| Summer | 8.2 (8.0 to 8.9) | 7.2 (6.9 to 7.7) |
+| Autumn | 8.2 (7.5 to 8.4) | 7.2 (5.7 to 8.2) |
 
-Summer is no cheaper than it was. Desert and Winter with windows are probably a little
-cheaper, but their ranges touch or overlap. Behind a window that fills the screen, Winter went from
-9.8 (9.6 to 11.0) to nothing we could measure, and Summer from 4.5 (4.2 to 4.9) to 0.1. In full
-screen it already cost nothing.
+So watching it by day costs about what it did. A second run at the same time put every scenery within
+0.6 of version 0.4.0, up or down, which is no real difference. What's cheaper is the night, and
+above all everything you aren't looking at.
+
+Behind a window that fills the screen, Winter went from 9.8 (9.6 to 11.0) to nothing we could measure,
+and Summer from 4.5 (4.2 to 4.9) to 0.1. In full screen it already cost nothing.
 
 Version 0.4.0 had already limited how often macOS redraws. Without that limit most sceneries cost
 about 12 to 19% by day, and Desert about 6%.
@@ -50,18 +52,18 @@ With everything else switched off:
 
 | | WindowServer | In Settings |
 |---|---|---|
-| Falling snow | 7.2 (7.0 to 8.0) | High |
-| Fireflies | 5.6 (4.6 to 5.8) | Medium |
-| Bubbles | 5.6 (5.5 to 5.7) | Medium |
-| Falling leaves | 5.4 (5.2 to 7.0) | Medium |
-| Snow falling on windows | 5.4 (5.4 to 7.0) | Medium |
-| A sleeping animal | 5.1 (4.9 to 5.4) | Medium |
-| Jellyfish | 5.1 (4.6 to 5.6) | Medium |
-| Fish | 4.9 (4.8 to 5.5) | Medium |
-| Butterflies | 4.9 (4.9 to 5.1) | Medium |
-| Animals on the ground | 3.8 (2.2 to 4.0) | Medium |
-| Tumbleweed | 3.6 (3.5 to 4.1) | Medium |
-| The owl | 0.7 (0.6 to 0.9) | Low |
+| Falling snow | 7.7 (7.6 to 8.7) | High |
+| Fireflies | 6.7 (6.5 to 6.9) | Medium |
+| Bubbles | 6.6 (6.1 to 6.8) | Medium |
+| Falling leaves | 6.2 (6.1 to 6.8) | Medium |
+| A sleeping animal | 5.9 (5.7 to 6.0) | Medium |
+| Snow falling on windows | 5.8 (5.8 to 6.4) | Medium |
+| Butterflies | 5.8 (5.8 to 6.8) | Medium |
+| Jellyfish | 5.7 (5.4 to 6.4) | Medium |
+| Fish | 5.7 (5.7 to 6.2) | Medium |
+| Tumbleweed | 2.9 (2.8 to 3.1) | Medium |
+| Animals on the ground | 1.9 to 3.8 in two runs, depending on how much they walk | Medium |
+| The owl | 0.7 (0.6 to 0.7) | Low |
 
 Together they cost less than the sum, because macOS redraws once for all of them. Low is under 2%
 and High is 7% or more. Needles and petals go by the falling leaves. Animals that run along
@@ -76,8 +78,9 @@ windows pass too rarely to measure, so their Low is a guess.
   point at the ground. This is how it comes, because it saves nearly everything and the desktop
   still moves when you're looking at it. **Settings > Energy** also has *Always moving* and
   *Always still*.
-- **It redraws less often.** 20 times a second for what floats and 30 for what walks, instead of
-  60 or 120. Even the fastest snowflake moves less than four points at a time.
+- **It redraws less often.** 30 times a second instead of 60 or 120. We tried 20, which was up to a
+  third cheaper, but on a 60 Hz display it came out as an uneven 16 or so, and the snow fell in jerks.
+  The fireflies used to ignore the limit and now keep to it, which is what makes the night cheaper.
 - **It looks less often.** With nothing of its own to see, it stops checking where windows are.
 
 ## How we measured
@@ -88,8 +91,9 @@ before and just after, for 20 seconds at a time, in three rounds in a different 
 To run it, start the **Measure** workflow by hand. The numbers above come from runs
 [1](https://github.com/G-Lifshitz/kudzu/actions/runs/52631786782),
 [2](https://github.com/G-Lifshitz/kudzu/actions/runs/52635895121),
-[3](https://github.com/G-Lifshitz/kudzu/actions/runs/52650113180) and
-[4](https://github.com/G-Lifshitz/kudzu/actions/runs/52658269181).
+[3](https://github.com/G-Lifshitz/kudzu/actions/runs/52650113180),
+[4](https://github.com/G-Lifshitz/kudzu/actions/runs/52757357219) and
+[5](https://github.com/G-Lifshitz/kudzu/actions/runs/52757363075).
 
 ## What we don't know
 
