@@ -1,11 +1,9 @@
 name: Measure
 
 # What each scenery costs, on a Mac with nothing else to do. It takes an hour or more, so
-# it only runs when asked: by hand, or by a commit on this branch with [measure] in its message.
+# it only runs by hand.
 on:
   workflow_dispatch:
-  push:
-    branches: [battery, rest-when-unseen]
 
 permissions:
   contents: read
@@ -16,7 +14,6 @@ concurrency:
 
 jobs:
   measure:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[measure]')
     runs-on: macos-15
     timeout-minutes: 150
     steps:

@@ -163,6 +163,13 @@ See any of them right away under **Preview** in the 🌿 menu. **Stop Preview** 
 Everything has its own switch in **Settings…**: the volcano, the snow, the owl, the
 fireflies, the piles on your windows, all of it.
 
+## Easy on your Mac
+
+Whatever windows cover keeps still, and after 20 seconds in another app the whole desktop
+does. Go back to it and it carries on. **Settings > Energy** lets you choose *Always moving*,
+*Rest while I work* or *Always still*, and shows what Kudzu uses and which things cost the most to draw.
+[What we measured, and what we don't know](docs/energy.md).
+
 ## Pick a style
 
 | | Dust → moss → jungle, with a monkey → bloom |
@@ -202,12 +209,13 @@ All of them are under **Preview** in the 🌿 menu.
   changes or something is animating.
 - **The animals** are idle most of the time. macOS plays each walk by itself, along a path
   worked out once, and they never cross an icon or its name.
-- **Moving things** only move while the desktop is visible, and not in Low Power Mode
-  or with Reduce Motion on. Disks and servers get no plants.
+- **Moving things** only move where no window covers them, and not in Low Power Mode
+  or with Reduce Motion on. By default they also rest while you work in another app. Disks and servers get no plants.
 - **The ground** takes the mouse only while the pointer is on it or on something standing
   there. With clicking switched off, it never does. Icons, their names and the rest of the desktop always belong to Finder.
 - **Windows**: macOS tells any app where windows are without a permission. The app looks
-  twice a second, and never sees what's in them or what they're called.
+  up to twice a second and while you drag something, not at all when nothing it draws can be
+  seen, and never sees what's in them or what they're called.
 - **Rare finds** come every half hour or so, only where no window covers the ground, and more
   often ones you haven't got. The journal is kept in the app's own preferences.
 - **What old files leave** is kept there too, as a place, an age and a number to draw it from.
