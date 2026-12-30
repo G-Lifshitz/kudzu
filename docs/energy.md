@@ -22,7 +22,7 @@ cost more than others, and what costs nothing.
 What WindowServer uses, in percent of one core, on top of the same Mac without Kudzu. The first
 number is the middle of three rounds, then the lowest and highest.
 
-| | Version 0.4.0 | Now |
+| | Version 0.4.0 | Version 0.5.0 |
 |---|---|---|
 | **Resting while you work** (Winter, two windows open) | doesn't rest: 12.0 (11.8 to 12.4) | 0.0 (0.0 to 0.1) |
 | Forest at night | 17.0 (15.4 to 17.6) | 8.1 (7.9 to 9.1) |
