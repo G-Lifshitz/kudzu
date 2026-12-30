@@ -59,6 +59,28 @@ defaults write com.apple.TextEdit NSShowAppCentricOpenPanelInsteadOfUntitledFile
 defaults write com.apple.TextEdit CheckSpellingWhileTyping -bool false
 defaults write -g NSAutomaticCapitalizationEnabled -bool false
 defaults write -g NSAutomaticInlinePredictionEnabled -bool false
+if [ "$*" = desktop ]; then
+  # An ordinary Dock, with the app in it.
+  tile() { echo "<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$1</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>"; }
+  for _ in 1 2 3; do
+    defaults write com.apple.dock persistent-apps -array "$(tile /System/Applications/Launchpad.app)" "$(tile /System/Applications/Mail.app)" "$(tile /System/Applications/Calendar.app)" \
+      "$(tile /System/Applications/Photos.app)" "$(tile /System/Applications/TextEdit.app)" "$(tile "/System/Applications/System Settings.app")" "$(tile /Applications/Kudzu.app)"
+    defaults write com.apple.dock persistent-others -array
+    defaults write com.apple.dock show-recents -bool false
+    defaults write com.apple.dock tilesize -int 46
+    killall Dock || true; sleep 8
+    defaults read com.apple.dock persistent-apps | grep -q Kudzu && break
+  done
+  clang -fobjc-arc -framework Cocoa scripts/screen.m -o build/screen
+  # Twice: as large as it's shown, and twice as sharp if this Mac can keep up.
+  for sharp in 1 2; do
+    ./build/screen 1280 800 $sharp & screen=$!; sleep 8
+    killall Finder SystemUIServer || true; sleep 6
+    ./build/film-driver "$OUT" desktop || true
+    kill $screen; sleep 4
+  done
+  exit
+fi
 # A full Dock would cover the ground. On a Mac that has just started it puts its own things back, so look again.
 for _ in 1 2 3 4; do
   defaults write com.apple.dock persistent-apps -array

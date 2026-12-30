@@ -411,6 +411,60 @@ func pace() {
     } }
 }
 
+/// The whole of a laptop's screen, from an ordinary desktop to a scenic one. film.sh gives it a small screen,
+/// large icons and a Dock with the app in it.
+func whole() {
+    let name = "desktop" + (scale() > 1 ? " sharp" : ""), all = CGDisplayBounds(CGMainDisplayID())
+    let list = [File(name: "gym plan.txt", days: 340, x: 960, y: 500, text: mess[0].text), File(name: "learn guitar", days: 210, x: 960, y: 130, text: ""), File(name: "misc", days: 400, x: 1150, y: 315, text: ""),
+                File(name: "sunset.png", days: 130, x: 1150, y: 130, text: ""), File(name: "my novel.txt", days: 110, x: 960, y: 315, text: "MY NOVEL\n\nchapter 1\n\n(finish later)"),
+                File(name: "old receipts", days: 60, x: 770, y: 130, text: ""), File(name: "todo.txt", days: 0, x: 1150, y: 500, text: "1. tidy desktop")]
+    // Once before the film, because everything is slow the first time.
+    begin(name, "jungle", list)
+    say("Finder: " + script("tell application \"Finder\" to tell icon view options of window of desktop to set {arrangement, icon size, text size} to {not arranged, 96, 15}"))
+    put([]); script("tell application \"Finder\"\n" + list.map { "set desktop position of item \"\($0.name)\" of desktop to {\(Int($0.x)), \(Int($0.y))}" }.joined(separator: "\n") + "\nend tell"); wait(2)
+    func menu() { if let k = app(kudzu), let bar = get(k, "AXExtrasMenuBar"), let top = (get(bar as! AXUIElement, "AXChildren") as? [AXUIElement])?.first { click(middle(frame(top))); wait(4); key(53); wait(1) } }
+    menu(); still(name + " warm")
+    run("/usr/bin/killall", ["Kudzu"]); wait(2)
+    for f in list { age(desktop.appendingPathComponent(f.name), f.days) }
+    run("/usr/bin/defaults", ["write", kudzu, "light", "day"])   // nobody can add arguments in the Dock
+    let diary = home.appendingPathComponent("diary.txt"); try? Data("dear diary,\n\ntoday i will tidy my desktop.\n".utf8).write(to: diary)
+    run("/usr/bin/open", ["-a", "TextEdit", diary.path]); until(10) { front(textEdit) != nil }; wait(1)
+    if let w = front(textEdit) { move(w, to: CGRect(x: 60, y: 90, width: 440, height: 290)) }
+    wait(1); post(.mouseMoved, CGPoint(x: 640, y: 420))
+    guard let dock = app("com.apple.dock"), let tile = find(dock, named("Kudzu", "AXDockItem")) else { still(name + " no tile"); return say("not in the Dock") }
+    guard camera.start(name, all) else { return say("no film") }
+    rest(2.5)
+    reach(middle(frame(tile))); wait(0.4); camera.note("on"); press()
+    until(10) { app(kudzu) != nil }; camera.note("running")
+    wait(0.5); reach(CGPoint(x: 700, y: 520)); rest(6)
+    reach(CGPoint(x: 962, y: 502)); wait(0.5); camera.note("open"); press(times: 2)
+    let before = front(textEdit).map(frame); until(10) { front(textEdit).map(frame) != before }; camera.note("opened \(front(textEdit).map(frame) ?? .zero)")
+    rest(5)
+    camera.note("menu"); if !choose("Settings…") { camera.note("no Settings in the menu") }
+    until(8) { front(kudzu) != nil }
+    guard let w = front(kudzu) else { camera.stop(); return say("no window") }
+    move(w, to: CGRect(x: 60, y: 60, width: 600, height: 520)); wait(0.6)
+    if let tab = find(w, { named("Scenery")($0) && ["AXButton", "AXRadioButton"].contains(get($0, "AXRole") as? String ?? "") }) { click(middle(frame(tab))) }
+    wait(1); move(w, to: CGRect(x: 60, y: 60, width: 600, height: 520)); rest(1); camera.note("page \(frame(w))")
+    for name in ["Autumn", "Winter"] {
+        guard let card = find(w, named(name, "AXButton")) else { camera.note("no \(name)"); continue }
+        reach(middle(frame(card))); wait(0.25); camera.note(name); press(); rest(4)
+    }
+    // Its switch is on the same line, at the right.
+    var line: AXUIElement?, boxes: [AXUIElement] = []
+    _ = find(w) { e in
+        if ["AXCheckBox", "AXSwitch"].contains(get(e, "AXRole") as? String ?? "") { boxes.append(e) }
+        if line == nil, ["AXTitle", "AXValue", "AXDescription"].contains(where: { (get(e, $0) as? String)?.contains("Scenic background") ?? false }) { line = e }
+        return false
+    }
+    if let line, let box = boxes.min(by: { abs(frame($0).midY - frame(line).midY) < abs(frame($1).midY - frame(line).midY) }) {
+        let f = frame(box); reach(CGPoint(x: f.maxX - 14, y: f.midY)); wait(0.3); camera.note("scenic \(f)"); press(); rest(4)
+    } else { camera.note("no switch") }
+    if let b = get(w, "AXCloseButton") { click(middle(frame(b as! AXUIElement))); camera.note("closed") }
+    reach(CGPoint(x: 700, y: 470)); rest(8)
+    camera.stop(); still(name + " after")
+}
+
 // MARK: Go
 
 let display = CGMainDisplayID()
@@ -425,6 +479,7 @@ func trial() -> Double {
     say(String(format: "Trial at %.0fx: %.0f frames a second", scale(), rate)); return rate
 }
 hangPicture(); wait(2)
+if wanted == ["desktop"] { whole(); exit(0) }
 let plain = modes.first { $0.width == 1920 && $0.height == 1080 && $0.pixelWidth == 1920 }, sharp = modes.first { $0.width == 1920 && $0.height == 1080 && $0.pixelWidth == 3840 }
 if let sharp { CGDisplaySetDisplayMode(display, sharp, nil); wait(4); if trial() < 25, let plain { CGDisplaySetDisplayMode(display, plain, nil); wait(4) } }
 else if let plain { CGDisplaySetDisplayMode(display, plain, nil); wait(3) }

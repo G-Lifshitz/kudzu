@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       scenes:
-        description: "opening, scenery, window, ground, resting or pace, with spaces between; the first four if empty"
+        description: "opening, scenery, window, ground, resting or pace, with spaces between; the first four if empty. Or desktop, alone"
       build:
         description: "Film this branch instead of the newest release"
         type: boolean
