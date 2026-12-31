@@ -116,6 +116,45 @@ final class OverlayView: NSView {
         }
     }
 
+    // MARK: Vines from file to file
+
+    private struct Creeping: Equatable { let spots: [Creepers.Spot], scene: Scene, style: ArtStyle }
+    private var creeping: Creeping?, creepers: [String: (vine: Creepers.Vine, layer: CALayer)] = [:]
+    /// Behind what grows on the icons, in front of the ground.
+    private var creeperLayer: CALayer?
+
+    /// Every icon on the desktop, with its name, in global top-left coordinates. None means no vines.
+    func setCreepers(_ spots: [Creepers.Spot], scene: Scene, style: ArtStyle) {
+        let here = spots.map { Creepers.Spot(id: $0.id, frame: fromTop($0.frame), name: fromTop($0.name), days: $0.days, seed: $0.seed, edges: $0.edges) }.filter { $0.frame.intersects(bounds) }
+        let new = Creeping(spots: here, scene: scene, style: style)
+        guard new != creeping else { return }
+        let sameLook = creeping?.scene == scene && creeping?.style == style
+        creeping = new
+        let vines = Dictionary(Creepers.grow(here, in: bounds.size).map { ($0.id, $0) }) { $1 }
+        withoutAnimation {
+            for (id, old) in creepers where vines[id] != old.vine || !sameLook {
+                creepers[id] = nil
+                // One that's gone for good lets go slowly.
+                if vines[id] == nil, sameLook, isMoving { wither(old.layer) } else { old.layer.removeFromSuperlayer() }
+            }
+            for (id, v) in vines where creepers[id] == nil {
+                let l = CALayer(), r = v.bounds
+                l.contents = CreeperPainter.image(v, scene: scene, style: style, scale: pixelsPerPoint)
+                l.frame = CGRect(x: r.minX, y: bounds.height - r.maxY, width: r.width, height: r.height)
+                if creeperLayer == nil { let all = CALayer(); all.frame = bounds; all.zPosition = -0.5; layer?.addSublayer(all); creeperLayer = all }
+                creeperLayer?.addSublayer(l); creepers[id] = (v, l)
+            }
+            if creepers.isEmpty, creeperLayer?.sublayers?.isEmpty ?? true { creeperLayer?.removeFromSuperlayer(); creeperLayer = nil }
+        }
+    }
+
+    private func wither(_ l: CALayer) {
+        let a = CABasicAnimation(keyPath: "opacity")
+        a.fromValue = 1; a.toValue = 0; a.duration = 1.2; a.fillMode = .forwards; a.isRemovedOnCompletion = false
+        l.add(a, forKey: "leave")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { l.removeFromSuperlayer() }
+    }
+
     // MARK: Scenery
 
     /// nil icons means no scenery at all.

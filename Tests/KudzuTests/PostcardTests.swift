@@ -32,6 +32,7 @@ final class PostcardTests: XCTestCase {
         let full = try pixels(Self.card().image(pixelsPerPoint: 1))
         XCTAssertNotEqual(full, try pixels(Self.card(days: nil).image(pixelsPerPoint: 1)))
         XCTAssertNotEqual(full, try pixels(Self.card(effects: Effects.all.subtracting([.growth])).image(pixelsPerPoint: 1)))
+        XCTAssertNotEqual(full, try pixels(Self.card(effects: Effects.all.subtracting([.vines])).image(pixelsPerPoint: 1)))
         XCTAssertNotEqual(full, try pixels(Self.card(effects: Effects.all.subtracting([.hills])).image(pixelsPerPoint: 1)))
         XCTAssertNotEqual(full, try pixels(Self.card(light: .night).image(pixelsPerPoint: 1)))
     }
