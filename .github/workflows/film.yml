@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       scenes:
-        description: "opening, scenery, window, ground, resting or pace, with spaces between; the first four if empty. Or desktop, alone"
+        description: "opening, scenery, window, ground, resting or pace, with spaces between; the first four if empty. Or desktop or beach, alone"
       build:
         description: "Film this branch instead of the newest release"
         type: boolean
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   film:
-    # Only the Intel ones have a large screen; for desktop, which makes its own, any will do.
+    # Only the Intel ones have a large screen; for desktop and beach, which make their own, any will do.
     runs-on: ${{ inputs.mac }}
     timeout-minutes: 35
     steps:

@@ -281,6 +281,7 @@ final class OverlayView: NSView {
         all += (b.residents?.food ?? []).map { spot("food", $0.layer.frame) }
         if let l = b.sleeper, !l.isHidden { all.append(spot("sleeper", l.frame)) }
         if let v = b.visit { all.append(spot("find", v.layer.frame)) }
+        if let l = b.rollerLayer?.presentation() { all.append(spot("ball", l.frame)) }
         return all
     }
 

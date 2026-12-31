@@ -411,20 +411,67 @@ func pace() {
     } }
 }
 
+/// An ordinary desktop's worth of files, in columns from the right, as Finder puts them.
+func columns(_ all: CGRect) -> [File] {
+    let names: [(String, Double, String)] = [("learn guitar", 210, ""), ("sunset.png", 130, ""), ("old receipts", 75, ""), ("my novel.txt", 110, "MY NOVEL\n\nchapter 1\n\n(finish later)"), ("gym plan.txt", 340, mess[0].text), ("todo.txt", 0, "1. tidy desktop"),
+                 ("misc", 400, ""), ("slides_final_2.txt", 44, "slides"), ("untitled folder", 160, ""), ("ideas.txt", 58, "app but for frogs"), ("misc 2", 25, ""), ("IMG_0042.png", 95, ""),
+                 ("taxes", 300, ""), ("shopping.txt", 16, "a bigger desk"), ("holiday.png", 180, "")]
+    return names.enumerated().map { n, f in File(name: f.0, days: f.1, x: all.width - 62 - Double(n / 6) * 112, y: 84 + Double(n % 6) * 112, text: f.2) }
+}
+func arrange(_ list: [File]) {
+    say("Finder: " + script("tell application \"Finder\" to tell icon view options of window of desktop to set {arrangement, icon size, text size} to {not arranged, 64, 12}"))
+    put([]); script("tell application \"Finder\"\n" + list.map { "set desktop position of item \"\($0.name)\" of desktop to {\(Int($0.x)), \(Int($0.y))}" }.joined(separator: "\n") + "\nend tell"); wait(2)
+}
+
+/// Winter turns into a beach with one click, and the ball gets kicked.
+func beach() {
+    let name = "beach" + (scale() > 1 ? " sharp" : ""), all = CGDisplayBounds(CGMainDisplayID()), list = columns(all), quiet = CGPoint(x: 860, y: 430)
+    begin(name, "snow", list, with: ["-background", "YES"])
+    arrange(list); for f in list { age(desktop.appendingPathComponent(f.name), f.days) }
+    run("/usr/bin/killall", ["Kudzu"]); wait(2)
+    run("/usr/bin/open", ["--stdout", logFile, "/Applications/Kudzu.app", "--args", "--debug", "-light", "day", "-background", "YES"]); wait(8); nudge()
+    guard choose("Settings…"), until(8, { front(kudzu) != nil }), let w = front(kudzu) else { still(name + " no window"); return say("no window") }
+    let place = CGRect(x: 90, y: 60, width: 640, height: 620)
+    move(w, to: place); wait(0.6)
+    if let tab = find(w, { named("Scenery")($0) && ["AXButton", "AXRadioButton"].contains(get($0, "AXRole") as? String ?? "") }) { click(middle(frame(tab))) }
+    wait(1); move(w, to: place); post(.mouseMoved, quiet); wait(2)
+    guard let card = find(w, named("Summer", "AXButton")), camera.start(name, all) else { still(name + " no card"); return say("no card or film") }
+    camera.note("page \(frame(w))"); rest(5)
+    reach(middle(frame(card))); wait(0.4); camera.note("Summer"); press(); rest(3.5)
+    if let b = get(w, "AXCloseButton") { click(middle(frame(b as! AXUIElement))); camera.note("closed") }
+    reach(CGPoint(x: 900, y: 640)); rest(0.5)
+    /// Where it is this moment. The app only says so when it looks at the folder.
+    func ball() -> CGPoint? {
+        let f = desktop.appendingPathComponent(".nudge"), lines = { log().components(separatedBy: "\nStanding: ").count }, had = lines()
+        if files.fileExists(atPath: f.path) { try? files.removeItem(at: f) } else { try? Data().write(to: f) }
+        guard until(2, { lines() > had }), let line = log().components(separatedBy: "\n").last(where: { $0.hasPrefix("Standing: ") }) else { return nil }
+        let p = line.components(separatedBy: "ball ").last?.split(whereSeparator: { " ,".contains($0) }).prefix(2).compactMap { Double($0) } ?? []
+        return line.contains("ball ") && p.count == 2 ? CGPoint(x: p[0], y: p[1]) : nil
+    }
+    let speed = (all.width + 1200) / 34, hop = { (x: Double) in abs(sin(x * 0.012)) * 26 }
+    var kicks = 0
+    for _ in 0..<7 where kicks < 2 {
+        guard let p = ball() else { say("no ball"); wait(0.5); continue }
+        let seen = Date(), x = p.x + 110, y = p.y + hop(p.x) - hop(x), had = presses("roller")
+        if x > all.width - 40 { break }
+        reach(CGPoint(x: x, y: y), pace: 0.6)
+        wait(max(0, 110 / speed - Date().timeIntervalSince(seen))); press()
+        if until(0.7, { presses("roller") > had }) { kicks += 1; camera.note("kick \(Int(x)) \(Int(y))"); wait(0.3); reach(CGPoint(x: x + 40, y: y - 170)); rest(2.4) } else { say("missed \(p) at \(Int(x)) \(Int(y))") }
+    }
+    if let c = standing("animal").filter({ $0.x > 60 && $0.x < 1300 }).max(by: { $0.x < $1.x }) { camera.note("crab \(c)"); click(c); rest(3) }
+    reach(quiet); rest(7)
+    camera.stop(); still(name + " after")
+}
+
 /// The whole of a laptop's screen, from an ordinary desktop to a scenic one. film.sh gives it a small screen,
 /// large icons and a Dock with the app in it.
 func whole() {
     let name = "desktop" + (scale() > 1 ? " sharp" : ""), all = CGDisplayBounds(CGMainDisplayID())
-    // In columns from the right, as Finder puts them.
-    let names: [(String, Double, String)] = [("learn guitar", 210, ""), ("sunset.png", 130, ""), ("old receipts", 75, ""), ("my novel.txt", 110, "MY NOVEL\n\nchapter 1\n\n(finish later)"), ("gym plan.txt", 340, mess[0].text), ("todo.txt", 0, "1. tidy desktop"),
-                 ("misc", 400, ""), ("slides_final_2.txt", 44, "slides"), ("untitled folder", 160, ""), ("ideas.txt", 58, "app but for frogs"), ("misc 2", 25, ""), ("IMG_0042.png", 95, ""),
-                 ("taxes", 300, ""), ("shopping.txt", 16, "a bigger desk"), ("holiday.png", 180, "")]
-    let list = names.enumerated().map { n, f in File(name: f.0, days: f.1, x: all.width - 62 - Double(n / 6) * 112, y: 84 + Double(n % 6) * 112, text: f.2) }
+    let list = columns(all)
     let plan = list[4], quiet = CGPoint(x: 760, y: 470)
     // Once before the film, because everything is slow the first time.
     begin(name, "jungle", list)
-    say("Finder: " + script("tell application \"Finder\" to tell icon view options of window of desktop to set {arrangement, icon size, text size} to {not arranged, 64, 12}"))
-    put([]); script("tell application \"Finder\"\n" + list.map { "set desktop position of item \"\($0.name)\" of desktop to {\(Int($0.x)), \(Int($0.y))}" }.joined(separator: "\n") + "\nend tell"); wait(2)
+    arrange(list)
     func menu() { if let k = app(kudzu), let bar = get(k, "AXExtrasMenuBar"), let top = (get(bar as! AXUIElement, "AXChildren") as? [AXUIElement])?.first { click(middle(frame(top))); wait(4); key(53); wait(1) } }
     menu(); still(name + " warm")
     run("/usr/bin/killall", ["Kudzu"]); wait(2)
@@ -481,11 +528,11 @@ func trial() -> Double {
     let rate = Double(camera.frames) / max(0.1, camera.last); camera.stop()
     say(String(format: "Trial at %.0fx: %.0f frames a second", scale(), rate)); return rate
 }
-if wanted == ["desktop"] {
+if wanted == ["desktop"] || wanted == ["beach"] {
     // The picture every new Mac has.
     do { try NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: "/System/Library/CoreServices/DefaultDesktop.heic"), for: NSScreen.main!) } catch { say("Wallpaper: \(error)") }
     if ProcessInfo.processInfo.environment["SHARP"] == "2", scale() == 1, let two = modes.first(where: { $0.width == Int(CGDisplayBounds(display).width) && $0.pixelWidth == $0.width * 2 }) { say("Sharper: \(CGDisplaySetDisplayMode(display, two, nil).rawValue)"); wait(4) }
-    wait(3); say("Scale \(scale())"); whole(); exit(0)
+    wait(3); say("Scale \(scale())"); if wanted == ["beach"] { beach() } else { whole() }; exit(0)
 }
 hangPicture(); wait(2)
 let plain = modes.first { $0.width == 1920 && $0.height == 1080 && $0.pixelWidth == 1920 }, sharp = modes.first { $0.width == 1920 && $0.height == 1080 && $0.pixelWidth == 3840 }
