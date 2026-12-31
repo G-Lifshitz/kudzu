@@ -429,7 +429,7 @@ func beach() {
     begin(name, "snow", list, with: ["-background", "YES"])
     arrange(list); for f in list { age(desktop.appendingPathComponent(f.name), f.days) }
     run("/usr/bin/killall", ["Kudzu"]); wait(2)
-    run("/usr/bin/open", ["--stdout", logFile, "/Applications/Kudzu.app", "--args", "--debug", "-light", "day", "-background", "YES"]); wait(8); nudge()
+    run("/usr/bin/open", ["--stdout", logFile, "/Applications/Kudzu.app", "--args", "--debug", "-light", "day", "-background", "YES", "-restless", "YES"]); wait(8); nudge()
     guard choose("Settings…"), until(8, { front(kudzu) != nil }), let w = front(kudzu) else { still(name + " no window"); return say("no window") }
     let place = CGRect(x: 90, y: 60, width: 640, height: 620)
     move(w, to: place); wait(0.6)
@@ -455,7 +455,10 @@ func beach() {
         let seen = Date(), x = p.x + 110, y = p.y + hop(p.x) - hop(x), had = presses("roller")
         if x > all.width - 40 { break }
         reach(CGPoint(x: x, y: y), pace: 0.6)
-        wait(max(0, 110 / speed - Date().timeIntervalSince(seen))); press()
+        wait(max(0, 110 / speed - 0.12 - Date().timeIntervalSince(seen)))
+        // The app looks at what's under the pointer when it moves.
+        for d in [2.0, 4, 5] { post(.mouseMoved, CGPoint(x: x + d, y: y)); wait(0.04) }
+        press()
         if until(0.7, { presses("roller") > had }) { kicks += 1; camera.note("kick \(Int(x)) \(Int(y))"); wait(0.3); reach(CGPoint(x: x + 40, y: y - 170)); rest(2.4) } else { say("missed \(p) at \(Int(x)) \(Int(y))") }
     }
     if let c = standing("animal").filter({ $0.x > 60 && $0.x < 1300 }).max(by: { $0.x < $1.x }) { camera.note("crab \(c)"); click(c); rest(3) }
