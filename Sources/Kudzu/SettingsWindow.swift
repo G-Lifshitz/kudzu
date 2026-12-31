@@ -83,6 +83,7 @@ struct SettingsPage: View {
         }
         Section("Old files") {
             row(.growth, "Grow plants on old files", settings.scenery.scene().dressesFreshFiles ? "Every file gets a little. The rest starts after a week without use." : "Starts when you haven't used a file for a week.")
+            row(.vines, "Vines from file to file", "Between files you haven't used for a month. They go around the names.")
             row(.bloom, "Flowers when you clean up", "When you open, move or delete an overgrown file.")
             row(.relics, "Leave something behind", "When you deal with an overgrown file, old stones, bones or ruins turn up on the ground. The older the file, the bigger they are.")
             row(.peeks, "Animals", "One moves in after three months.")

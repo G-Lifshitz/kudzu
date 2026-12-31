@@ -233,7 +233,7 @@ enum PlantPainter {
         for l in v.leaves { leaf(b, l, clamp((grown - l.at) * 5 + (grown >= 1 ? 1 : 0)), style) }
     }
 
-    private static func leafShape(_ n: Double, ivy: Bool) -> CGPath {
+    static func leafShape(_ n: Double, ivy: Bool) -> CGPath {
         shape { p in
             p.move(to: .zero)
             if ivy {

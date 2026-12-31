@@ -3,7 +3,7 @@ import Foundation
 /// Everything the app draws or does, each with its own switch. The raw values are
 /// saved, so they stay as they are.
 enum Effect: String, CaseIterable {
-    case growth, bloom, peeks, relics
+    case growth, vines, bloom, peeks, relics
     case hills, props, toppings, volcano, drift, fireflies, butterflies, fish, roller, residents
     case plant, shake, brush, finds, feed
     case settle, land, run, hop
@@ -12,7 +12,7 @@ enum Effect: String, CaseIterable {
     /// What has to be on for this one to make sense.
     var needs: [Effect] {
         switch self {
-        case .bloom, .peeks: return [.growth]
+        case .vines, .bloom, .peeks: return [.growth]
         case .relics, .props, .volcano, .roller, .residents, .plant, .shake, .brush, .disk, .party: return [.hills]
         case .finds: return [.shake]   // it's there to be clicked
         case .fireflies, .moon: return [.light]

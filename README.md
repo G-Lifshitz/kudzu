@@ -26,7 +26,12 @@ that swallows whatever is left standing.
 
 It only draws on top of the desktop. Clicks reach your files through the plants, and your files
 are never changed. Only the strip of ground along the bottom takes clicks for itself, and you can
-switch that off. In Desert, Ocean and Summer every file gets a little sand or a shell from the start.
+switch that off.
+
+Vines creep from one old file to the next once both have been ignored for a month. They go around
+the file names, never over them, and have a switch of their own.
+
+In Desert, Ocean and Summer every file gets a little sand or a shell from the start.
 
 ## Pick a scenery
 
