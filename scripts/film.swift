@@ -533,6 +533,29 @@ func beach() {
     camera.stop(); still(name + " after")
 }
 
+/// Months in seconds: the files get older a few days at a time, until vines join them. Then somebody opens one.
+func vines() {
+    let name = "vines" + (scale() > 1 ? " sharp" : ""), all = CGDisplayBounds(CGMainDisplayID()), list = columns(all)
+    laptop(name, "jungle", list.map { File(name: $0.name, days: 0, x: $0.x, y: $0.y, text: $0.text) })
+    /// Not all at the same pace, and the last one is in use.
+    let pace = list.enumerated().map { n, f in f.days == 0 ? 0 : [1.2, 0.95, 1.1, 0.85, 1.25, 1, 1.15, 0.8, 1.05, 0.9][n % 10] }
+    let f = desktop.appendingPathComponent(".nudge"), looks = { log().components(separatedBy: "\nStanding: ").count }
+    guard camera.start(name, all) else { return say("no film") }
+    camera.note("day 0"); rest(3)
+    for day in [6.0, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 80, 90, 100, 115, 130] {
+        let start = Date(), had = looks()
+        for (file, k) in zip(list, pace) where k > 0 { age(desktop.appendingPathComponent(file.name), day * k) }
+        if files.fileExists(atPath: f.path) { try? files.removeItem(at: f) } else { try? Data().write(to: f) }
+        until(2) { looks() > had }; camera.note("day \(Int(day))"); wait(max(0, 0.42 - Date().timeIntervalSince(start)))
+    }
+    camera.note("grown"); rest(4)
+    reach(CGPoint(x: list[4].x, y: list[4].y - 4)); wait(0.5); camera.note("open"); press(times: 2)
+    until(10) { front(textEdit) != nil }; camera.note("opened \(front(textEdit).map(frame) ?? .zero)"); rest(6)
+    if let w = front(textEdit) { shut(w) }
+    reach(quiet); rest(7)
+    camera.stop(); still(name + " after")
+}
+
 /// The whole of a laptop's screen, from an ordinary desktop to a scenic one. film.sh gives it a small screen,
 /// large icons and a Dock with the app in it.
 func whole() {
@@ -598,7 +621,7 @@ func trial() -> Double {
     let rate = Double(camera.frames) / max(0.1, camera.last); camera.stop()
     say(String(format: "Trial at %.0fx: %.0f frames a second", scale(), rate)); return rate
 }
-let laptops = ["desktop": whole, "beach": beach, "styles": styles, "share": share, "one": one]
+let laptops = ["desktop": whole, "beach": beach, "styles": styles, "share": share, "one": one, "vines": vines]
 if wanted.count == 1, let film = laptops[wanted[0]] {
     // The picture every new Mac has.
     do { try NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: "/System/Library/CoreServices/DefaultDesktop.heic"), for: NSScreen.main!) } catch { say("Wallpaper: \(error)") }

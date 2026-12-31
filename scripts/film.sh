@@ -59,7 +59,7 @@ defaults write com.apple.TextEdit NSShowAppCentricOpenPanelInsteadOfUntitledFile
 defaults write com.apple.TextEdit CheckSpellingWhileTyping -bool false
 defaults write -g NSAutomaticCapitalizationEnabled -bool false
 defaults write -g NSAutomaticInlinePredictionEnabled -bool false
-case "$*" in desktop|beach|styles|share|one)
+case "$*" in desktop|beach|styles|share|one|vines)
   # An ordinary Dock, with the app in it.
   tile() { echo "<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$1</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>"; }
   for _ in 1 2 3; do
