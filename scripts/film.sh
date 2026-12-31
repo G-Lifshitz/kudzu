@@ -59,7 +59,7 @@ defaults write com.apple.TextEdit NSShowAppCentricOpenPanelInsteadOfUntitledFile
 defaults write com.apple.TextEdit CheckSpellingWhileTyping -bool false
 defaults write -g NSAutomaticCapitalizationEnabled -bool false
 defaults write -g NSAutomaticInlinePredictionEnabled -bool false
-if [ "$*" = desktop ] || [ "$*" = beach ]; then
+case "$*" in desktop|beach|styles|share|one)
   # An ordinary Dock, with the app in it.
   tile() { echo "<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$1</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>"; }
   for _ in 1 2 3; do
@@ -88,8 +88,8 @@ if [ "$*" = desktop ] || [ "$*" = beach ]; then
     SHARP=$sharp ./build/film-driver "$OUT" "$1" || true
     kill $screen; sleep 4
   done
-  exit
-fi
+  exit;;
+esac
 # A full Dock would cover the ground. On a Mac that has just started it puts its own things back, so look again.
 for _ in 1 2 3 4; do
   defaults write com.apple.dock persistent-apps -array

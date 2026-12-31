@@ -423,23 +423,90 @@ func arrange(_ list: [File]) {
     put([]); script("tell application \"Finder\"\n" + list.map { "set desktop position of item \"\($0.name)\" of desktop to {\(Int($0.x)), \(Int($0.y))}" }.joined(separator: "\n") + "\nend tell"); wait(2)
 }
 
-/// Winter turns into a beach with one click, and the ball gets kicked.
-func beach() {
-    let name = "beach" + (scale() > 1 ? " sharp" : ""), all = CGDisplayBounds(CGMainDisplayID()), list = columns(all), quiet = CGPoint(x: 860, y: 430)
-    begin(name, "snow", list, with: ["-background", "YES"])
+let quiet = CGPoint(x: 860, y: 430), place = CGRect(x: 90, y: 60, width: 640, height: 620)
+/// A laptop's screen with a scenery behind everything, or on the usual wallpaper, once Finder has put the files where they go.
+func laptop(_ name: String, _ scenery: String, _ list: [File], behind: Bool = true) {
+    let with = ["-background", behind ? "YES" : "NO", "-restless", "YES"]
+    begin(name, scenery, list, with: with)
     arrange(list); for f in list { age(desktop.appendingPathComponent(f.name), f.days) }
     run("/usr/bin/killall", ["Kudzu"]); wait(2)
-    run("/usr/bin/open", ["--stdout", logFile, "/Applications/Kudzu.app", "--args", "--debug", "-light", "day", "-background", "YES", "-restless", "YES"]); wait(8); nudge()
-    guard choose("Settings…"), until(8, { front(kudzu) != nil }), let w = front(kudzu) else { still(name + " no window"); return say("no window") }
-    let place = CGRect(x: 90, y: 60, width: 640, height: 620)
+    run("/usr/bin/open", ["--stdout", logFile, "/Applications/Kudzu.app", "--args", "--debug", "-light", "day"] + with); wait(8); nudge()
+}
+/// Settings at the left, on the Scenery page.
+func sceneryPage() -> AXUIElement? {
+    guard choose("Settings…"), until(8, { front(kudzu) != nil }), let w = front(kudzu) else { return nil }
     move(w, to: place); wait(0.6)
     if let tab = find(w, { named("Scenery")($0) && ["AXButton", "AXRadioButton"].contains(get($0, "AXRole") as? String ?? "") }) { click(middle(frame(tab))) }
     wait(1); move(w, to: place); post(.mouseMoved, quiet); wait(2)
+    return w
+}
+func shut(_ w: AXUIElement) { if let b = get(w, "AXCloseButton") { click(middle(frame(b as! AXUIElement))); camera.note("closed") } }
+
+/// The same autumn drawn three ways.
+func styles() {
+    let name = "styles" + (scale() > 1 ? " sharp" : ""), all = CGDisplayBounds(CGMainDisplayID())
+    laptop(name, "autumn", columns(all))
+    guard let w = sceneryPage(), camera.start(name, all) else { still(name + " no window"); return say("no window or film") }
+    camera.note("page \(frame(w))"); rest(5)
+    for style in ["Paper Cut", "Pixel"] {
+        guard let part = find(w, { named(style)($0) && ["AXButton", "AXRadioButton"].contains(get($0, "AXRole") as? String ?? "") }) else { camera.note("no \(style)"); still(name + " no style"); continue }
+        reach(middle(frame(part))); wait(0.4); camera.note("\(style) \(frame(part))"); press(); wait(0.3); reach(quiet); rest(4.5)
+    }
+    shut(w); reach(quiet); rest(8)
+    camera.stop(); still(name + " after")
+}
+
+/// A desktop with embarrassing file names, and the picture of it without them.
+func share() {
+    let name = "share" + (scale() > 1 ? " sharp" : ""), all = CGDisplayBounds(CGMainDisplayID())
+    let names = ["unsent texts", "me_crying.png", "old receipts", "sorry v4.txt", "gym plan.txt", "todo.txt", "misc", "resignation_final.txt", "plan b"]
+    laptop(name, "jungle", columns(all).enumerated().map { n, f in File(name: n < names.count ? names[n] : f.name, days: f.days, x: f.x, y: f.y, text: f.text) })
+    func open() -> AXUIElement? { choose("Share a Picture…") && until(10, { front(kudzu) != nil }) ? front(kudzu) : nil }
+    // Once before the film, because the first time is slow.
+    guard let first = open() else { still(name + " no window"); return say("no window") }
+    wait(2); if let b = get(first, "AXCloseButton") { click(middle(frame(b as! AXUIElement))) }
+    wait(1); post(.mouseMoved, quiet); wait(1)
+    guard camera.start(name, all) else { return say("no film") }
+    rest(1.5); reach(CGPoint(x: 1410, y: 110)); rest(1); camera.note("names"); reach(CGPoint(x: 1424, y: 440)); rest(1.6); reach(CGPoint(x: 1330, y: 220)); rest(1.4)
+    camera.note("menu")
+    guard let w = open() else { camera.stop(); return say("no window") }
+    move(w, to: place); camera.note("window \(frame(w))"); rest(1.2)
+    reach(CGPoint(x: 600, y: 180)); rest(3); reach(CGPoint(x: 400, y: 330)); rest(3)
+    if let b = find(w, named("Copy", "AXButton")) { reach(middle(frame(b))); wait(0.4); camera.note("copy"); press(); rest(2.5) } else { camera.note("no Copy") }
+    camera.note("end"); rest(5)
+    camera.stop(); still(name + " after")
+}
+
+/// Somebody means to tidy up, passes two files by and opens one.
+func one() {
+    let name = "one" + (scale() > 1 ? " sharp" : ""), all = CGDisplayBounds(CGMainDisplayID()), list = columns(all)
+    laptop(name, "forest", list)
+    let diary = home.appendingPathComponent("diary.txt"); try? Data("dear diary".utf8).write(to: diary)
+    run("/usr/bin/open", ["-a", "TextEdit", diary.path]); until(10) { front(textEdit) != nil }; wait(1)
+    if let w = front(textEdit) { move(w, to: CGRect(x: 660, y: 330, width: 470, height: 270)); wait(0.5); if let b = get(w, "AXCloseButton") { click(middle(frame(b as! AXUIElement))) } }
+    script("tell application \"Finder\" to activate"); wait(1); post(.mouseMoved, quiet); wait(1)
+    guard camera.start(name, all) else { return say("no film") }
+    rest(4)
+    for n in [0, 3] { reach(CGPoint(x: list[n].x, y: list[n].y - 4)); camera.note(list[n].name); rest(2.2) }
+    reach(CGPoint(x: list[4].x, y: list[4].y - 4)); wait(0.5); camera.note("open"); press(times: 2)
+    until(10) { front(textEdit) != nil }; camera.note("opened \(front(textEdit).map(frame) ?? .zero)"); rest(5)
+    if let w = front(textEdit) { shut(w) }
+    reach(CGPoint(x: 900, y: 560)); rest(1.5)
+    let left = standing("relic"); camera.note("relics \(left)"); rest(2)
+    if let p = left.first { click(CGPoint(x: p.x + 3, y: p.y + 14)); camera.note("stone clicked"); wait(0.5) }
+    reach(CGPoint(x: 900, y: 560)); rest(8)
+    camera.stop(); still(name + " after")
+}
+
+/// Winter turns into a beach with one click, and the ball gets kicked.
+func beach() {
+    let name = "beach" + (scale() > 1 ? " sharp" : ""), all = CGDisplayBounds(CGMainDisplayID())
+    laptop(name, "snow", columns(all))
+    guard let w = sceneryPage() else { still(name + " no window"); return say("no window") }
     guard let card = find(w, named("Summer", "AXButton")), camera.start(name, all) else { still(name + " no card"); return say("no card or film") }
     camera.note("page \(frame(w))"); rest(5)
     reach(middle(frame(card))); wait(0.4); camera.note("Summer"); press(); rest(3.5)
-    if let b = get(w, "AXCloseButton") { click(middle(frame(b as! AXUIElement))); camera.note("closed") }
-    reach(CGPoint(x: 900, y: 640)); rest(0.5)
+    shut(w); reach(CGPoint(x: 900, y: 640)); rest(0.5)
     /// Where it is this moment. The app only says so when it looks at the folder.
     func ball() -> CGPoint? {
         let f = desktop.appendingPathComponent(".nudge"), lines = { log().components(separatedBy: "\nStanding: ").count }, had = lines()
@@ -531,11 +598,12 @@ func trial() -> Double {
     let rate = Double(camera.frames) / max(0.1, camera.last); camera.stop()
     say(String(format: "Trial at %.0fx: %.0f frames a second", scale(), rate)); return rate
 }
-if wanted == ["desktop"] || wanted == ["beach"] {
+let laptops = ["desktop": whole, "beach": beach, "styles": styles, "share": share, "one": one]
+if wanted.count == 1, let film = laptops[wanted[0]] {
     // The picture every new Mac has.
     do { try NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: "/System/Library/CoreServices/DefaultDesktop.heic"), for: NSScreen.main!) } catch { say("Wallpaper: \(error)") }
     if ProcessInfo.processInfo.environment["SHARP"] == "2", scale() == 1, let two = modes.first(where: { $0.width == Int(CGDisplayBounds(display).width) && $0.pixelWidth == $0.width * 2 }) { say("Sharper: \(CGDisplaySetDisplayMode(display, two, nil).rawValue)"); wait(4) }
-    wait(3); say("Scale \(scale())"); if wanted == ["beach"] { beach() } else { whole() }; exit(0)
+    wait(3); say("Scale \(scale())"); film(); exit(0)
 }
 hangPicture(); wait(2)
 let plain = modes.first { $0.width == 1920 && $0.height == 1080 && $0.pixelWidth == 1920 }, sharp = modes.first { $0.width == 1920 && $0.height == 1080 && $0.pixelWidth == 3840 }
