@@ -56,9 +56,8 @@ find all worked. If you use one, [tell us how it goes](https://github.com/G-Lifs
 
 1. **[Download the latest release](https://github.com/G-Lifshitz/kudzu/releases/latest)**
    (the `.dmg` file), open it and drag the app into Applications.
-2. Open the app. macOS will block it, because it isn't notarized by Apple.
-3. Open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
-   You do this once for each version you download.
+2. Open the app. It's signed and checked by Apple, so macOS only asks whether you want to open
+   something from the internet.
 
 Look for 🌿 in the menu bar. If it didn't get that far,
 [tell us where it stopped](https://github.com/G-Lifshitz/kudzu/issues/23).
@@ -71,7 +70,7 @@ Look for 🌿 in the menu bar. If it didn't get that far,
 
 <br>
 
-This skips the macOS warning. You need Xcode or its command line tools
+You need Xcode or its command line tools
 (`xcode-select --install`) with Swift 6.
 
 ```sh

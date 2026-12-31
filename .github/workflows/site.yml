@@ -47,6 +47,11 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
       - run: cp -R assets site/assets
+      # Browsers keep files for ten minutes, and a new page with the old styling is a mess.
+      - run: |
+          v=$(cat site/style.css site/script.js | sha256sum | cut -c1-10)
+          sed -i "s/\"style\.css\"/\"style.css?v=$v\"/; s/\"script\.js\"/\"script.js?v=$v\"/" site/index.html
+          grep -c "?v=$v" site/index.html | grep -qx 2
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
