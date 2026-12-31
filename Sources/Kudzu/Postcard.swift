@@ -45,6 +45,8 @@ struct Postcard {
             b.ctx.clip(to: CGRect(x: 0, y: 0, width: w, height: h))
             background(b, world, scale)
             paint(stage.back, b)
+            for icon in icons { looks[icon.what].map { b.draw($0.image, x: icon.frame.minX, y: icon.frame.minY, width: icon.frame.width, height: icon.frame.height) } }
+            if effects.contains(.vines) { creepers(b, scale, looks) }
             for icon in icons { looks[icon.what].map { draw(icon, $0, b, scale) } }
             paint(stage.front, b)
             if !world.hot, !world.thirsty { air(b, stage, scale) }
@@ -76,9 +78,21 @@ struct Postcard {
         }
     }
 
+    /// There are no names here, but they stay out of where those would be.
+    private func creepers(_ b: Brush, _ scale: Double, _ looks: [StandIn: StandIn.Look]) {
+        let spots = icons.enumerated().map { i, icon -> Creepers.Spot in
+            let edges = looks[icon.what].map { $0.shape.left...max($0.shape.left, $0.shape.right) } ?? 0...64
+            return Creepers.Spot(id: "\(i)", frame: icon.frame, name: NameTag().place(nil, icon.frame), days: icon.days, seed: icon.seed, edges: edges)
+        }
+        for v in Creepers.grow(spots, in: size) {
+            let r = v.bounds
+            if let art = CreeperPainter.image(v, scene: scene, style: style, scale: scale) { b.draw(art, x: r.minX, y: r.minY, width: Double(art.width) / scale, height: Double(art.height) / scale) }
+        }
+    }
+
+    /// What grows on it.
     private func draw(_ icon: Icon, _ look: StandIn.Look, _ b: Brush, _ scale: Double) {
         let f = icon.frame, zoom = f.width / 64, pad = PlantPainter.padding * zoom
-        b.draw(look.image, x: f.minX, y: f.minY, width: f.width, height: f.height)
         guard let days = icon.days, effects.contains(.growth) else { return }
         let plant = Plant(seed: icon.seed, shape: look.shape)
         // Whole pixels, or the edges of the drawing show as faint lines.

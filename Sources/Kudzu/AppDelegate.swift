@@ -278,6 +278,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let item = items.first { $0.id == p.id }
             for file in members(of: p) { lastSeen[file.name] = (file, item, p.frame) }
         }
+        let tag = NameTag.finder
+        let spots = enabled && effects.contains(.vines) ? placements.map { p -> Creepers.Spot in
+            // Only where something grows already.
+            let icon = backdropIcon(p), edges = icon.shape.map { $0.left...max($0.left, $0.right) } ?? 0...64
+            return Creepers.Spot(id: icon.id, frame: p.frame, name: tag.place(p.name, p.frame), days: items.first { $0.id == p.id }?.days, seed: stableHash(p.name), edges: edges)
+        } : []
         let ids = Set(placements.map(\.id))
         plants = plants.filter { ids.contains($0.key) }
         let live = enabled && started
@@ -288,6 +294,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         for w in windows {
             w.overlayView.visitors = effects.contains(.peeks)
             w.overlayView.items = enabled ? items : []
+            w.overlayView.setCreepers(spots, scene: scene, style: settings.style)
             w.overlayView.isStill = settings.motion == .never
             w.overlayView.setBackdrop(dressed, scene: scene, style: settings.style, world: watcher.world, effects: effects)
         }
