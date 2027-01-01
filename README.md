@@ -9,7 +9,7 @@
 A tiny Mac menu bar app that lets nature reclaim your messy desktop. Named after the vine
 that swallows whatever is left standing.
 
-![macOS 13+](https://img.shields.io/badge/macOS-13%2B-2f9c6b) ![Swift 6](https://img.shields.io/badge/Swift-6-e0924e) [![Website](https://img.shields.io/badge/website-try%20it-9fd98c)](https://g-lifshitz.github.io/kudzu/) [![MIT license](https://img.shields.io/badge/license-MIT-7d7596)](LICENSE)
+![macOS 13+](https://img.shields.io/badge/macOS-13%2B-2f9c6b) ![Swift 6](https://img.shields.io/badge/Swift-6-e0924e) [![Website](https://img.shields.io/badge/website-try%20it-9fd98c)](https://getkudzu.app/) [![MIT license](https://img.shields.io/badge/license-MIT-7d7596)](LICENSE)
 
 <img src="assets/demo.gif" width="720" alt="An animation of a made-up desktop. Four folders are slowly overgrown by jungle, a monkey runs along the top of a window, one folder is opened and bursts into flowers, and then the desktop changes into seven other sceneries.">
 
@@ -269,7 +269,7 @@ Make the clip and pictures in this README again after changing the art:
 KUDZU_README=assets swift test --filter ReadmePictures
 ```
 
-The [website](https://g-lifshitz.github.io/kudzu/) is in `site` and goes live with each release, or by hand with `gh workflow run site.yml`. Its pictures come from the app's own art:
+The [website](https://getkudzu.app/) is in `site` and goes live with each release, or by hand with `gh workflow run site.yml`. Its pictures come from the app's own art:
 
 ```sh
 ./scripts/site-art.sh
