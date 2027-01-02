@@ -12,6 +12,7 @@ body[data-scene=lawn]     { --sky: #3f5690; --low: #c79f92; --earth: #4b4135; }
 body[data-scene=railyard] { --sky: #33676e; --low: #cbb083; --earth: #52453a; }
 body[data-scene=blocks]   { --sky: #2f6a90; --low: #97c7bd; --earth: #686256; }
 body[data-scene=bombsite] { --sky: #3f6b78; --low: #d2b781; --earth: #845f3a; }
+body[data-scene=pirates]  { --sky: #141f29; --low: #2c4048; --earth: #1c3138; }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -55,6 +56,7 @@ h1 { font-size: clamp(40px, 5.6vw, 76px); line-height: 1.02; margin: 0 0 20px; f
 .age { flex: 1 1 320px; max-width: 520px; font-weight: 700; font-size: 20px; }
 .age span { display: inline-block; padding: 4px 12px; border-radius: 10px; background: rgb(10 25 20 / .62); font-variant-numeric: tabular-nums; }
 .age input { display: block; width: 100%; height: 32px; margin: 4px 0 0; accent-color: #16382b; cursor: pointer; }
+body[data-scene=pirates] .age input { accent-color: #9fd98c; }
 .scenes { display: flex; flex-wrap: wrap; gap: 6px; }
 .scenes button { padding: 7px 13px; border: 0; border-radius: 10px; font: 600 15px/1.2 system-ui, sans-serif; color: #fff; background: rgb(10 25 20 / .62); cursor: pointer; }
 .scenes button:hover { background: rgb(10 25 20 / .8); }
@@ -83,6 +85,8 @@ dd { margin: 2px 0 0; color: var(--soft); }
 section .caption { display: flex; justify-content: space-between; gap: 24px; max-width: none; padding: 14px 20px; border-radius: 10px; background: #070f0b; color: #fff; font-weight: 500; }
 .caption b { color: var(--leaf); }
 .worlds { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 32px 28px; }
+/* The first one goes all the way across, so the others stay in pairs. */
+.worlds .big { grid-column: 1 / -1; }
 .worlds li { color: var(--soft); line-height: 1.45; }
 .worlds img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .worlds b { display: block; margin-top: 10px; font: 700 21px/1.4 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: #fff; }
