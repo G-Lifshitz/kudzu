@@ -32,24 +32,4 @@ final class EnergyTests: XCTestCase {
             for e in list { XCTAssertFalse(EnergyPage.name(e, scene).isEmpty) }
         }
     }
-
-    /// The page, to look at, without a window: KUDZU_SETTINGS=/tmp/settings swift test --filter EnergyTests
-    @MainActor func testPageSample() throws {
-        guard let path = ProcessInfo.processInfo.environment["KUDZU_SETTINGS"] else { throw XCTSkip("no KUDZU_SETTINGS") }
-        let name = "app.kudzu.tests.energy", store = try XCTUnwrap(UserDefaults(suiteName: name))
-        defer { store.removePersistentDomain(forName: name) }
-        for (scene, dark) in [(Scenery.winter, false), (.ocean, true)] {
-            let settings = Settings(store: store), meter = EnergyMeter(), page = SettingsWindow.Page.energy
-            settings.scenery = scene
-            meter.start(every: 0.2); RunLoop.main.run(until: Date().addingTimeInterval(0.5))
-            let view = NSHostingView(rootView: SettingsPage(settings: settings, page: page, meter: meter).frame(width: 600, height: page.height).background(Color(nsColor: .windowBackgroundColor)))
-            view.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-            view.frame = CGRect(x: 0, y: 0, width: 600, height: page.height)
-            view.layoutSubtreeIfNeeded(); RunLoop.main.run(until: Date().addingTimeInterval(0.3))
-            let rep = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
-            view.cacheDisplay(in: view.bounds, to: rep)
-            try XCTUnwrap(rep.representation(using: .png, properties: [:])).write(to: URL(fileURLWithPath: "\(path)/energy-\(scene.rawValue).png"))
-            meter.stop()
-        }
-    }
 }

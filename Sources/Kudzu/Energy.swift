@@ -30,6 +30,8 @@ final class EnergyMeter: ObservableObject {
     /// Percent of one processor core, and megabytes.
     @Published private(set) var processor: Double?
     @Published private(set) var memory: Double?
+    /// The last minute, the newest last.
+    @Published private(set) var lately: [Double] = []
     private(set) var isRunning = false
     private var timer: Timer?, last: (used: Double, at: Date)?
     /// Whether the page is still open, asked before every look.
@@ -45,13 +47,16 @@ final class EnergyMeter: ObservableObject {
         timer = t
     }
 
-    func stop() { timer?.invalidate(); timer = nil; isRunning = false; last = nil; processor = nil }
+    func stop() { timer?.invalidate(); timer = nil; isRunning = false; last = nil; processor = nil; lately = [] }
 
     private func look() {
         guard isWatched() else { return stop() }
         guard let now = Self.usage() else { return }
         let at = Date()
-        if let last, at > last.at { processor = (now.seconds - last.used) / at.timeIntervalSince(last.at) * 100 }
+        if let last, at > last.at {
+            let new = (now.seconds - last.used) / at.timeIntervalSince(last.at) * 100
+            processor = new; lately = (lately + [new]).suffix(30)
+        }
         last = (now.seconds, at); memory = now.megabytes
     }
 
@@ -68,38 +73,73 @@ final class EnergyMeter: ObservableObject {
 struct EnergyPage: View {
     @ObservedObject var settings: Settings
     @ObservedObject var meter: EnergyMeter
-    /// A switch from another page, with a cost beside it.
-    let row: (Effect, String, DrawingCost) -> AnyView
 
     var body: some View {
-        let scene = settings.scenery.scene()
-        Section {
-            Picker("Movement", selection: $settings.motion) { ForEach(Motion.allCases, id: \.self) { Text($0.title).tag($0) } }
-                .pickerStyle(.radioGroup)
-            Text(note).font(.callout).foregroundStyle(.secondary)
-            LabeledContent("Save as much as possible") {
-                Button("Save the Most Energy") { settings.motion = .never }.disabled(settings.motion == .never)
+        let scene = settings.scenery.scene(), list = DrawingCost.list(in: scene)
+        Heading("How much it moves", "This makes the biggest difference.")
+        HStack(spacing: 10) {
+            way(.always, "play.fill", "Moves whenever you can see any of it.", 3)
+            way(.whenFree, "moon.zzz.fill", "Keeps still after \(Int(Attention.patience)) seconds in another app.", 2)
+            way(.never, "pause.fill", "Nothing moves unless you click it.", 1)
+        }
+        Heading("Kudzu right now", "Only the app itself, with this window. macOS does the drawing, and doesn't say how much of that is for Kudzu.").padding(.top, 6)
+        HStack(spacing: 10) {
+            Box {
+                HStack {
+                    figure(meter.processor.map { String(format: "%.1f%%", $0) }, "of one processor core")
+                    Spacer()
+                    Trace(values: meter.lately).stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+                        .background(Trace(values: meter.lately, closed: true).fill(Color.accentColor.opacity(0.15))).frame(width: 230, height: 46)
+                        .accessibilityHidden(true)
+                }
             }
+            Box { HStack { figure(meter.memory.map { String(format: "%.0f MB", $0) }, "of memory"); Spacer() } }.frame(width: 190)
         }
-        Section {
-            LabeledContent("Processor", value: meter.processor.map { String(format: "%.1f%% of one core", $0) } ?? "Measuring…")
-            LabeledContent("Memory", value: meter.memory.map { String(format: "%.0f MB", $0) } ?? "Measuring…")
-        } header: { Text("Kudzu itself, measured now") } footer: {
-            Text("This window counts too. macOS does the drawing, and doesn't say how much of that is for Kudzu. That part is estimated below.").font(.callout).foregroundStyle(.secondary)
-        }
-        Section {
-            ForEach(DrawingCost.list(in: scene), id: \.effect) { e, cost in row(e, Self.name(e, scene), cost) }
-        } header: { Text("Drawing while it moves, estimated") } footer: {
-            Text("From tests on another Mac, each one moving by itself. Together they cost less than the sum. Animals on windows pass too rarely to test, so theirs is a guess.").font(.callout).foregroundStyle(.secondary)
-        }
+        Heading("What costs the most to draw", "Estimated from tests on another Mac. Together they cost less than the sum.").padding(.top, 6)
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 28), GridItem(.flexible())], spacing: 0) { ForEach(list, id: \.effect) { bar($0.effect, $0.cost) } }
     }
 
-    private var note: String {
-        switch settings.motion {
-        case .always: return "Moves whenever any of it can be seen."
-        case .whenFree: return "Keeps still after \(Int(Attention.patience)) seconds in another app. Moves again when you go back to the desktop or point at the ground."
-        case .never: return "Nothing moves by itself. It still answers when you click."
+    private func figure(_ value: String?, _ what: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) { Text(value ?? "–").font(.system(size: 26, weight: .semibold)).monospacedDigit(); Text(what).font(.callout).foregroundStyle(.secondary) }
+            .accessibilityElement(children: .combine)
+    }
+
+    private func way(_ m: Motion, _ symbol: String, _ note: String, _ cost: Int) -> some View {
+        let on = settings.motion == m
+        return Button { settings.motion = m } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 0) {
+                    Image(systemName: symbol).font(.system(size: 16)).foregroundStyle(on ? Color.accentColor : .secondary)
+                    Spacer()
+                    ForEach(0..<3, id: \.self) { Image(systemName: "bolt.fill").font(.system(size: 10)).foregroundStyle(.primary.opacity($0 < cost ? 0.75 : 0.15)) }
+                }
+                .frame(height: 20)
+                Text(m.title).fontWeight(.semibold)
+                Text(note).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(12).frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: 10).fill(on ? Color.accentColor.opacity(0.14) : .primary.opacity(0.05)))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(on ? Color.accentColor : .clear, lineWidth: 2)).contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(m.title). \(note)").accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func bar(_ e: Effect, _ cost: DrawingCost) -> some View {
+        let scene = settings.scenery.scene(), name = Self.name(e, scene), on = settings.switches.isOn(e), missing = settings.switches.missing(e)
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 5) {
+                HStack { Text(name).lineLimit(1); Spacer(); Text(cost.rawValue).font(.callout).foregroundStyle(.secondary) }
+                GeometryReader { g in
+                    Capsule().fill(.primary.opacity(0.08))
+                    Capsule().fill(!on ? Color.secondary.opacity(0.35) : cost == .high ? .orange : .accentColor).frame(width: g.size.width * cost.part)
+                }
+                .frame(height: 5)
+            }
+            .accessibilityHidden(true)
+            Toggle("\(name). Estimated cost: \(cost.rawValue)", isOn: Binding(get: { on }, set: { settings.switches[e] = $0 })).labelsHidden().toggleStyle(.switch).controlSize(.small).disabled(missing != nil)
+        }
+        .frame(height: 42).help(missing.map { Tile.hint($0, settings) } ?? "")
     }
 
     static func name(_ e: Effect, _ scene: Scene) -> String {
@@ -108,6 +148,26 @@ struct EnergyPage: View {
         case .run: return "Animals run along windows"
         case .hop: return "Animals jump between windows"
         default: return e.name(in: scene) ?? ""
+        }
+    }
+}
+
+private extension DrawingCost {
+    /// How long its bar is.
+    var part: Double { [.low: 0.2, .medium: 0.6, .high: 1][self] ?? 0 }
+}
+
+/// A line through what was measured, the newest on the right.
+private struct Trace: Shape {
+    let values: [Double]
+    var closed = false
+    func path(in r: CGRect) -> Path {
+        guard values.count > 1 else { return Path() }
+        let most = max(1, values.max() ?? 1)
+        func at(_ i: Int) -> CGPoint { CGPoint(x: r.maxX - r.width * Double(values.count - 1 - i) / 29, y: r.maxY - r.height * values[i] / most) }
+        return Path { p in
+            p.move(to: at(0)); for i in values.indices.dropFirst() { p.addLine(to: at(i)) }
+            if closed { p.addLine(to: CGPoint(x: r.maxX, y: r.maxY)); p.addLine(to: CGPoint(x: at(0).x, y: r.maxY)); p.closeSubpath() }
         }
     }
 }

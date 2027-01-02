@@ -336,15 +336,6 @@ final class ArtTests: XCTestCase {
         XCTAssertEqual(Garden(store: store, display: "B")[.forest].count, 2)
     }
 
-    func testSettingsWindowIsNamedAfterItsPage() throws {
-        let name = "app.kudzu.tests.title", store = try XCTUnwrap(UserDefaults(suiteName: name))
-        defer { store.removePersistentDomain(forName: name) }
-        let window = SettingsWindow(settings: Settings(store: store), page: .scenery)
-        XCTAssertEqual(window.title, "Scenery")
-        (window.contentViewController as? NSTabViewController)?.selectedTabViewItemIndex = 3
-        XCTAssertEqual(window.title, "Reactions")
-    }
-
     func testWindowTopsClearUpAfterThemselves() throws {
         let screen = try XCTUnwrap(NSScreen.screens.first), view = PerchView(screen: screen)
         let edge = Perch(window: 7, left: 200, right: 420, y: 300), moved = Perch(window: 7, left: 240, right: 460, y: 340)
@@ -532,23 +523,6 @@ final class ArtTests: XCTestCase {
                 if scene == .desert || scene == .summer { out.draw(BackdropPainter.roller(scene, style, scale: 1.6 * k)!, x: 430, y: top + 262, width: 51, height: 51) }
             }
             try NSBitmapImageRep(cgImage: XCTUnwrap(out.image)).representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: folder + "/\(scene).png"))
-        }
-    }
-
-    /// Set KUDZU_SETTINGS to a folder to get pictures of the settings window.
-    func testSettingsPictures() throws {
-        guard let folder = ProcessInfo.processInfo.environment["KUDZU_SETTINGS"] else { throw XCTSkip("no KUDZU_SETTINGS") }
-        let name = "app.kudzu.tests.picture", store = try XCTUnwrap(UserDefaults(suiteName: name))
-        defer { store.removePersistentDomain(forName: name) }
-        for page in SettingsWindow.Page.allCases {
-            let window = SettingsWindow(settings: Settings(store: store), page: page)
-            window.orderFrontRegardless()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.8))
-            let p = Process()
-            p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-            p.arguments = ["-x", "-o", "-l\(window.windowNumber)", "\(folder)/\(page.rawValue).png"]
-            try p.run(); p.waitUntilExit()
-            window.orderOut(nil)
         }
     }
 

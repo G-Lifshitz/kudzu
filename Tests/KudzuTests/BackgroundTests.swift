@@ -190,19 +190,6 @@ final class BackgroundTests: XCTestCase {
         XCTAssertLessThan(off, on - 20)
     }
 
-    /// The page with its switch, without a window.
-    @MainActor func testSettingsSample() throws {
-        guard let path = ProcessInfo.processInfo.environment["KUDZU_BACKGROUNDS"] else { throw XCTSkip("no KUDZU_BACKGROUNDS") }
-        let name = "app.kudzu.tests.background-page", store = try XCTUnwrap(UserDefaults(suiteName: name)), page = SettingsWindow.Page.scenery
-        defer { store.removePersistentDomain(forName: name) }
-        let view = NSHostingView(rootView: SettingsPage(settings: Settings(store: store), page: page).frame(width: 600, height: page.height).background(Color(nsColor: .windowBackgroundColor)))
-        view.appearance = NSAppearance(named: .aqua); view.frame = CGRect(x: 0, y: 0, width: 600, height: page.height)
-        view.layoutSubtreeIfNeeded(); RunLoop.main.run(until: Date().addingTimeInterval(0.3))
-        let rep = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
-        view.cacheDisplay(in: view.bounds, to: rep)
-        try XCTUnwrap(rep.representation(using: .png, properties: [:])).write(to: URL(fileURLWithPath: "\(path)/settings.png"))
-    }
-
     // MARK: To look at
 
     /// A desktop with the ground, icons and white names: KUDZU_BACKGROUNDS=/tmp/look swift test --filter BackgroundTests/testSamples
